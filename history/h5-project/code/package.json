@@ -1,0 +1,44 @@
+{
+  "name": "make-zero",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev:server\" \"npm run dev:web\"",
+    "build": "tsc --noEmit && vite build",
+    "start": "node --env-file-if-exists=.env --import tsx apps/server/src/index.ts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:migrate": "node --import tsx scripts/migrate.ts",
+    "levels:generate": "node --import tsx scripts/generate-levels.ts",
+    "levels:publish": "node --import tsx scripts/publish-levels.ts",
+    "levels:verify": "node --import tsx scripts/verify-levels.ts",
+    "rules:save": "node --import tsx scripts/save-rule.ts",
+    "test:browser": "playwright test",
+    "dev:server": "node --env-file-if-exists=.env --import tsx --watch apps/server/src/index.ts",
+    "dev:web": "vite --host 0.0.0.0",
+    "levels:build-expansion": "node --import tsx scripts/build-expansion-levels.ts",
+    "build:wechat": "tsc --noEmit && node scripts/build-wechat.mjs",
+    "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/wechat-cloud.test.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.14",
+    "@fastify/cookie": "^11.0.2",
+    "@fastify/rate-limit": "^10.3.0",
+    "@fastify/static": "^10.1.4",
+    "fastify": "^5.6.0",
+    "pg": "^8.16.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.18.0",
+    "@types/pg": "^8.15.5",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

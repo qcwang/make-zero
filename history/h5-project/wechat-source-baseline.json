@@ -1,0 +1,19 @@
+{
+  "apps/wechat/src/audio.ts": "fc57e6f2b20d90f1b20bb0dc4dc2d957b83d2ba683e2d61f38839bb4edfdde54",
+  "apps/wechat/src/cloud.ts": "4ef0e1bce59407fb0f9bf803be48ab068e10c0a6088c3a1719e8d89061fe07e9",
+  "apps/wechat/src/draw.ts": "266707af00cfa5c4e1a890229c91826788e53bbcdca41b9cb9710a87e8175e9f",
+  "apps/wechat/src/entry.ts": "e4d81ecd246aa243af22c30067c5dc06da313a567b1efb3082940299556e7c17",
+  "apps/wechat/src/hints.ts": "d154f4726db4344d3ddf93d137415d0595247216e7c168985a8574a936f3e43f",
+  "apps/wechat/src/main.ts": "408ab707253a37a7300ae0da5587b3b82aee0bba05a9296149408e87b4ef77ff",
+  "apps/wechat/src/share.ts": "7da69584d2c600d8894c8aea5451506c8006ac766efc9ad9e303c044b43661cc",
+  "apps/wechat/src/store.ts": "4ce3c1d39ef25e0671a4004a4b6bcc56c6022f563d61de8102cf45631da30eab",
+  "apps/wechat/src/worker.ts": "6b92cadc2fa426659f87e31ccf37d6554b734d4769d389d76578db21b79e5308",
+  "apps/wechat/src/wx.d.ts": "9611555a6cae890dbb484500bbff4c1107fd8e403edfb599648fe68ade10d1b2",
+  "apps/wechat/cloud-src/index.ts": "c80e41f7fbc1bf316479201fb031c2d68d4b4438b15f8e0eda1b8410520e0980",
+  "apps/wechat/cloud-src/service.ts": "b46d7c74c108a932c013f78db7d8ac7860ab5020a3b2ed5399932a7d680f3479",
+  "packages/core/generator.ts": "74812b02d10c2c731182be0783524e455afa6f2f143ead1cbb18c3bec7afdebc",
+  "packages/core/index.ts": "b74f0608deb9a332a209ca126a4f29b1b39a5721e0b2c3c04a0708395b533f9e",
+  "packages/core/levels.json": "50c89f00af08af41db7430574c97c46fd903a8fbd4933d4e7993fc383dccfbbb",
+  "apps/wechat/project.private.config.json": "1a795abaf3a28820eb703bd67375b506b68deb23c4f3c4abc51bb2a1e9093e9f",
+  "apps/wechat/game.json": "c548381b71614d9fff750cfceaaa5a1aa9f667b6901ce9b3ac8d0f9d40803728"
+}

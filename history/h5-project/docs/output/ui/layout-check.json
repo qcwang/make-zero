@@ -1,0 +1,331 @@
+[
+  {
+    "id": "s01",
+    "overflow": false,
+    "content": []
+  },
+  {
+    "id": "s02",
+    "overflow": false,
+    "content": []
+  },
+  {
+    "id": "s03",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 730
+      }
+    ]
+  },
+  {
+    "id": "s04",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 730
+      }
+    ]
+  },
+  {
+    "id": "s05",
+    "overflow": false,
+    "content": []
+  },
+  {
+    "id": "s06",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s07",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s08",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s09",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s10",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s11",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s12",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s13",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s14",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s15",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s16",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s17",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s18",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      },
+      {
+        "cls": "modal",
+        "bottom": 597.1875
+      }
+    ]
+  },
+  {
+    "id": "s19",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "settings-bottom",
+        "bottom": 786
+      }
+    ]
+  },
+  {
+    "id": "s20",
+    "overflow": false,
+    "content": []
+  },
+  {
+    "id": "s21",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "result-actions",
+        "bottom": 798.84375
+      }
+    ]
+  },
+  {
+    "id": "s22",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "result-actions",
+        "bottom": 798.84375
+      }
+    ]
+  },
+  {
+    "id": "s23",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "result-actions",
+        "bottom": 798.84375
+      }
+    ]
+  },
+  {
+    "id": "s24",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "result-actions",
+        "bottom": 798.84375
+      }
+    ]
+  },
+  {
+    "id": "s25",
+    "overflow": false,
+    "content": []
+  },
+  {
+    "id": "s26",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync warn",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s27",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      },
+      {
+        "cls": "modal",
+        "bottom": 678.1875
+      }
+    ]
+  },
+  {
+    "id": "s28",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync warn",
+        "bottom": 797.359375
+      }
+    ]
+  },
+  {
+    "id": "s29",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "result-actions",
+        "bottom": 798.84375
+      }
+    ]
+  },
+  {
+    "id": "s30",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 730
+      },
+      {
+        "cls": "modal",
+        "bottom": 638.578125
+      }
+    ]
+  },
+  {
+    "id": "s31",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 797.359375
+      },
+      {
+        "cls": "modal",
+        "bottom": 682.484375
+      }
+    ]
+  },
+  {
+    "id": "s32",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync warn",
+        "bottom": 797.359375
+      },
+      {
+        "cls": "modal",
+        "bottom": 597.1875
+      }
+    ]
+  },
+  {
+    "id": "s33",
+    "overflow": false,
+    "content": [
+      {
+        "cls": "sync ",
+        "bottom": 730
+      },
+      {
+        "cls": "modal",
+        "bottom": 638.578125
+      }
+    ]
+  }
+]

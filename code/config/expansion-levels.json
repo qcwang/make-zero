@@ -1,0 +1,272 @@
+[
+  {
+    "id": 31,
+    "generationRuleVersion": 1,
+    "seed": 1366,
+    "optimalSteps": 8,
+    "title": "续章 · 先看全局",
+    "objective": "复习连续相减，先规划差值的落点。",
+    "role": "策略练习"
+  },
+  {
+    "id": 32,
+    "generationRuleVersion": 2,
+    "seed": 2014,
+    "optimalSteps": 7,
+    "title": "续章 · 留出一步",
+    "objective": "让消除后的空格参与下一次相遇。",
+    "role": "策略练习"
+  },
+  {
+    "id": 33,
+    "generationRuleVersion": 1,
+    "seed": 1389,
+    "optimalSteps": 8,
+    "title": "续章 · 差值接力",
+    "objective": "串联多次不同数字相减，最后保留一对相等数。",
+    "role": "策略练习"
+  },
+  {
+    "id": 34,
+    "generationRuleVersion": 2,
+    "seed": 2068,
+    "optimalSteps": 7,
+    "title": "续章 · 两次转身",
+    "objective": "交替使用搬运与两次归零，避免多走回头路。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 35,
+    "generationRuleVersion": 1,
+    "seed": 1419,
+    "optimalSteps": 8,
+    "title": "续章 · 一线归零",
+    "objective": "用连续差值完成本组的满盘挑战。",
+    "role": "阶段挑战"
+  },
+  {
+    "id": 36,
+    "generationRuleVersion": 2,
+    "seed": 2038,
+    "optimalSteps": 7,
+    "title": "留白 · 找准落点",
+    "objective": "比较相减方向，让结果靠近后续数字。",
+    "role": "策略练习"
+  },
+  {
+    "id": 37,
+    "generationRuleVersion": 2,
+    "seed": 2127,
+    "optimalSteps": 7,
+    "title": "留白 · 借路相逢",
+    "objective": "在六个数字之间安排两步搬运。",
+    "role": "策略练习"
+  },
+  {
+    "id": 38,
+    "generationRuleVersion": 2,
+    "seed": 2143,
+    "optimalSteps": 7,
+    "title": "留白 · 远处的答案",
+    "objective": "数字少也需要规划路线，练习三次有目的的搬运。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 39,
+    "generationRuleVersion": 2,
+    "seed": 2373,
+    "optimalSteps": 7,
+    "title": "留白 · 转角相遇",
+    "objective": "先合并局部差值，再沿空格走向最后的配对。",
+    "role": "策略练习"
+  },
+  {
+    "id": 40,
+    "generationRuleVersion": 2,
+    "seed": 2420,
+    "optimalSteps": 8,
+    "title": "留白 · 别急着消",
+    "objective": "结合两步搬运和运算顺序；开局直接消去相邻相同数会导致死局。",
+    "role": "阶段挑战"
+  },
+  {
+    "id": 41,
+    "generationRuleVersion": 1,
+    "seed": 1107,
+    "optimalSteps": 7,
+    "title": "分组 · 各有归处",
+    "objective": "满盘先形成局部分组，参考解分三次归零。",
+    "role": "策略练习"
+  },
+  {
+    "id": 42,
+    "generationRuleVersion": 2,
+    "seed": 2132,
+    "optimalSteps": 7,
+    "title": "分组 · 两边照应",
+    "objective": "保留两组可消除数字，用一步搬运接上节奏。",
+    "role": "策略练习"
+  },
+  {
+    "id": 43,
+    "generationRuleVersion": 1,
+    "seed": 1128,
+    "optimalSteps": 7,
+    "title": "分组 · 腾出空间",
+    "objective": "用三次归零释放空间，在中间安排一次搬运。",
+    "role": "策略练习"
+  },
+  {
+    "id": 44,
+    "generationRuleVersion": 2,
+    "seed": 2658,
+    "optimalSteps": 7,
+    "title": "分组 · 合流之前",
+    "objective": "在两组数字归零前，先安排两步搬运。",
+    "role": "策略练习"
+  },
+  {
+    "id": 45,
+    "generationRuleVersion": 1,
+    "seed": 1635,
+    "optimalSteps": 8,
+    "title": "分组 · 次序有别",
+    "objective": "满盘中的分组路线，组合两次归零与一次搬运。",
+    "role": "阶段挑战"
+  },
+  {
+    "id": 46,
+    "generationRuleVersion": 2,
+    "seed": 2071,
+    "optimalSteps": 7,
+    "title": "取舍 · 留下这对",
+    "objective": "相邻同数也可能是后续运算的资源。",
+    "role": "策略练习"
+  },
+  {
+    "id": 47,
+    "generationRuleVersion": 2,
+    "seed": 2210,
+    "optimalSteps": 7,
+    "title": "取舍 · 先算后消",
+    "objective": "比较先做差与先消除，避免开局陷阱。",
+    "role": "策略练习"
+  },
+  {
+    "id": 48,
+    "generationRuleVersion": 2,
+    "seed": 2552,
+    "optimalSteps": 7,
+    "title": "取舍 · 给答案让路",
+    "objective": "六块数字、两步搬运，先保留关键数字。",
+    "role": "策略练习"
+  },
+  {
+    "id": 49,
+    "generationRuleVersion": 2,
+    "seed": 2659,
+    "optimalSteps": 7,
+    "title": "取舍 · 两个诱惑",
+    "objective": "两组相邻同数均不可开局直接消除，先构造中间差值。",
+    "role": "策略练习"
+  },
+  {
+    "id": 50,
+    "generationRuleVersion": 2,
+    "seed": 3132,
+    "optimalSteps": 7,
+    "title": "取舍 · 慢一步决定",
+    "objective": "复习两处开局消除陷阱，找准第一步相减。",
+    "role": "阶段挑战"
+  },
+  {
+    "id": 51,
+    "generationRuleVersion": 1,
+    "seed": 1367,
+    "optimalSteps": 8,
+    "title": "推敲 · 连成一线",
+    "objective": "回到满盘，先安排完整的差值链。",
+    "role": "策略练习"
+  },
+  {
+    "id": 52,
+    "generationRuleVersion": 2,
+    "seed": 2546,
+    "optimalSteps": 7,
+    "title": "推敲 · 空间换顺序",
+    "objective": "用六块数字和两步搬运作为节奏缓冲。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 53,
+    "generationRuleVersion": 1,
+    "seed": 1707,
+    "optimalSteps": 8,
+    "title": "推敲 · 落点先行",
+    "objective": "比较正反方向，减少末尾残留孤立数字。",
+    "role": "策略练习"
+  },
+  {
+    "id": 54,
+    "generationRuleVersion": 2,
+    "seed": 2961,
+    "optimalSteps": 7,
+    "title": "推敲 · 少即是多",
+    "objective": "数字更少，仍需兼顾两步搬运与开局消除陷阱。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 55,
+    "generationRuleVersion": 1,
+    "seed": 1740,
+    "optimalSteps": 8,
+    "title": "推敲 · 顺势相减",
+    "objective": "规划从满盘到最后一对的连续运算。",
+    "role": "阶段挑战"
+  },
+  {
+    "id": 56,
+    "generationRuleVersion": 1,
+    "seed": 1796,
+    "optimalSteps": 8,
+    "title": "终章 · 全盘照应",
+    "objective": "综合比较数值与空间，串联整盘数字。",
+    "role": "策略练习"
+  },
+  {
+    "id": 57,
+    "generationRuleVersion": 2,
+    "seed": 2600,
+    "optimalSteps": 7,
+    "title": "终章 · 留一条路",
+    "objective": "用留白关复习保留同数、搬运与合并。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 58,
+    "generationRuleVersion": 1,
+    "seed": 1450,
+    "optimalSteps": 8,
+    "title": "终章 · 差值成环",
+    "objective": "在满盘内安排八步相邻运算。",
+    "role": "策略练习"
+  },
+  {
+    "id": 59,
+    "generationRuleVersion": 2,
+    "seed": 2638,
+    "optimalSteps": 7,
+    "title": "终章 · 最后的留白",
+    "objective": "通关前最后一次练习开局取舍与两步搬运。",
+    "role": "空间缓冲"
+  },
+  {
+    "id": 60,
+    "generationRuleVersion": 1,
+    "seed": 1207,
+    "optimalSteps": 8,
+    "title": "终章 · 再次归零",
+    "objective": "以满盘连续相减收束第60关，完成180星旅程。",
+    "role": "阶段挑战"
+  }
+]

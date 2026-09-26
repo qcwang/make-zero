@@ -1,0 +1,999 @@
+[
+  {
+    "code": "01",
+    "title": "启动与加载",
+    "sub": "进入游戏前，建立身份并恢复进度。",
+    "body": "<div class=\"loading\"><div class=\"brand-zero\">0</div><h1>归零</h1><p>规则只有减法。<br>难的是，你先减谁。</p><div class=\"loader\"></div><b>正在准备棋盘…</b><small>首次连接需要网络</small></div><i class=\"pin\" style=\"left:302px;top:231px\">01</i><i class=\"pin\" style=\"left:319px;top:527px\">02</i><i class=\"pin\" style=\"left:318px;top:574px\">03</i>",
+    "rules": [
+      [
+        "品牌与文案",
+        "归零 / ZERO 为品牌展示，不可点击；不展示昵称、头像或注册表单。"
+      ],
+      [
+        "加载指示",
+        "资源、游客会话与进度恢复完成后进入首页。使用不定进度动画，不伪造百分比。"
+      ],
+      [
+        "网络说明",
+        "首次进入与创建新对局需要联网。超过10秒显示重试状态；已有本地对局仅在身份可验证且资源齐全时恢复。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "02",
+    "title": "加载失败",
+    "sub": "首次加载或创建对局失败的可恢复状态。",
+    "body": "<div class=\"loading\"><div class=\"brand-zero failure\">…</div><h1>连接暂时停了一下</h1><p>棋盘还没准备好。<br>检查网络后，再试一次。</p><div class=\"btn  \">重新连接</div><small>不会清除已有进度</small></div><i class=\"pin\" style=\"left:323px;top:390px\">01</i><i class=\"pin\" style=\"left:324px;top:507px\">02</i><i class=\"pin\" style=\"left:318px;top:573px\">03</i>",
+    "rules": [
+      [
+        "失败说明",
+        "首次加载失败留在本页；开局失败则在原页面显示同样的轻量错误卡，不创建空白棋盘。"
+      ],
+      [
+        "重新连接",
+        "重试当前请求，按钮立即变为“连接中…”并防连点。开局重试复用请求ID，避免重复创建对局。"
+      ],
+      [
+        "已有进度",
+        "保留本地路径及云端记录。接口响应失败不能推断存档丢失；返回网络后恢复原流程。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "03",
+    "title": "首页 · 首次进入",
+    "sub": "一次明确操作即可开始，无注册阻断。",
+    "body": "<div class=\"top\"><div class=\"icon\">ZERO /</div><b></b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"home-title\"><span class=\"eyebrow\">让数字回归零</span><h1>归零<span>数字相减益智</span></h1><p>规则只有减法。<br>难的是，你先减谁。</p></div><div class=\"home-art\"><div class=\"art-tile lavender\">5</div><span>−</span><div class=\"art-tile sage\">5</div><span>=</span><div class=\"art-zero\">0</div></div><div class=\"home-bottom\"><div class=\"home-note\">30 个小谜题，慢慢想就好。</div><div class=\"btn  \">开始游戏 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">选择关卡</div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><p class=\"micro\">游客进度保存在当前浏览器身份下<br>更换设备或清理网站数据，暂不支持找回</p></div><i class=\"pin\" style=\"left:354px;top:63px\">01</i><i class=\"pin\" style=\"left:325px;top:229px\">02</i><i class=\"pin\" style=\"left:320px;top:382px\">03</i><i class=\"pin\" style=\"left:324px;top:564px\">04</i><i class=\"pin\" style=\"left:324px;top:629px\">05</i><i class=\"pin\" style=\"left:324px;top:694px\">06</i><i class=\"pin\" style=\"left:325px;top:745px\">07</i>",
+    "rules": [
+      [
+        "设置入口",
+        "44×44触区；打开设置层。左上ZERO字标与标题均不参与导航。"
+      ],
+      [
+        "品牌主视觉",
+        "“归零 / ZERO”和两行宣传语仅展示。首次和回访保持相同品牌位置。"
+      ],
+      [
+        "规则示意",
+        "5 − 5 = 0为装饰性示例，不可拖动、不计步；视觉上与正式3×3棋盘区分。"
+      ],
+      [
+        "开始游戏",
+        "在线创建第1关对局，成功后进入教学。请求中显示“正在开始…”并禁止重复点击。"
+      ],
+      [
+        "选择关卡",
+        "打开30关列表；首次只有第1关可进入，其余锁定。"
+      ],
+      [
+        "同步状态",
+        "仅服务器已确认时显示“云端已同步”；未完成连接使用“正在同步…”，失败改为重试状态。"
+      ],
+      [
+        "游客说明",
+        "准确说明当前浏览器身份限制；不承诺跨设备找回，不提供未实现的账号绑定入口。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "04",
+    "title": "首页 · 继续游戏",
+    "sub": "优先恢复最近活动的未完成对局。",
+    "body": "<div class=\"top\"><div class=\"icon\">ZERO /</div><b></b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"home-title\"><span class=\"eyebrow\">让数字回归零</span><h1>归零<span>数字相减益智</span></h1><p>规则只有减法。<br>难的是，你先减谁。</p></div><div class=\"home-art\"><div class=\"art-tile lavender\">5</div><span>−</span><div class=\"art-tile sage\">5</div><span>=</span><div class=\"art-zero\">0</div></div><div class=\"home-bottom\"><div class=\"resume\"><div><small>接着上次的思路</small><h3>第 03 关 <span>· 1 步</span></h3></div><b>02<span> / 30 已完成</span></b></div><div class=\"btn  \">继续游戏 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">选择关卡</div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><p class=\"micro\">游客进度保存在当前浏览器身份下<br>更换设备或清理网站数据，暂不支持找回</p></div><i class=\"pin\" style=\"left:351px;top:63px\">01</i><i class=\"pin\" style=\"left:325px;top:478px\">02</i><i class=\"pin\" style=\"left:325px;top:568px\">03</i><i class=\"pin\" style=\"left:325px;top:632px\">04</i><i class=\"pin\" style=\"left:325px;top:694px\">05</i><i class=\"pin\" style=\"left:325px;top:745px\">06</i>",
+    "rules": [
+      [
+        "设置入口",
+        "与首次首页一致。"
+      ],
+      [
+        "继续摘要",
+        "第03关、1步来自最近活动的未完成对局；完成2/30来自服务器正式成绩，不含待同步成绩。"
+      ],
+      [
+        "继续游戏",
+        "恢复初始棋盘+有效动作历史，撤销也可继续使用。若无未完成局，按钮变为“挑战第N关”；全部完成则“重温关卡”。"
+      ],
+      [
+        "选择关卡",
+        "打开选关；返回保留首页状态。当前进行关卡在列表中使用描边区分。"
+      ],
+      [
+        "存档状态",
+        "同步失败仍可进入已缓存且已开始的对局；未知身份或缺少资源时转恢复说明，不静默新建。"
+      ],
+      [
+        "游客说明",
+        "首页固定展示简短提醒；更完整说明见设置。首次、继续首页不出现广告和日常任务入口。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "05",
+    "title": "选择关卡",
+    "sub": "30关完整呈现，按通关顺序解锁。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>选择关卡</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"section-title\"><span class=\"eyebrow\">每一关，都有新的小发现</span><h1>一步一步，归零。</h1><p>已完成 <b>2 / 30</b><span>已获星星 6 / 90</span></p></div><div class=\"levels\"><div class=\"level done\"><b>01</b><small>★★★</small></div><div class=\"level done\"><b>02</b><small>★★★</small></div><div class=\"level current\"><b>03</b><small>进行中</small></div><div class=\"level locked\"><b>04</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>05</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>06</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>07</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>08</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>09</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>10</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>11</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>12</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>13</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>14</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>15</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>16</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>17</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>18</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>19</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>20</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>21</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>22</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>23</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>24</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>25</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>26</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>27</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>28</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>29</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div><div class=\"level locked\"><b>30</b><small><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"5\" y=\"10\" width=\"14\" height=\"11\" rx=\"3\"/><path d=\"M8 10V7a4 4 0 0 1 8 0v3\"/></svg></small></div></div><div class=\"level-legend\"><span>● 已完成</span><span>◯ 进行中</span><span>⌑ 未解锁</span></div><div class=\"bottom-note\">完成上一关，就能继续。<br>星星不会挡住你的下一步。</div><i class=\"pin\" style=\"left:19px;top:65px\">01</i><i class=\"pin\" style=\"left:347px;top:65px\">02</i><i class=\"pin\" style=\"left:326px;top:205px\">03</i><i class=\"pin\" style=\"left:56px;top:276px\">04</i><i class=\"pin\" style=\"left:194px;top:276px\">05</i><i class=\"pin\" style=\"left:333px;top:276px\">06</i><i class=\"pin\" style=\"left:327px;top:700px\">07</i>",
+    "rules": [
+      [
+        "返回",
+        "回到来源页面；滚动列表位置保留。"
+      ],
+      [
+        "设置",
+        "打开设置覆盖层，关闭后仍在选关。"
+      ],
+      [
+        "进度统计",
+        "完成数和星数使用已验证最佳成绩。重玩更差不减少星数；待同步结果不计入。"
+      ],
+      [
+        "已完成关卡",
+        "显示关卡号和最佳星级；点击在线新建重玩对局，已有未完成局则先提供继续该局。"
+      ],
+      [
+        "当前关卡",
+        "描边+“进行中”文字，避免只靠颜色。点击恢复该对局；已解锁但未开始显示“可挑战”。"
+      ],
+      [
+        "锁定关卡",
+        "显示锁图标。点击轻提示“先完成第N关”，不打开棋盘，不以星星门槛解锁。"
+      ],
+      [
+        "图例与底部说明",
+        "均为展示元素。30关采用5列×6行；短屏可垂直滚动，底部留安全间距。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "06",
+    "title": "教学 01 · 相同归零",
+    "sub": "第1关：两个相邻的2，1步清空。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 01 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>00</b></div><div><small>三星目标</small><b>1<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c2 \">2</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M61 81L171 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>相同数字碰撞，就会归零。</strong><small>把左边的 2 拖向右边的 2</small></div><div class=\"tools\"><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:18px;top:66px\">01</i><i class=\"pin\" style=\"left:354px;top:66px\">02</i><i class=\"pin\" style=\"left:327px;top:214px\">03</i><i class=\"pin\" style=\"left:336px;top:320px\">04</i><i class=\"pin\" style=\"left:326px;top:608px\">05</i><i class=\"pin\" style=\"left:331px;top:709px\">06</i><i class=\"pin\" style=\"left:325px;top:802px\">07</i>",
+    "rules": [
+      [
+        "返回首页",
+        "离开时先保存本地，尽力同步；无需等待网络。若本地保存失败则先给出离开风险确认。"
+      ],
+      [
+        "关卡与设置",
+        "关卡编号来自当前run固定版本；设置可随时打开。关闭覆盖层回到原棋盘。"
+      ],
+      [
+        "步数与目标",
+        "当前步数=有效路径长度；撤销返还一步。三星目标和历史最佳由服务端提供，不设最大步数惩罚。"
+      ],
+      [
+        "3×3棋盘",
+        "只能从有数格拖到四向相邻格；按下不计步，合法松手才提交。空格不能作为起点。"
+      ],
+      [
+        "引导信息",
+        "每关一句话；手势箭头示意下一步，不代替用户操作。首个合法动作后更新或收起。"
+      ],
+      [
+        "辅助操作",
+        "撤销无历史时禁用；有历史才生效。重开有历史须确认，0步时轻提示“已在起点”。提示免费不扣星。"
+      ],
+      [
+        "存档状态",
+        "本地每步保存；云端有变化最多每5秒同步一次。仅收到确认后显示已同步。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "07",
+    "title": "教学 02 · 大数减小数",
+    "sub": "第2关：5 → 2得到3，再与3归零。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 02 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>00</b></div><div><small>三星目标</small><b>2<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M61 81L171 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>永远用大数，减去小数。</strong><small>结果留在你松手的目标格</small></div><div class=\"tools\"><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:18px;top:66px\">01</i><i class=\"pin\" style=\"left:354px;top:66px\">02</i><i class=\"pin\" style=\"left:327px;top:214px\">03</i><i class=\"pin\" style=\"left:336px;top:320px\">04</i><i class=\"pin\" style=\"left:326px;top:608px\">05</i><i class=\"pin\" style=\"left:331px;top:709px\">06</i><i class=\"pin\" style=\"left:325px;top:802px\">07</i>",
+    "rules": [
+      [
+        "返回首页",
+        "离开时先保存本地，尽力同步；无需等待网络。若本地保存失败则先给出离开风险确认。"
+      ],
+      [
+        "关卡与设置",
+        "关卡编号来自当前run固定版本；设置可随时打开。关闭覆盖层回到原棋盘。"
+      ],
+      [
+        "步数与目标",
+        "当前步数=有效路径长度；撤销返还一步。三星目标和历史最佳由服务端提供，不设最大步数惩罚。"
+      ],
+      [
+        "教学棋盘",
+        "初始第一行5、2、3。示例0→1后为0、3、3；再1→2清空，共2步。"
+      ],
+      [
+        "公式与方向",
+        "预览5 − 2 = 3；反向2→5也得3，但结果位置不同。引导不强制限制其他合法操作。"
+      ],
+      [
+        "辅助操作",
+        "撤销无历史时禁用；有历史才生效。重开有历史须确认，0步时轻提示“已在起点”。提示免费不扣星。"
+      ],
+      [
+        "存档状态",
+        "本地每步保存；云端有变化最多每5秒同步一次。仅收到确认后显示已同步。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "08",
+    "title": "教学 03 · 空格搬运",
+    "sub": "第3关：先移动，再相减，最后归零。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>00</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c5 \">5</div><div class=\"cell c0 \"></div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M61 81L171 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>数字也可以移动到空格。</strong><small>把 5 向右搬一格，数值不变</small></div><div class=\"tools\"><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:18px;top:66px\">01</i><i class=\"pin\" style=\"left:354px;top:66px\">02</i><i class=\"pin\" style=\"left:327px;top:214px\">03</i><i class=\"pin\" style=\"left:336px;top:320px\">04</i><i class=\"pin\" style=\"left:326px;top:608px\">05</i><i class=\"pin\" style=\"left:331px;top:709px\">06</i><i class=\"pin\" style=\"left:325px;top:802px\">07</i>",
+    "rules": [
+      [
+        "返回首页",
+        "离开时先保存本地，尽力同步；无需等待网络。若本地保存失败则先给出离开风险确认。"
+      ],
+      [
+        "关卡与设置",
+        "关卡编号来自当前run固定版本；设置可随时打开。关闭覆盖层回到原棋盘。"
+      ],
+      [
+        "步数与目标",
+        "当前步数=有效路径长度；撤销返还一步。三星目标和历史最佳由服务端提供，不设最大步数惩罚。"
+      ],
+      [
+        "教学棋盘",
+        "初始[5,0,2,0,0,3,0,0,0]。合法最优路径0→1、1→2、2→5，共3步。"
+      ],
+      [
+        "搬运说明",
+        "空格是可进入位置；搬运也计1步。不显示减法公式，数字保持5。"
+      ],
+      [
+        "辅助操作",
+        "撤销无历史时禁用；有历史才生效。重开有历史须确认，0步时轻提示“已在起点”。提示免费不扣星。"
+      ],
+      [
+        "存档状态",
+        "本地每步保存；云端有变化最多每5秒同步一次。仅收到确认后显示已同步。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "09",
+    "title": "游戏 · 常规思考",
+    "sub": "以第3关完成第一次搬运后的真实局面为例。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>把所有数字，变成零。</strong><small>慢慢想，不限步数</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:18px;top:66px\">01</i><i class=\"pin\" style=\"left:354px;top:66px\">02</i><i class=\"pin\" style=\"left:327px;top:214px\">03</i><i class=\"pin\" style=\"left:336px;top:320px\">04</i><i class=\"pin\" style=\"left:326px;top:608px\">05</i><i class=\"pin\" style=\"left:331px;top:709px\">06</i><i class=\"pin\" style=\"left:325px;top:802px\">07</i>",
+    "rules": [
+      [
+        "返回首页",
+        "离开时先保存本地，尽力同步；无需等待网络。若本地保存失败则先给出离开风险确认。"
+      ],
+      [
+        "关卡与设置",
+        "关卡编号来自当前run固定版本；设置可随时打开。关闭覆盖层回到原棋盘。"
+      ],
+      [
+        "步数与目标",
+        "当前步数=有效路径长度；撤销返还一步。三星目标和历史最佳由服务端提供，不设最大步数惩罚。"
+      ],
+      [
+        "静止棋盘",
+        "棋盘[0,5,2,0,0,3,0,0,0]，1步。数字颜色稳定按数值映射；空格为浅底，不显示0。"
+      ],
+      [
+        "消息区域",
+        "默认显示通关目标。提示、同步异常和无解提示复用该区域；不持续浮层遮挡数字。"
+      ],
+      [
+        "辅助操作",
+        "撤销无历史时禁用；有历史才生效。重开有历史须确认，0步时轻提示“已在起点”。提示免费不扣星。"
+      ],
+      [
+        "存档状态",
+        "本地每步保存；云端有变化最多每5秒同步一次。仅收到确认后显示已同步。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "10",
+    "title": "拖拽 · 数字相减预览",
+    "sub": "预览不改状态，松手才算一步。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 selected \">5</div><div class=\"cell c2 target \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M171 81L281 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>5 − 2 = 3</strong><small>松手后，3 留在右侧目标格</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:195px;top:317px\">01</i><i class=\"pin\" style=\"left:305px;top:319px\">02</i><i class=\"pin\" style=\"left:326px;top:610px\">03</i><i class=\"pin\" style=\"left:327px;top:208px\">04</i><i class=\"pin\" style=\"left:331px;top:709px\">05</i>",
+    "rules": [
+      [
+        "起点选中",
+        "数块放大1.05倍，轻阴影；原位虚框。棋盘数据暂不修改，步数保持1。"
+      ],
+      [
+        "相邻目标",
+        "目标描边+轻放大；其他合法相邻格可用浅边提示。吸附只认起点相邻格，不能跨格。"
+      ],
+      [
+        "运算预览",
+        "始终显示大数减小数；释放后结果3在目标格、起点清空，步数变2。离开合法目标时清除公式。"
+      ],
+      [
+        "计步时机",
+        "只有合法松手提交一次。pointercancel、切后台和多指干扰取消本次拖拽，不扣步数。"
+      ],
+      [
+        "底部按钮",
+        "活动拖拽期间避免触发其他命令；完成/取消后恢复。动画仅短暂锁输入，云端同步不锁棋盘。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "11",
+    "title": "拖拽 · 空格搬运预览",
+    "sub": "保持数值，只改变位置。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>00</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c5 selected \">5</div><div class=\"cell c0 target \"></div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M61 81L171 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>向右移动一格</strong><small>空格不会做减法，搬运也计 1 步</small></div><div class=\"tools\"><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:85px;top:317px\">01</i><i class=\"pin\" style=\"left:195px;top:317px\">02</i><i class=\"pin\" style=\"left:325px;top:610px\">03</i><i class=\"pin\" style=\"left:324px;top:208px\">04</i>",
+    "rules": [
+      [
+        "起点",
+        "按下5后轻浮起；空格本身不可拖动。"
+      ],
+      [
+        "空格目标",
+        "相邻空格使用描边与方向箭头，预览中无0、无减法。松手后5搬入此格。"
+      ],
+      [
+        "搬运说明",
+        "拖回起点、越界、未达到有效目标均取消；不把一条长拖动拆成多次搬运。"
+      ],
+      [
+        "步数",
+        "提交后从0变1；即使数字数量没减少，也必须计一步并保存路径。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "12",
+    "title": "拖拽 · 非法目标",
+    "sub": "斜向与跨格松手均回到起点。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>00</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c5 selected \">5</div><div class=\"cell c0 \"></div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 target \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#A94832\" stroke-width=\"1.6\"/></marker></defs><path d=\"M61 81L171 191\" fill=\"none\" stroke=\"#A94832\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox error\"><span class=\"hint-dot\"></span><strong>一次，只能走相邻的一格。</strong><small>松手后回到原位，不计步</small></div><div class=\"tools\"><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:85px;top:317px\">01</i><i class=\"pin\" style=\"left:195px;top:427px\">02</i><i class=\"pin\" style=\"left:325px;top:610px\">03</i><i class=\"pin\" style=\"left:328px;top:207px\">04</i>",
+    "rules": [
+      [
+        "拖动数块",
+        "允许手指自由移动，数块跟随；合法性只依据最终目标，不根据途中经过格自动落子。"
+      ],
+      [
+        "非法目标示意",
+        "斜向或相隔两格不形成合法吸附，使用禁用边框/轻摇反馈；本图红箭头为状态说明。"
+      ],
+      [
+        "错误提示",
+        "短句说明原因，约1.5秒后消失；同一手势只反馈一次，不弹确认窗口。"
+      ],
+      [
+        "原有进度",
+        "取消后棋盘、步数、撤销历史均不改变；不要发送新的有效动作。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "13",
+    "title": "归零 · 动画瞬间",
+    "sub": "相等消失，0只在短动画里出现。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 01 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>1<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c0 zero \">0</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>2 − 2 = 0</strong><small>最后一个数字消失，进入结算</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:194px;top:316px\">01</i><i class=\"pin\" style=\"left:325px;top:610px\">02</i><i class=\"pin\" style=\"left:327px;top:206px\">03</i><i class=\"pin\" style=\"left:327px;top:709px\">04</i>",
+    "rules": [
+      [
+        "零反馈",
+        "逻辑上两格已经清空；0仅作为约240ms的瞬时表现，随后缩小并消散，不能再次拖动。"
+      ],
+      [
+        "运算提示",
+        "普通相减约180ms，搬运约140ms；减少动态效果偏好下省略粒子，仅保留数值变化。"
+      ],
+      [
+        "状态提交",
+        "先更新棋盘与步数、保存本地，再播动画；切后台不能回滚已提交动作。清空后立即准备结算。"
+      ],
+      [
+        "短暂锁定",
+        "动画期间防重复提交。连续归零可显示“归零×2”，仅反馈、不加分；搬运/相减/撤销中断连击。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "14",
+    "title": "提示 · 正在计算",
+    "sub": "等待提示时仍可继续玩。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>正在想下一步…</strong><small>你可以继续移动，不必等我</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool disabled\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>计算中</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:325px;top:610px\">01</i><i class=\"pin\" style=\"left:327px;top:710px\">02</i><i class=\"pin\" style=\"left:332px;top:318px\">03</i>",
+    "rules": [
+      [
+        "等待文案",
+        "点击提示后进入计算中，不假装立刻得到结果。不显示完整解法，也不扣星。"
+      ],
+      [
+        "提示按钮",
+        "当前计算期间仅提示按钮禁用防重复；撤销和棋盘仍可操作，重开仍需确认。"
+      ],
+      [
+        "局面变化",
+        "每次动作、撤销、重开、换关使旧求解请求作废。返回结果必须匹配当前局面版本。预算耗尽转“暂未找到”。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "15",
+    "title": "提示 · 下一步",
+    "sub": "给方向，不替玩家落子。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 selected \">5</div><div class=\"cell c2 target \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><svg class=\"move-arrow\" viewBox=\"0 0 342 342\"><defs><marker id=\"arr\" markerWidth=\"8\" markerHeight=\"8\" refX=\"6\" refY=\"4\" orient=\"auto\"><path d=\"M1 1L6 4L1 7\" fill=\"none\" stroke=\"#292524\" stroke-width=\"1.6\"/></marker></defs><path d=\"M171 81L281 81\" fill=\"none\" stroke=\"#292524\" stroke-width=\"3\" stroke-dasharray=\"5 4\" marker-end=\"url(#arr)\"/></svg></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>试试：把 5 拖到 2。</strong><small>提示不自动执行，也不会扣星</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:195px;top:317px\">01</i><i class=\"pin\" style=\"left:305px;top:317px\">02</i><i class=\"pin\" style=\"left:325px;top:610px\">03</i><i class=\"pin\" style=\"left:325px;top:709px\">04</i>",
+    "rules": [
+      [
+        "提示起点",
+        "轮廓柔和呼吸，实际未选中拖动。只有用户按下后才进入拖拽状态。"
+      ],
+      [
+        "提示目标",
+        "箭头连接相邻格；只给完整可行解中的第一步，不承诺该步可刷新历史最佳。"
+      ],
+      [
+        "说明",
+        "用户可以不采纳；任何有效操作、撤销或换关清除旧提示。指引展示不计步。"
+      ],
+      [
+        "再次提示",
+        "局面不变可复用同一结果。失败提示不消耗次数；不出现广告或付费入口。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "16",
+    "title": "提示 · 暂未找到",
+    "sub": "未知与无解必须严格区分。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>暂时未找到提示。</strong><small>可以再试一次，或继续自己的思路</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:325px;top:610px\">01</i><i class=\"pin\" style=\"left:325px;top:709px\">02</i><i class=\"pin\" style=\"left:333px;top:318px\">03</i>",
+    "rules": [
+      [
+        "未知提示",
+        "计算超时、预算耗尽或Worker异常使用本状态。不能显示“无解”“失败”或要求重开。"
+      ],
+      [
+        "再次尝试",
+        "恢复提示按钮；再次点击重新求解当前棋盘，仍允许玩家自由操作。"
+      ],
+      [
+        "保留局面",
+        "棋盘、步数和历史不变。不用网络错误解释纯本地求解超时。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "17",
+    "title": "死局 · 非强制提醒",
+    "sub": "仅在已证明无法清空时显示。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 04 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>04</b></div><div><small>三星目标</small><b>2<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c4 \">4</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>这个局面走不通了。</strong><small>试试撤销，或重新开始</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><i class=\"pin\" style=\"left:195px;top:317px\">01</i><i class=\"pin\" style=\"left:325px;top:610px\">02</i><i class=\"pin\" style=\"left:82px;top:709px\">03</i><i class=\"pin\" style=\"left:195px;top:709px\">04</i>",
+    "rules": [
+      [
+        "死局示例",
+        "本图为第4关示意：仅剩一个4，可搬运但永远不能归零。正式局面由求解器证明无解后才提示。"
+      ],
+      [
+        "无解提醒",
+        "不弹“失败”页，无体力或步数惩罚；玩家可继续观察与合法搬运。"
+      ],
+      [
+        "撤销",
+        "恢复上一个局面及步数；清除旧无解标记，若仍无解可重新判定。"
+      ],
+      [
+        "重开",
+        "有操作记录时进入确认；确认恢复固定版本初始棋盘，历史最佳不受影响。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "18",
+    "title": "重开确认",
+    "sub": "避免误触丢失当前推演。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>把所有数字，变成零。</strong><small>慢慢想，不限步数</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>重新想一遍？</h2><p>本关将回到最初的棋盘。<br>历史最佳成绩会保留。</p><div class=\"btn  \">重新开始</div><div class=\"btn secondary \">继续思考</div></div><i class=\"pin\" style=\"left:330px;top:328px\">01</i><i class=\"pin\" style=\"left:325px;top:411px\">02</i><i class=\"pin\" style=\"left:325px;top:493px\">03</i><i class=\"pin\" style=\"left:325px;top:557px\">04</i>",
+    "rules": [
+      [
+        "覆盖层",
+        "遮罩阻断棋盘输入；不会让拖动穿透。打开前取消未提交手势。"
+      ],
+      [
+        "影响说明",
+        "清空本局有效路径、当前步数与撤销历史；不删已验证最佳成绩。未完成局保留runId与关卡版本。"
+      ],
+      [
+        "重新开始",
+        "按本局初始棋盘重置，保存本地并排队同步；断网也可重开已开始对局。仅执行一次。"
+      ],
+      [
+        "继续思考",
+        "关闭弹层不改变局面；点遮罩或返回键同此操作。0步点击重开不重复弹确认。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "19",
+    "title": "设置",
+    "sub": "只提供已经可用的能力。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>设置</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 6 12 12M6 18 18 6\"/></svg></div></div><div class=\"section-title\"><span class=\"eyebrow\">享受你的解谜时光</span><h1>按你的节奏。</h1></div><div class=\"settings-card\"><div class=\"setting-row\"><div><b>音效</b><small>让每次归零都有回响</small></div><i class=\"toggle on\"></i></div><div class=\"setting-row\"><div><b>震动</b><small>当前浏览器不支持</small></div><i class=\"toggle\"></i></div><div class=\"setting-row\"><div><b>怎么玩</b><small>八条规则，随时再看</small></div><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div></div><div class=\"save-card\"><span class=\"eyebrow\">你的游戏进度</span><h3>游客模式</h3><p>进度会同步到云端。<br>请保留当前浏览器的网站数据。</p><small>更换设备、浏览器或清理数据后，<br>暂不支持自动找回。</small></div><div class=\"settings-bottom\">归零 · H5 首版<br><span>3 × 3 棋盘 · 30 个谜题</span></div><i class=\"pin\" style=\"left:18px;top:66px\">01</i><i class=\"pin\" style=\"left:325px;top:252px\">02</i><i class=\"pin\" style=\"left:325px;top:338px\">03</i><i class=\"pin\" style=\"left:325px;top:422px\">04</i><i class=\"pin\" style=\"left:325px;top:575px\">05</i><i class=\"pin\" style=\"left:325px;top:768px\">06</i>",
+    "rules": [
+      [
+        "返回/关闭",
+        "回到打开设置之前的页面与局面，不重置棋盘。设置页右侧不重复设置图标，改为关闭图标。"
+      ],
+      [
+        "音效开关",
+        "点击整行或开关切换；立即本地保存。音频在用户操作后启用，系统静音时不宣称声音一定可听见。"
+      ],
+      [
+        "震动开关",
+        "支持时可开关并本地保存；不支持时灰置且写明原因，不假装成功。默认关闭。"
+      ],
+      [
+        "怎么玩",
+        "进入完整规则页；返回后保留设置状态。"
+      ],
+      [
+        "游客与存档说明",
+        "只展示真实能力。云端有记录不代表支持跨设备登录；不显示尚未实现的账号绑定、找回按钮。"
+      ],
+      [
+        "版本信息",
+        "展示可发布的产品版本与当前范围。实际构建版本在实现时替换，不暴露内部配置或用户凭证。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "20",
+    "title": "完整规则",
+    "sub": "单页读完，短屏允许滚动。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>怎么玩</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m6 6 12 12M6 18 18 6\"/></svg></div></div><div class=\"rules-title\"><h1>减一点，想远一点。</h1><p>清空棋盘，就是胜利。</p></div><div class=\"rules-list\"><div><i>01</i><section><b>只走相邻一格</b><p>上、下、左、右；不斜走、不跨格。</p></section></div><div><i>02</i><section><b>空格可以搬进去</b><p>数值不变，搬运也算一步。</p></section></div><div><i>03</i><section><b>永远大数减小数</b><p>5碰2和2碰5，数值都得到3。</p></section></div><div><i>04</i><section><b>结果留在目标格</b><p>你从哪里来，哪里就变空。</p></section></div><div><i>05</i><section><b>相同数字一起消失</b><p>结果为0，不会留下可以移动的0。</p></section></div><div><i>06</i><section><b>全部消失就通关</b><p>不限时间，也不限最大步数。</p></section></div><div><i>07</i><section><b>撤销和提示免费</b><p>撤销返还步数，提示不额外扣星。</p></section></div><div><i>08</i><section><b>星星鼓励更少步数</b><p>三星=最优；二星范围见当前关卡。</p></section></div></div><i class=\"pin\" style=\"left:18px;top:65px\">01</i><i class=\"pin\" style=\"left:325px;top:146px\">02</i><i class=\"pin\" style=\"left:330px;top:236px\">03</i><i class=\"pin\" style=\"left:330px;top:367px\">04</i><i class=\"pin\" style=\"left:330px;top:500px\">05</i><i class=\"pin\" style=\"left:330px;top:632px\">06</i><i class=\"pin\" style=\"left:330px;top:698px\">07</i>",
+    "rules": [
+      [
+        "返回",
+        "回到设置层；阅读规则不会新开对局或影响步数。"
+      ],
+      [
+        "目标",
+        "强调清空全部数字，不设置倒计时或步数失败阈值。"
+      ],
+      [
+        "规则01–02",
+        "四向相邻、空格搬运；对应教学第3关。"
+      ],
+      [
+        "规则03–04",
+        "绝对差、目标留数、起点清空；对应教学第2关。"
+      ],
+      [
+        "规则05–06",
+        "相等归零和清空通关；对应教学第1关。"
+      ],
+      [
+        "规则07",
+        "撤销恢复有效路径；提示只是下一步方向，不自动操作。"
+      ],
+      [
+        "规则08与评分补充",
+        "游戏页点“三星目标”可展开：三星=最优N步，二星=N+1至配置上限，一星=再多且完成。星级不影响解锁。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "21",
+    "title": "通关 · 3星",
+    "sub": "第3关示例：最优3步，二星4–5步，一星6步起。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"result-head\"><span class=\"eyebrow\">让数字回归零，享受简单的快乐</span><div class=\"result-zero\">0<span>✦</span></div><h1>全部归零。</h1><p>刚刚好，每一步都算数。</p></div><div class=\"stars\"><span class=\"\">★</span><span class=\"\">★</span><span class=\"\">★</span></div><div class=\"result-metrics\"><div><small>本次步数</small><b>3</b></div><div><small>最优步数</small><b>3</b></div><div><small>历史最佳</small><b>3</b></div></div><div class=\"result-note\">新纪录 · 三星达成</div><div class=\"result-actions\"><div class=\"btn  \">下一关 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">再试一次</div><div class=\"text-link\">返回选关</div></div><i class=\"pin\" style=\"left:18px;top:64px\">01</i><i class=\"pin\" style=\"left:329px;top:319px\">02</i><i class=\"pin\" style=\"left:320px;top:420px\">03</i><i class=\"pin\" style=\"left:329px;top:492px\">04</i><i class=\"pin\" style=\"left:327px;top:559px\">05</i><i class=\"pin\" style=\"left:325px;top:625px\">06</i><i class=\"pin\" style=\"left:325px;top:687px\">07</i><i class=\"pin\" style=\"left:324px;top:748px\">08</i>",
+    "rules": [
+      [
+        "返回",
+        "返回首页，保留已完成成绩；若待提交则保留本地待同步任务。"
+      ],
+      [
+        "通关反馈",
+        "棋盘逻辑清空即进入结算；装饰0不可操作。文案根据已验证/待同步状态切换。"
+      ],
+      [
+        "本次星级",
+        "正式星级取后端结果；三星最优、二星在配置阈值内、一星其余已完成路径。不显示零星通关。"
+      ],
+      [
+        "成绩字段",
+        "本次步数、最优步数、历史最佳均明确区分。新纪录更新最佳；较差重玩不会覆盖旧纪录。"
+      ],
+      [
+        "纪录反馈",
+        "仅比历史最佳更好才显示新纪录；首次完成可显示首次通关。相同步数显示持平，不虚构超越比例。"
+      ],
+      [
+        "下一关",
+        "结算验证成功后才可用；点击在线创建下一关。创建期间防连点，失败保持此页并允许重试。"
+      ],
+      [
+        "再试一次",
+        "在线创建同版本新对局，不复用已完成runId；原纪录保留。"
+      ],
+      [
+        "返回选关",
+        "进入列表并刷新正式解锁状态；不会清除成绩。结算层无评分请求、广告或强制分享。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "22",
+    "title": "通关 · 2星",
+    "sub": "第3关示例：最优3步，二星4–5步，一星6步起。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"result-head\"><span class=\"eyebrow\">让数字回归零，享受简单的快乐</span><div class=\"result-zero\">0<span>✦</span></div><h1>全部归零。</h1><p>找到答案，就值得高兴。</p></div><div class=\"stars\"><span class=\"\">★</span><span class=\"\">★</span><span class=\"off\">★</span></div><div class=\"result-metrics\"><div><small>本次步数</small><b>5</b></div><div><small>最优步数</small><b>3</b></div><div><small>历史最佳</small><b>5</b></div></div><div class=\"result-note\">还想更少一步？随时再试。</div><div class=\"result-actions\"><div class=\"btn  \">下一关 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">再试一次</div><div class=\"text-link\">返回选关</div></div><i class=\"pin\" style=\"left:18px;top:64px\">01</i><i class=\"pin\" style=\"left:329px;top:319px\">02</i><i class=\"pin\" style=\"left:320px;top:420px\">03</i><i class=\"pin\" style=\"left:329px;top:492px\">04</i><i class=\"pin\" style=\"left:327px;top:559px\">05</i><i class=\"pin\" style=\"left:325px;top:625px\">06</i><i class=\"pin\" style=\"left:325px;top:687px\">07</i><i class=\"pin\" style=\"left:324px;top:748px\">08</i>",
+    "rules": [
+      [
+        "返回",
+        "返回首页，保留已完成成绩；若待提交则保留本地待同步任务。"
+      ],
+      [
+        "通关反馈",
+        "棋盘逻辑清空即进入结算；装饰0不可操作。文案根据已验证/待同步状态切换。"
+      ],
+      [
+        "本次星级",
+        "正式星级取后端结果；三星最优、二星在配置阈值内、一星其余已完成路径。不显示零星通关。"
+      ],
+      [
+        "成绩字段",
+        "本次步数、最优步数、历史最佳均明确区分。新纪录更新最佳；较差重玩不会覆盖旧纪录。"
+      ],
+      [
+        "纪录反馈",
+        "仅比历史最佳更好才显示新纪录；首次完成可显示首次通关。相同步数显示持平，不虚构超越比例。"
+      ],
+      [
+        "下一关",
+        "结算验证成功后才可用；点击在线创建下一关。创建期间防连点，失败保持此页并允许重试。"
+      ],
+      [
+        "再试一次",
+        "在线创建同版本新对局，不复用已完成runId；原纪录保留。"
+      ],
+      [
+        "返回选关",
+        "进入列表并刷新正式解锁状态；不会清除成绩。结算层无评分请求、广告或强制分享。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "23",
+    "title": "通关 · 1星",
+    "sub": "第3关示例：最优3步，二星4–5步，一星6步起。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"result-head\"><span class=\"eyebrow\">让数字回归零，享受简单的快乐</span><div class=\"result-zero\">0<span>✦</span></div><h1>全部归零。</h1><p>找到答案，就值得高兴。</p></div><div class=\"stars\"><span class=\"\">★</span><span class=\"off\">★</span><span class=\"off\">★</span></div><div class=\"result-metrics\"><div><small>本次步数</small><b>6</b></div><div><small>最优步数</small><b>3</b></div><div><small>历史最佳</small><b>6</b></div></div><div class=\"result-note\">还想更少一步？随时再试。</div><div class=\"result-actions\"><div class=\"btn  \">下一关 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">再试一次</div><div class=\"text-link\">返回选关</div></div><i class=\"pin\" style=\"left:18px;top:64px\">01</i><i class=\"pin\" style=\"left:329px;top:319px\">02</i><i class=\"pin\" style=\"left:320px;top:420px\">03</i><i class=\"pin\" style=\"left:329px;top:492px\">04</i><i class=\"pin\" style=\"left:327px;top:559px\">05</i><i class=\"pin\" style=\"left:325px;top:625px\">06</i><i class=\"pin\" style=\"left:325px;top:687px\">07</i><i class=\"pin\" style=\"left:324px;top:748px\">08</i>",
+    "rules": [
+      [
+        "返回",
+        "返回首页，保留已完成成绩；若待提交则保留本地待同步任务。"
+      ],
+      [
+        "通关反馈",
+        "棋盘逻辑清空即进入结算；装饰0不可操作。文案根据已验证/待同步状态切换。"
+      ],
+      [
+        "本次星级",
+        "正式星级取后端结果；三星最优、二星在配置阈值内、一星其余已完成路径。不显示零星通关。"
+      ],
+      [
+        "成绩字段",
+        "本次步数、最优步数、历史最佳均明确区分。新纪录更新最佳；较差重玩不会覆盖旧纪录。"
+      ],
+      [
+        "纪录反馈",
+        "仅比历史最佳更好才显示新纪录；首次完成可显示首次通关。相同步数显示持平，不虚构超越比例。"
+      ],
+      [
+        "下一关",
+        "结算验证成功后才可用；点击在线创建下一关。创建期间防连点，失败保持此页并允许重试。"
+      ],
+      [
+        "再试一次",
+        "在线创建同版本新对局，不复用已完成runId；原纪录保留。"
+      ],
+      [
+        "返回选关",
+        "进入列表并刷新正式解锁状态；不会清除成绩。结算层无评分请求、广告或强制分享。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "24",
+    "title": "通关 · 成绩待同步",
+    "sub": "离线完成，先保留本地结果。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"result-head\"><span class=\"eyebrow\">让数字回归零，享受简单的快乐</span><div class=\"result-zero\">0<span>✦</span></div><h1>归零完成。</h1><p>成绩待同步</p></div><div class=\"stars\"><span class=\"\">★</span><span class=\"\">★</span><span class=\"\">★</span></div><div class=\"result-metrics\"><div><small>本次步数</small><b>3</b></div><div><small>最优步数</small><b>3</b></div><div><small>历史最佳</small><b>—</b></div></div><div class=\"result-note\">本地预计星级，联网验证后确认。</div><div class=\"result-actions\"><div class=\"btn  disabled\">联网后继续</div><div class=\"btn secondary \">重试同步</div><div class=\"text-link\">返回选关</div></div><i class=\"pin\" style=\"left:325px;top:362px\">01</i><i class=\"pin\" style=\"left:320px;top:420px\">02</i><i class=\"pin\" style=\"left:325px;top:492px\">03</i><i class=\"pin\" style=\"left:325px;top:560px\">04</i><i class=\"pin\" style=\"left:325px;top:625px\">05</i><i class=\"pin\" style=\"left:325px;top:685px\">06</i><i class=\"pin\" style=\"left:325px;top:749px\">07</i>",
+    "rules": [
+      [
+        "待同步标题",
+        "允许立即获得清空反馈，但明确成绩未由服务器确认。不要先显示正式解锁动画。"
+      ],
+      [
+        "预计星级",
+        "依据缓存阈值估算，旁边标记“本地预计”。正式结果以服务器回放为准，提示/撤销不扣星。"
+      ],
+      [
+        "历史最佳",
+        "有缓存则显示“上次同步最佳N步”；无缓存使用“—”，不把本局预计成绩写成正式历史最佳。"
+      ],
+      [
+        "保留记录",
+        "保存runId、固定版本和完整有效路径，联网自动补交。后台重试不重复结算。"
+      ],
+      [
+        "继续下一关",
+        "禁用并注明需联网；不得用本地通关绕过服务端解锁。"
+      ],
+      [
+        "重试同步",
+        "网络可用时手动重试；请求中显示同步中防连点。成功切换正式结算并启用下一关。"
+      ],
+      [
+        "返回选关",
+        "保留待同步任务；列表该关标记待同步，正式完成数暂不增加。当前局已完成，不允许再撤销该局。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "25",
+    "title": "阶段完成 · 第30关",
+    "sub": "有结束感，但不出现不存在的第31关。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>阶段完成</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"complete\"><span class=\"eyebrow\">三十个谜题，一路的小成就</span><div class=\"completion-mark\">30<span> / 30</span></div><h1>每一步，都有答案。</h1><p>首批 30 关，全部完成。<br>也许还有更少步的可能。</p><div class=\"completion-stats\"><b>72 <small>/ 90 星</small></b><span>18 关已达三星</span></div><div class=\"btn  \">重温关卡 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">再玩第 30 关</div><div class=\"text-link\">返回首页</div></div><i class=\"pin\" style=\"left:18px;top:65px\">01</i><i class=\"pin\" style=\"left:325px;top:285px\">02</i><i class=\"pin\" style=\"left:325px;top:473px\">03</i><i class=\"pin\" style=\"left:325px;top:591px\">04</i><i class=\"pin\" style=\"left:325px;top:651px\">05</i><i class=\"pin\" style=\"left:325px;top:714px\">06</i>",
+    "rules": [
+      [
+        "返回",
+        "回到首页，不撤销阶段完成状态。"
+      ],
+      [
+        "完成标题",
+        "第30关正式结算成功后进入。离线通关先停留待同步状态，不能提前确认30/30。"
+      ],
+      [
+        "统计",
+        "示例72/90星、18个三星关；来自各关最佳成绩汇总，静态设计值非真实运营数据。"
+      ],
+      [
+        "重温关卡",
+        "进入30关列表，保留全部解锁。可优先滚动到未三星关，但不自动开局。"
+      ],
+      [
+        "再玩第30关",
+        "在线创建新对局，保存已有最佳纪录。"
+      ],
+      [
+        "返回首页",
+        "首页主按钮改为“重温关卡”；不展示第31关、未上线每日挑战或空运营入口。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "26",
+    "title": "对局 · 离线继续",
+    "sub": "网络变化不打断当前推理。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>已离线，本局可以继续。</strong><small>进度已存本机，联网后自动同步</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync warn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 离线 · 进度待同步</div><i class=\"pin\" style=\"left:325px;top:610px\">01</i><i class=\"pin\" style=\"left:325px;top:802px\">02</i><i class=\"pin\" style=\"left:333px;top:317px\">03</i><i class=\"pin\" style=\"left:325px;top:709px\">04</i>",
+    "rules": [
+      [
+        "离线消息",
+        "检测真实请求失败后切换；仅网络信号变化不等于数据丢失。本地保存成功才说“已存本机”。"
+      ],
+      [
+        "同步标识",
+        "使用文字+图标，不仅变色。恢复网络自动串行补交，成功后变“云端已同步”。"
+      ],
+      [
+        "棋盘",
+        "已开始且资源齐全的对局照常运行，包括计步和归零；不在每步等待接口。关闭网页后离线重开不作承诺。"
+      ],
+      [
+        "辅助操作",
+        "本地撤销、重开和提示仍可用。返回选关可浏览缓存，但开始新关卡与新重玩对局需要联网。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "27",
+    "title": "存档冲突",
+    "sub": "不以步数多少判断哪份更新。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>把所有数字，变成零。</strong><small>慢慢想，不限步数</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 存档冲突 · 待处理</div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>发现两份进度</h2><p>选择要继续的那份。<br>本机副本会先保留。</p><div class=\"choices\"><div class=\"choice chosen\"><b>本机进度 <span>当前选择</span></b><small>第03关 · 1步 · 刚刚保存</small></div><div class=\"choice\"><b>云端进度</b><small>第03关 · 2步 · 2分钟前</small></div></div><div class=\"btn  \">使用所选进度</div><div class=\"btn secondary \">稍后处理</div></div><i class=\"pin\" style=\"left:326px;top:262px\">01</i><i class=\"pin\" style=\"left:325px;top:386px\">02</i><i class=\"pin\" style=\"left:325px;top:455px\">03</i><i class=\"pin\" style=\"left:326px;top:519px\">04</i><i class=\"pin\" style=\"left:326px;top:583px\">05</i>",
+    "rules": [
+      [
+        "冲突说明",
+        "收到409版本冲突后显示；先冻结自动上传，保留本机完整副本。此层打开时禁止背景操作。"
+      ],
+      [
+        "本机选项",
+        "展示本机关卡、有效步数与本地保存时间；点击单选只改变选择，不立即覆盖。"
+      ],
+      [
+        "云端选项",
+        "读取最新版本后展示；时间注明来源。步数可因撤销减少，不能把更多步默认当更新。"
+      ],
+      [
+        "使用所选",
+        "选择云端则回放云端路径；选择本机则基于最新云版本提交本机路径。再次冲突重新询问，失败保留两份。初始无默认勾选，示图为点击本机后的状态。"
+      ],
+      [
+        "稍后处理",
+        "关闭后可继续本地推演，但显示冲突待处理且暂停云写入；返回同步状态可重新打开。若云端已完成，使用云端成绩，本机仅保留副本或在线新建重玩，不覆盖已完成局。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "28",
+    "title": "本地保存失败",
+    "sub": "不能把“可以继续玩”说成“已经保存”。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>本机保存失败，请暂勿关闭。</strong><small>可继续本局；正在尝试云端保存</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync warn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 保存异常 · 点击重试</div><i class=\"pin\" style=\"left:325px;top:610px\">01</i><i class=\"pin\" style=\"left:325px;top:802px\">02</i><i class=\"pin\" style=\"left:18px;top:65px\">03</i><i class=\"pin\" style=\"left:332px;top:317px\">04</i>",
+    "rules": [
+      [
+        "错误文案",
+        "存储空间/权限异常时持久显示。云端尚未确认时明确可能丢进度；不要显示本机已保存。"
+      ],
+      [
+        "重试保存",
+        "点击状态区域重试本地与云端；分别确认结果。云端成功而本地失败时文案改为“云端已保存，本机保存失败”。"
+      ],
+      [
+        "离开保护",
+        "点击返回或换关时，若最新动作无任何已确认副本，弹“离开可能丢失这段进度”，提供留下/仍要离开。"
+      ],
+      [
+        "继续操作",
+        "仍允许解谜，数据暂存内存；不清空历史。提醒用户不要刷新，不保证浏览器强制关闭前能成功补存。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "29",
+    "title": "成绩提交失败",
+    "sub": "保留路径，明确成绩还未生效。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"result-head\"><span class=\"eyebrow\">让数字回归零，享受简单的快乐</span><div class=\"result-zero\">0<span>✦</span></div><h1>棋盘已清空。</h1><p>成绩尚未确认</p></div><div class=\"stars\"><span class=\"\">★</span><span class=\"\">★</span><span class=\"\">★</span></div><div class=\"result-metrics\"><div><small>本次步数</small><b>3</b></div><div><small>最优步数</small><b>3</b></div><div><small>历史最佳</small><b>—</b></div></div><div class=\"result-note\">暂未更新成绩与解锁，请重新提交。</div><div class=\"result-actions\"><div class=\"btn  \">重新提交</div><div class=\"btn secondary \">返回选关</div><div class=\"text-link\">本地操作记录已保留</div></div><i class=\"pin\" style=\"left:325px;top:362px\">01</i><i class=\"pin\" style=\"left:325px;top:559px\">02</i><i class=\"pin\" style=\"left:325px;top:625px\">03</i><i class=\"pin\" style=\"left:325px;top:688px\">04</i><i class=\"pin\" style=\"left:325px;top:747px\">05</i>",
+    "rules": [
+      [
+        "状态",
+        "超时或服务异常使用“成绩尚未确认”，保留完成反馈。同步中先显示“正在确认成绩…”，主按钮暂禁用。"
+      ],
+      [
+        "未解锁说明",
+        "正式记录未更新，不展示下一关。若返回明确路径不合法，改为“记录校验未通过”，不要无限自动重试。"
+      ],
+      [
+        "重新提交",
+        "复用同一runId和完成请求重试，后端幂等。若原请求已成功，直接恢复其正式结果。"
+      ],
+      [
+        "返回选关",
+        "保留本地待提交记录；刷新完成状态时以服务端为准。校验失败时可提供重新开始，但应保留问题副本。"
+      ],
+      [
+        "保留说明",
+        "说明本地路径已保存仅在本地写入成功时出现；若失败转保存异常提示，不作虚假保证。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "30",
+    "title": "身份失效 · 恢复说明",
+    "sub": "避免把旧进度悄悄写入新游客身份。",
+    "body": "<div class=\"top\"><div class=\"icon\">ZERO /</div><b></b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"home-title\"><span class=\"eyebrow\">让数字回归零</span><h1>归零<span>数字相减益智</span></h1><p>规则只有减法。<br>难的是，你先减谁。</p></div><div class=\"home-art\"><div class=\"art-tile lavender\">5</div><span>−</span><div class=\"art-tile sage\">5</div><span>=</span><div class=\"art-zero\">0</div></div><div class=\"home-bottom\"><div class=\"resume\"><div><small>接着上次的思路</small><h3>第 03 关 <span>· 1 步</span></h3></div><b>02<span> / 30 已完成</span></b></div><div class=\"btn  \">继续游戏 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">选择关卡</div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 身份待恢复</div><p class=\"micro\">游客进度保存在当前浏览器身份下<br>更换设备或清理网站数据，暂不支持找回</p></div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>暂时无法恢复身份</h2><p>本机进度已保留。<br>重新连接后，再试着恢复。</p><div class=\"modal-help\">清理网站数据或更换浏览器后，<br>旧游客进度可能无法找回。</div><div class=\"btn  \">重新连接</div><div class=\"btn secondary \">返回首页</div></div><i class=\"pin\" style=\"left:325px;top:308px\">01</i><i class=\"pin\" style=\"left:325px;top:408px\">02</i><i class=\"pin\" style=\"left:325px;top:482px\">03</i><i class=\"pin\" style=\"left:325px;top:546px\">04</i><i class=\"pin\" style=\"left:325px;top:609px\">05</i>",
+    "rules": [
+      [
+        "身份提示",
+        "会话失效或身份不匹配时显示，不把它当普通离线；暂停向旧用户提交数据。"
+      ],
+      [
+        "保留本机记录",
+        "旧本地副本先隔离保存，不直接归到新游客账户；清除Cookie后不承诺能识别原用户。"
+      ],
+      [
+        "限制说明",
+        "无账号绑定功能，因此跨浏览器/设备找回不可用。不能用昵称、头像或前端userId认领旧记录。"
+      ],
+      [
+        "重新连接",
+        "重新校验身份，成功则恢复原流程；无法恢复时明确给出“开始新游客”确认及不能找回旧云进度的影响。"
+      ],
+      [
+        "返回首页",
+        "回到受限首页；已有旧记录显示待恢复，不显示已同步。用户确认新游客后才进入新进度，不删除隔离副本。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "31",
+    "title": "评分说明",
+    "sub": "三星目标可点开查看完整阈值。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>把所有数字，变成零。</strong><small>慢慢想，不限步数</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 云端已同步</div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>每颗星，都很清楚。</h2><p>第03关 · 当前版本</p><div class=\"score-lines\"><div>★★★ <b>3 步</b></div><div>★★ <b>4–5 步</b></div><div>★ <b>6 步及以上通关</b></div></div><div class=\"modal-help\">提示与撤销不额外扣星。<br>完成本关即可解锁下一关。</div><div class=\"btn  \">明白了</div></div><i class=\"pin\" style=\"left:325px;top:276px\">01</i><i class=\"pin\" style=\"left:325px;top:370px\">02</i><i class=\"pin\" style=\"left:325px;top:466px\">03</i><i class=\"pin\" style=\"left:325px;top:549px\">04</i>",
+    "rules": [
+      [
+        "当前关卡",
+        "点游戏信息栏的“三星目标”打开；显示当前对局固定版本，不能使用其他修订版阈值。"
+      ],
+      [
+        "星级阈值",
+        "三星=N步，二星=N+1至服务端配置上限，一星=超过上限且清空棋盘。例图N=3、二星上限5。"
+      ],
+      [
+        "规则说明",
+        "按最终有效路径计步；撤销会返还一步，提示不扣星。未完成不产生正式星级。"
+      ],
+      [
+        "明白了",
+        "关闭说明回到当前局面，棋盘、步数不变。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "32",
+    "title": "离开前确认",
+    "sub": "仅在最新进度没有安全副本时打断。",
+    "body": "<div class=\"top\"><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m14 5-7 7 7 7\"/></svg></div><b>第 03 关</b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"game-heading\"><span class=\"eyebrow\">数字相减 · 清空棋盘</span><h1>归零</h1></div><div class=\"metrics\"><div><small>当前步数</small><b>01</b></div><div><small>三星目标</small><b>3<em> 步</em></b></div><div><small>历史最佳</small><b class=\"small\">未通关</b></div></div><div class=\"board\"><div class=\"cell c0 \"></div><div class=\"cell c5 \">5</div><div class=\"cell c2 \">2</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c3 \">3</div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div><div class=\"cell c0 \"></div></div><div class=\"hintbox \"><span class=\"hint-dot\"></span><strong>把所有数字，变成零。</strong><small>慢慢想，不限步数</small></div><div class=\"tools\"><div class=\"tool \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m8 5-5 5 5 5M3 10h10a6 6 0 0 1 0 12\"/></svg><b>撤销</b><small>免费 · 不限次</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9a8 8 0 1 1 0 6M4 3v6h6\"/></svg><b>重开</b><small>从头再想</small></div><div class=\"tool\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg><b>提示</b><small>免费 · 不扣星</small></div></div><div class=\"sync warn\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 保存异常 · 点击重试</div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>这段进度还没存好</h2><p>现在离开，可能丢失刚才的操作。<br>可以留下来，再尝试保存。</p><div class=\"btn  \">留下并重试保存</div><div class=\"btn secondary \">仍要离开</div></div><i class=\"pin\" style=\"left:325px;top:328px\">01</i><i class=\"pin\" style=\"left:325px;top:411px\">02</i><i class=\"pin\" style=\"left:325px;top:493px\">03</i><i class=\"pin\" style=\"left:325px;top:557px\">04</i>",
+    "rules": [
+      [
+        "触发条件",
+        "用户主动返回首页、换关或重开，且最新操作本地和云端都未确认保存。正常已保存状态不弹此层。"
+      ],
+      [
+        "影响范围",
+        "准确说明仅未保存的操作可能丢失；不声称整个账号和历史成绩会删除。浏览器强制关闭无法保证拦截。"
+      ],
+      [
+        "留下并重试",
+        "关闭弹层，原局面不变，重试保存。仍失败时保留错误状态，不反复循环弹窗。"
+      ],
+      [
+        "仍要离开",
+        "按原先请求的导航执行；尽力保留内存副本，但不承诺刷新后恢复。点遮罩等同留下。"
+      ]
+    ],
+    "notes": ""
+  },
+  {
+    "code": "33",
+    "title": "新游客确认",
+    "sub": "无法恢复原身份后，明确选择新起点。",
+    "body": "<div class=\"top\"><div class=\"icon\">ZERO /</div><b></b><div class=\"icon\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2\"/></svg></div></div><div class=\"home-title\"><span class=\"eyebrow\">让数字回归零</span><h1>归零<span>数字相减益智</span></h1><p>规则只有减法。<br>难的是，你先减谁。</p></div><div class=\"home-art\"><div class=\"art-tile lavender\">5</div><span>−</span><div class=\"art-tile sage\">5</div><span>=</span><div class=\"art-zero\">0</div></div><div class=\"home-bottom\"><div class=\"home-note\">30 个小谜题，慢慢想就好。</div><div class=\"btn  \">开始游戏 <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-6-6 6 6-6 6\"/></svg></div><div class=\"btn secondary \">选择关卡</div><div class=\"sync \"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 18a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4 4 0 0 1 0 9z\"/></svg> 等待建立新身份</div><p class=\"micro\">游客进度保存在当前浏览器身份下<br>更换设备或清理网站数据，暂不支持找回</p></div><div class=\"veil\"></div><div class=\"modal\"><div class=\"modal-mark\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18h6m-6 3h6M8 14c-6-7 2-13 7-9 4 3 2 6 1 9l-1 2H9z\"/></svg></div><h2>以新游客开始？</h2><p>新进度会从第1关开始。<br>原游客云端进度不会自动转移。</p><div class=\"modal-help\">本机仍有旧记录时会先保留副本。<br>目前没有跨设备找回功能。</div><div class=\"btn  \">开始新游客</div><div class=\"btn secondary \">继续尝试恢复</div></div><i class=\"pin\" style=\"left:325px;top:308px\">01</i><i class=\"pin\" style=\"left:325px;top:408px\">02</i><i class=\"pin\" style=\"left:325px;top:482px\">03</i><i class=\"pin\" style=\"left:325px;top:546px\">04</i><i class=\"pin\" style=\"left:325px;top:609px\">05</i>",
+    "rules": [
+      [
+        "触发条件",
+        "仅原身份恢复失败且用户选择新起点后出现；正常首次访问无需此确认。"
+      ],
+      [
+        "影响说明",
+        "新游客是独立身份和进度，旧云端成绩不会合并。不可把失败重连悄悄变为新用户。"
+      ],
+      [
+        "副本说明",
+        "旧本机数据仍存在时隔离保留；不宣称它可用于绕过原身份认证恢复成绩。"
+      ],
+      [
+        "开始新游客",
+        "明确确认后请求新会话，进入首次首页；失败仍留当前界面，不清空旧副本。"
+      ],
+      [
+        "继续尝试恢复",
+        "回到身份恢复界面，继续保留当前数据，不创建新用户。"
+      ]
+    ],
+    "notes": ""
+  }
+]
