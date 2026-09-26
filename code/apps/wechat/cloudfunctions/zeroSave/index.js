@@ -3312,7 +3312,7 @@ function mergeRequest(old, event, now = Date.now()) {
   if (!event || !["load", "sync"].includes(event.action)) throw Error("INVALID_REQUEST");
   if (event.action === "load") return { state: old, conflicts: [] };
   if (JSON.stringify(event).length > 75e4) throw Error("SAVE_TOO_LARGE");
-  const state = JSON.parse(JSON.stringify({ version: 1, progress: old.progress, verified: old.verified, runs: old.runs, updatedAt: old.updatedAt }));
+  const state = JSON.parse(JSON.stringify({ version: 1, epoch: old.epoch, allowLegacyImport: old.allowLegacyImport, lastOperation: old.lastOperation, progress: old.progress, verified: old.verified, runs: old.runs, updatedAt: old.updatedAt }));
   const input = event.progress ?? {};
   decodeSave({ version: 1, current: 1, progress: input, runs: {}, settings: { sound: true, vibration: true, motion: true }, updatedAt: 0 });
   for (const [id, score] of Object.entries(input)) if (!state.progress[id] || score.steps < state.progress[id].steps) state.progress[id] = { steps: score.steps, stars: score.stars };
@@ -3344,6 +3344,31 @@ function mergeRequest(old, event, now = Date.now()) {
   state.updatedAt = now;
   return { state, conflicts };
 }
+function accountRequest(old, event, newEpoch, now = Date.now()) {
+  var _a, _b;
+  if ((event == null ? void 0 : event.protocol) !== 2) throw Error("CLIENT_UPDATE_REQUIRED");
+  if (!["load", "sync", "reset", "delete", "create"].includes(event.action)) throw Error("INVALID_REQUEST");
+  const absent = () => ({ state: emptyState(), conflicts: [], exists: false });
+  if (event.action === "load") {
+    if (!old) return absent();
+    if (!old.epoch) return { state: { ...old, epoch: newEpoch(), allowLegacyImport: true }, conflicts: [], exists: true, write: true };
+    return { state: old, conflicts: [], exists: true };
+  }
+  if (["reset", "delete", "create"].includes(event.action) && !/^[a-zA-Z0-9_-]{8,100}$/.test(event.operationId ?? "")) throw Error("INVALID_OPERATION");
+  if (event.action === "create") {
+    if (old) {
+      if (((_a = old.lastOperation) == null ? void 0 : _a.action) === "create" && old.lastOperation.token === event.operationId) return { state: old, conflicts: [], exists: true };
+      throw Error("ACCOUNT_EXISTS");
+    }
+    return { state: { ...emptyState(), epoch: newEpoch(), lastOperation: { action: "create", token: event.operationId }, updatedAt: now }, conflicts: [], exists: true, write: true };
+  }
+  if (!old) return absent();
+  if (event.action === "reset" && ((_b = old.lastOperation) == null ? void 0 : _b.action) === "reset" && old.lastOperation.token === event.operationId) return { state: old, conflicts: [], exists: true };
+  if (!old.epoch || event.epoch !== old.epoch) return { state: old, conflicts: [], exists: true };
+  if (event.action === "delete") return { ...absent(), remove: true };
+  if (event.action === "reset") return { state: { ...emptyState(), epoch: newEpoch(), lastOperation: { action: "reset", token: event.operationId }, updatedAt: now }, conflicts: [], exists: true, write: true };
+  return { ...mergeRequest(old, event, now), exists: true, write: true };
+}
 
 // apps/wechat/cloud-src/index.ts
 var import_wx_server_sdk = __toESM(require("wx-server-sdk"), 1);
@@ -3353,7 +3378,7 @@ async function main(event) {
   const context = import_wx_server_sdk.default.getWXContext();
   if (context.APPID !== APP_ID || !context.OPENID || !["wx_client", "wx_devtools"].includes(context.SOURCE)) return { ok: false, code: "UNAUTHORIZED" };
   const owner = (0, import_node_crypto.createHash)("sha256").update(`${context.APPID}:${context.OPENID}`).digest("hex");
-  if ((event == null ? void 0 : event.action) === "sync" && event.owner !== owner) return { ok: false, code: "ACCOUNT_CHANGED" };
+  if ((event == null ? void 0 : event.action) !== "load" && (event == null ? void 0 : event.owner) !== owner) return { ok: false, code: "ACCOUNT_CHANGED" };
   try {
     const response = await db.runTransaction(async (transaction) => {
       const doc = transaction.collection(COLLECTION).doc(owner);
@@ -3364,14 +3389,18 @@ async function main(event) {
       } catch (error) {
         if (!/document.*(not exist|not found)|DOCUMENT_NOT_EXIST/i.test(error.errMsg || error.message || "")) throw error;
       }
-      const result = mergeRequest(old ?? emptyState(), event);
-      if (event.action === "sync") await doc.set({ data: result.state });
-      return { ok: true, owner, ...result };
+      const result = accountRequest(old, event, import_node_crypto.randomUUID);
+      if (result.write) {
+        const { _id, ...data } = result.state;
+        await doc.set({ data });
+      }
+      if (result.remove) await doc.remove();
+      return { ok: true, protocol: 2, owner, state: result.state, conflicts: result.conflicts, exists: result.exists };
     });
     return response.result ?? response;
   } catch (error) {
     console.error("zeroSave failed", error.code || error.errCode || error.message);
-    return { ok: false, code: /INVALID_|SAVE_TOO_LARGE/.test(error.message) ? error.message : "SERVICE_UNAVAILABLE" };
+    return { ok: false, code: /^(INVALID_|SAVE_TOO_LARGE|CLIENT_UPDATE_REQUIRED|ACCOUNT_EXISTS)/.test(error.message) ? error.message : "SERVICE_UNAVAILABLE" };
   }
 }
 // Annotate the CommonJS export names for ESM import in node:

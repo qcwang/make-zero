@@ -25,7 +25,7 @@ test('重玩较差成绩不降星，设置持久保存，保留其他关卡未�
 });
 test('主存档损坏恢复备份，写入失败仍可玩且可重试',()=>{
  const storage=memory(),store=new LocalStore(storage);store.start(1);store.move({from:0,to:3});store.move({from:3,to:0});storage.data.set(SAVE_KEY,'broken');
- const restored=new LocalStore(storage);assert.equal(restored.moves().length,1);assert.match(restored.notice,/备份/);
+ const restored=new LocalStore(storage);assert.equal(restored.moves().length,1);assert.match(restored.notice,/找回.*进度/);
  let broken=true;const failing:Storage={get:()=>undefined,set:()=>{if(broken)throw Error('full');}};const playable=new LocalStore(failing);playable.start(1);playable.move({from:0,to:1});assert.equal(playable.completed,1);assert.equal(playable.saveFailed,true);broken=false;playable.persist();assert.equal(playable.saveFailed,false);
 });
 test('拒绝非法成绩、跳关以及非法存档路径；求解器无需浏览器计时对象',()=>{
@@ -80,7 +80,7 @@ test('小屏和iPad：主要按钮与弹窗落在可用画布内',async()=>{
  const {ZeroGame}=await import('../apps/wechat/src/main');const original={wx:(globalThis as any).wx,raf:(globalThis as any).requestAnimationFrame,caf:(globalThis as any).cancelAnimationFrame};
  const gradient={addColorStop:()=>{}};const painted:string[]=[];const ctx=new Proxy({createLinearGradient:()=>gradient,fillText:(value:string)=>painted.push(value)},{get:(o:any,k)=>k in o?o[k]:()=>{}});
  try{
-  for(const [width,height,safeTop,safeBottom] of [[320,568,20,568],[375,667,20,667],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
+  for(const [width,height,safeTop,safeBottom] of [[320,568,20,568],[320,568,49,568],[375,667,20,667],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
    (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:()=>undefined,setStorageSync:()=>{},getWindowInfo:()=>({windowWidth:width,windowHeight:height,pixelRatio:2,safeArea:{top:safeTop,bottom:safeBottom}}),getMenuButtonBoundingClientRect:()=>({bottom:safeTop+38}),onTouchStart:()=>{},onTouchMove:()=>{},onTouchEnd:()=>{},onTouchCancel:()=>{},onHide:()=>{},onShow:()=>{}};
    (globalThis as any).requestAnimationFrame=()=>1;(globalThis as any).cancelAnimationFrame=()=>{};
    const game=new ZeroGame();
@@ -92,12 +92,16 @@ test('小屏和iPad：主要按钮与弹窗落在可用画布内',async()=>{
     game.cloud.status=status;game.modal='';
     for(const screen of ['game','win'] as const){game.screen=screen;game.draw();assert(!game.buttons.some(b=>b.id==='save-status'));}
     game.screen='home';painted.length=0;game.draw();assert(painted.includes('数字归零挑战'));assert(!painted.includes('存档与同步'));assert(!painted.includes('随时停下，回来接着想。'));
-    for(const id of ['settings','save-status']){const b=game.buttons.find(b=>b.id===id)!;assert(b);assert(b.w*game.scale>=44&&b.h*game.scale>=44);b.fn();assert.equal(game.modal,id==='settings'?'settings':'storage');game.modal='';}
+    for(const id of ['save-status','settings']){const b=game.buttons.find(b=>b.id===id)!;assert(b);assert(b.w*game.scale>=44&&b.h*game.scale>=44);if(id==='settings'){b.fn();assert.equal(game.modal,'settings');game.modal='';}else{assert.equal(b.x+b.w/2,195);assert(b.y>=game.buttons.find(b=>b.id==='levels')!.y+game.buttons.find(b=>b.id==='levels')!.h+15);}}
    }
+   game.modal='storage';game.cloud.status='offline';game.cloud.error='SERVER_UPDATE_REQUIRED';game.store.saveFailed=true;painted.length=0;game.draw();
+   assert(painted.includes('这次进度还没保存好。'));assert(!painted.some(line=>line.includes('已保存')));assert(game.buttons.some(b=>b.id==='retry-save'));
+   game.store.saveFailed=false;painted.length=0;game.draw();assert(painted.includes('进度已保存在这台设备上'));assert(!painted.some(line=>/zeroSave|云函数|SERVER_UPDATE_REQUIRED/.test(line)));
+   game.modal='';game.cloud.error='';
    game.screen='game';game.store.saveFailed=true;game.draw();assert(game.buttons.some(b=>b.id==='save-status'));game.store.saveFailed=false;
    game.cloud.status='account';game.draw();assert(game.buttons.some(b=>b.id==='save-status'));game.cloud.status='synced';
    game.cloud.meta.conflicts[1]={version:1,run:null};game.draw();assert(game.buttons.some(b=>b.id==='save-status'));delete game.cloud.meta.conflicts[1];
-   for(const modal of ['settings','rules','restart','storage','dead'] as const){game.modal=modal;game.draw();for(const b of game.buttons)assert(b.y+b.h<=game.H,`${width} ${modal} bottom`);}
+   for(const modal of ['settings','rules','restart','storage','dead','account-data','reset-all','delete-account','account-result'] as const){game.modal=modal;game.draw();for(const b of game.buttons){assert(b.y+b.h<=game.H,`${width} ${modal} bottom`);if(['account-data','reset-all','delete-account','account-result'].includes(game.modal)||['reset-all','delete-account'].includes(b.id))assert(b.h*game.scale>=44,`${width} ${modal} ${b.id} hit height`);}}
   }
  }finally{(globalThis as any).wx=original.wx;(globalThis as any).requestAnimationFrame=original.raf;(globalThis as any).cancelAnimationFrame=original.caf;}
 });

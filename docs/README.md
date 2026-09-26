@@ -18,3 +18,5 @@
 注册及实机/模拟器截图见 `materials/registration-and-screenshots/`；头像见 `materials/icons/` 和 `materials/profile-options/`。当前微信版本的历史验证素材还保存在 `code/apps/wechat/preview/`，已排除小游戏上传。
 
 源码、构建和运行均只依赖当前 `code/`。项目根目录的 `history/` 是可删除归档；不作为当前文档的必要附件。
+
+- [账号与数据管理](账号与数据管理.md)：重置、注销的产品流程、数据范围、协议升级、故障恢复与部署验收。

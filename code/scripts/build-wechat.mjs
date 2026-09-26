@@ -10,8 +10,9 @@ for(const [entry,output] of [['entry.ts','game.js'],['worker.ts','workers/hint.j
 }
 await build({entryPoints:[resolve(out,'cloud-src/index.ts')],outfile:resolve(out,'cloudfunctions/zeroSave/index.js'),bundle:true,platform:'node',format:'cjs',target:'node16',external:['wx-server-sdk'],minify:false,logLevel:'warning'});
 await copyFile(resolve(root,'assets/scenery-v2.png'),resolve(out,'assets/scenery.png'));
-const homeArt=['achievement-check','achievement-star','cloud-menu'];
+const homeArt=['achievement-check','achievement-star','cloud-menu','home-play','home-levels','sync-check','sync-upload','sync-offline'];
 for(const name of homeArt)await copyFile(resolve(root,`assets/wechat/${name}.png`),resolve(out,`assets/${name}.png`));
+await copyFile(resolve(root,'assets/wechat/LUCIDE-LICENSE'),resolve(out,'assets/LUCIDE-LICENSE.txt'));
 // Retire the former footer asset so it does not remain in the packaged app.
 await rm(resolve(out,'assets/cloud-saved.png'),{force:true});
 // Original synthesized sound assets: no third-party audio or runtime Web Audio dependency.
@@ -21,7 +22,7 @@ for(const [name,notes] of Object.entries({move:[320],subtract:[440],zero:[659,98
  for(let i=0;i<count;i++){let v=0;notes.forEach((hz,j)=>{const t=i/rate-j*.09;if(t>=0&&t<.23)v+=Math.sin(t*hz*Math.PI*2)*Math.min(1,t/.008)*Math.exp(-t*22)*.18;});data.writeInt16LE(Math.round(Math.max(-1,Math.min(1,v))*32767),44+i*2);}
  await writeFile(resolve(out,`assets/${name}.wav`),data);
 }
-const files=['game.js','game.json','workers/hint.js','assets/scenery.png',...homeArt.map(x=>`assets/${x}.png`),...['move','subtract','zero','win'].map(x=>`assets/${x}.wav`)];
+const files=['assets/LUCIDE-LICENSE.txt','game.js','game.json','workers/hint.js','assets/scenery.png',...homeArt.map(x=>`assets/${x}.png`),...['move','subtract','zero','win'].map(x=>`assets/${x}.wav`)];
 let bytes=0;for(const file of files)bytes+=(await stat(resolve(out,file))).size;
 if(bytes>4*1024*1024)throw Error(`微信主包超出 4MB：${bytes}`);
 console.log(`微信小游戏已构建：apps/wechat，运行资源 ${(bytes/1024/1024).toFixed(2)} MB，60 关。`);

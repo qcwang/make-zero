@@ -2,15 +2,15 @@ import {cleared,replay,stars,type Move} from '../../../packages/core/index';
 import {levels,decodeSave,type Score,type SavedRun} from '../src/store';
 export const APP_ID='wx9410c9ad299faea3';
 export const COLLECTION='zero_saves_v1';
-export type CloudState={version:1;progress:Record<string,Score>;verified:Record<string,Score>;runs:Record<string,{version:number;run:SavedRun|null;token:string}>;updatedAt:number};
-export type SyncRequest={action:'load'|'sync';owner?:string;progress?:Record<string,Score>;proofs?:Record<string,Move[]>;changes?:Record<string,{base:number;token:string;run:SavedRun|null}>};
+export type CloudState={version:1;epoch?:string;allowLegacyImport?:boolean;lastOperation?:{action:'reset'|'create';token:string};progress:Record<string,Score>;verified:Record<string,Score>;runs:Record<string,{version:number;run:SavedRun|null;token:string}>;updatedAt:number};
+export type SyncRequest={action:'load'|'sync'|'reset'|'delete'|'create';protocol?:number;epoch?:string;operationId?:string;owner?:string;progress?:Record<string,Score>;proofs?:Record<string,Move[]>;changes?:Record<string,{base:number;token:string;run:SavedRun|null}>};
 export const emptyState=():CloudState=>({version:1,progress:{},verified:{},runs:{},updatedAt:0});
 export function mergeRequest(old:CloudState,event:SyncRequest,now=Date.now()):{state:CloudState;conflicts:string[]} {
   if(!event || !['load','sync'].includes(event.action))throw Error('INVALID_REQUEST');
   if(event.action==='load')return {state:old,conflicts:[]};
   if(JSON.stringify(event).length>750000)throw Error('SAVE_TOO_LARGE');
   // Database reads include reserved fields such as _id; never pass those back to set().
-  const state:CloudState=JSON.parse(JSON.stringify({version:1,progress:old.progress,verified:old.verified,runs:old.runs,updatedAt:old.updatedAt}));
+  const state:CloudState=JSON.parse(JSON.stringify({version:1,epoch:old.epoch,allowLegacyImport:old.allowLegacyImport,lastOperation:old.lastOperation,progress:old.progress,verified:old.verified,runs:old.runs,updatedAt:old.updatedAt}));
   const input=event.progress??{};
   // Imported local scores are personal progress only, never verified leaderboard entries.
   decodeSave({version:1,current:1,progress:input,runs:{},settings:{sound:true,vibration:true,motion:true},updatedAt:0});
@@ -38,4 +38,29 @@ export function mergeRequest(old:CloudState,event:SyncRequest,now=Date.now()):{s
   if(JSON.stringify(state).length>750000)throw Error('SAVE_TOO_LARGE');
   state.updatedAt=now;
   return {state,conflicts};
+}
+
+export type AccountResult={state:CloudState;conflicts:string[];exists:boolean;write?:boolean;remove?:boolean};
+// One transaction serializes sync, reset, deletion and explicit account creation.
+// No tombstone containing a user identifier is kept after deletion.
+export function accountRequest(old:CloudState|undefined,event:SyncRequest,newEpoch:()=>string,now=Date.now()):AccountResult{
+  if(event?.protocol!==2)throw Error('CLIENT_UPDATE_REQUIRED');
+  if(!['load','sync','reset','delete','create'].includes(event.action))throw Error('INVALID_REQUEST');
+  const absent=():AccountResult=>({state:emptyState(),conflicts:[],exists:false});
+  if(event.action==='load'){
+    if(!old)return absent();
+    if(!old.epoch)return {state:{...old,epoch:newEpoch(),allowLegacyImport:true},conflicts:[],exists:true,write:true};
+    return {state:old,conflicts:[],exists:true};
+  }
+  if(['reset','delete','create'].includes(event.action)&&! /^[a-zA-Z0-9_-]{8,100}$/.test(event.operationId??''))throw Error('INVALID_OPERATION');
+  if(event.action==='create'){
+    if(old){if(old.lastOperation?.action==='create'&&old.lastOperation.token===event.operationId)return {state:old,conflicts:[],exists:true};throw Error('ACCOUNT_EXISTS');}
+    return {state:{...emptyState(),epoch:newEpoch(),lastOperation:{action:'create',token:event.operationId!},updatedAt:now},conflicts:[],exists:true,write:true};
+  }
+  if(!old)return absent(); // Stale syncs NEVER create an account.
+  if(event.action==='reset'&&old.lastOperation?.action==='reset'&&old.lastOperation.token===event.operationId)return {state:old,conflicts:[],exists:true};
+  if(!old.epoch||event.epoch!==old.epoch)return {state:old,conflicts:[],exists:true}; // Reconcile; never merge a previous generation.
+  if(event.action==='delete')return {...absent(),remove:true};
+  if(event.action==='reset')return {state:{...emptyState(),epoch:newEpoch(),lastOperation:{action:'reset',token:event.operationId!},updatedAt:now},conflicts:[],exists:true,write:true};
+  return {...mergeRequest(old,event,now),exists:true,write:true};
 }

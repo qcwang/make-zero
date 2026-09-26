@@ -8,7 +8,7 @@
     "build:wechat": "npm run typecheck && node scripts/build-wechat.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/wechat-cloud.test.ts",
+    "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/wechat-cloud.test.ts tests/wechat-account.test.ts",
     "levels:verify": "node --import tsx scripts/verify-levels.ts",
     "levels:build-expansion": "node --import tsx scripts/build-expansion-levels.ts"
   },
