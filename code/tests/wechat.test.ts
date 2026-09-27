@@ -1,30 +1,33 @@
+import {CAMPAIGN,initialPosition,solveLevel} from '../packages/core/adventure';
+import type {Level,Move} from '../packages/core/index';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {LocalStore,levels,SAVE_KEY,decodeSave,type Storage} from '../apps/wechat/src/store';
-import source from '../packages/core/levels.json';
+import rawSource from '../packages/core/levels.json';
+const source=rawSource as (Level&{solution:Move[]})[];
 import {solve} from '../packages/core/index';
 const memory=()=>{const data=new Map<string,unknown>();return {data,get:(k:string)=>data.get(k),set:(k:string,v:unknown)=>{data.set(k,JSON.parse(JSON.stringify(v)));}};};
 
-test('微信本机版：全部60关合法通关、180星、顺序解锁与最后一关',()=>{
+test('微信本机版：全部200关合法通关、600星、顺序解锁与最后一关',()=>{
  const storage=memory(),store=new LocalStore(storage);
  assert.throws(()=>store.start(2),/先完成/);
- for(const level of source){store.start(level.id);let result;for(const move of level.solution)result=store.move(move);assert.equal(result?.complete,true);assert.equal(store.data.progress[level.id].stars,3);assert.equal(store.unlocked,Math.min(60,level.id+1));}
- assert.equal(store.completed,60);assert.equal(store.totalStars,180);assert.throws(()=>store.start(61),/不存在/);assert.equal(new LocalStore(storage).totalStars,180);
+ for(const level of source){store.start(level.id);let result;for(const move of level.solution)result=store.move(move);assert.equal(result?.complete,true);assert.equal(store.data.progress[level.id].stars,3);assert.equal(store.unlocked,Math.min(200,level.id+1));}
+ assert.equal(store.completed,200);assert.equal(store.totalStars,600);assert.throws(()=>store.start(201),/不存在/);assert.equal(new LocalStore(storage).totalStars,600);
 });
 test('移动、撤销、重开和重启保持有效路径；非法拖动不能写入',()=>{
  const storage=memory(),store=new LocalStore(storage);store.start(1);assert.throws(()=>store.move({from:0,to:8}));assert.equal(store.moves().length,0);
- store.move({from:0,to:3});const restored=new LocalStore(storage);assert.equal(restored.board()[3],2);assert.equal(restored.moves().length,1);restored.undo();assert.equal(restored.board()[0],2);assert.equal(restored.moves().length,0);
- restored.move({from:0,to:3});restored.start(1,true);assert.equal(restored.moves().length,0);
+ store.move({from:0,to:2});const restored=new LocalStore(storage);assert.equal(restored.board()[2],1);assert.equal(restored.moves().length,1);restored.undo();assert.equal(restored.board()[0],1);assert.equal(restored.moves().length,0);
+ restored.move({from:0,to:2});restored.start(1,true);assert.equal(restored.moves().length,0);
 });
 test('重玩较差成绩不降星，设置持久保存，保留其他关卡未完成对局',()=>{
- const storage=memory(),store=new LocalStore(storage);store.start(1);store.move({from:0,to:1});store.start(2);store.move({from:0,to:3});store.start(1,true);
- for(const move of [{from:0,to:3},{from:3,to:0},{from:0,to:1}])store.move(move);
+ const storage=memory(),store=new LocalStore(storage);store.start(1);store.move({from:0,to:1});store.start(2);store.move({from:0,to:2});store.start(1,true);
+ for(const move of [{from:0,to:2},{from:2,to:0},{from:0,to:1}])store.move(move);
  assert.deepEqual(store.data.progress[1],{steps:1,stars:3});store.start(2);assert.equal(store.moves().length,1);store.setting('sound');assert.equal(new LocalStore(storage).data.settings.sound,false);
 });
 test('主存档损坏恢复备份，写入失败仍可玩且可重试',()=>{
- const storage=memory(),store=new LocalStore(storage);store.start(1);store.move({from:0,to:3});store.move({from:3,to:0});storage.data.set(SAVE_KEY,'broken');
+ const storage=memory(),store=new LocalStore(storage);store.start(1);store.move({from:0,to:2});store.move({from:2,to:0});storage.data.set(SAVE_KEY,'broken');
  const restored=new LocalStore(storage);assert.equal(restored.moves().length,1);assert.match(restored.notice,/找回.*进度/);
  let broken=true;const failing:Storage={get:()=>undefined,set:()=>{if(broken)throw Error('full');}};const playable=new LocalStore(failing);playable.start(1);playable.move({from:0,to:1});assert.equal(playable.completed,1);assert.equal(playable.saveFailed,true);broken=false;playable.persist();assert.equal(playable.saveFailed,false);
 });
@@ -32,7 +35,7 @@ test('拒绝非法成绩、跳关以及非法存档路径；求解器无需浏�
  const storage=memory(),store=new LocalStore(storage);store.start(1);
  const value=JSON.parse(JSON.stringify(store.data));value.progress[60]={steps:1,stars:3};assert.throws(()=>decodeSave(value));
  value.progress={};value.runs[1].moves=[{from:0,to:8}];assert.throws(()=>decodeSave(value));
- assert.equal(solve([2,2,0,0,0,0,0,0,0],{now:()=>0}).status,'solved');let time=0;assert.equal(solve(source[59].board,{timeoutMs:1,now:()=>time+=5}).status,'unknown');
+ assert.equal(solve([2,2,0,0,0,0,0,0,0],{now:()=>0}).status,'solved');let time=0;assert.equal(solveLevel(source[59],initialPosition(source[59]),{useReference:false,timeoutMs:1,now:()=>time+=5}).status,'unknown');
 });
 
 test('微信构建包在无DOM运行环境启动，点击通关、取消触摸和存档恢复',async()=>{
@@ -55,8 +58,8 @@ test('微信构建包在无DOM运行环境启动，点击通关、取消触摸�
   // Use the painted button label position, avoiding assumptions about screen spacing.
   if(!calls.some(v=>v[0]==='第 01 关')){const label=calls.find(v=>v[0]==='开始归零')!;click(label[1] as number,label[2] as number);}
   assert(calls.some(v=>v[0]==='第 01 关'));
-  touch('TouchStart',93,267);touch('TouchMove',195,267);handlers.TouchCancel();flush();assert.equal((storage.get(SAVE_KEY) as any).progress['1'],undefined);
-  click(93,267);click(195,267);assert.equal((storage.get(SAVE_KEY) as any).progress['1'].stars,3);assert(calls.some(v=>v[0]==='归零成功'));
+  touch('TouchStart',118,292);touch('TouchMove',272,292);handlers.TouchCancel();flush();assert.equal((storage.get(SAVE_KEY) as any).progress['1'],undefined);
+  click(118,292);click(272,292);assert.equal((storage.get(SAVE_KEY) as any).progress['1'].stars,3);assert(calls.some(v=>v[0]==='归零成功'));
   const shareButton=calls.find(v=>v[0]==='分享成绩')!;click(shareButton[1] as number,shareButton[2] as number);
   assert.equal(shared.imageUrl,'http://tmp/share.png');assert.equal(shared.title,'归零第1关，我用了1步。你呢？');assert.equal(shared.query,'level=1');
   assert(calls.some(v=>v[0]==='第 1 关 · 1 步归零'));assert.equal(shareMenu().title,shared.title);
@@ -70,7 +73,7 @@ test('微信提示拒绝旧局面回调，未知结果不会变成死局',async(
  const {Hints}=await import('../apps/wechat/src/hints');const original=(globalThis as any).wx;const threads:any[]=[];const results:string[]=[];
  (globalThis as any).wx={createWorker:()=>{const thread:any={onMessage:(fn:Function)=>thread.receive=fn,postMessage:(value:any)=>thread.request=value,terminate:()=>thread.terminated=true};threads.push(thread);return thread;}};
  const hints=new Hints();try{
-  hints.request(source[0].board,result=>results.push(result.status));hints.request(source[1].board,result=>results.push(result.status));
+  hints.request(source[0],initialPosition(source[0]),result=>results.push(result.status));hints.request(source[1],initialPosition(source[1]),result=>results.push(result.status));
   threads[0].receive({requestId:threads[0].request.requestId,result:{status:'unsolvable',visited:10}});assert.equal(results.length,0);assert.equal(threads[0].terminated,true);
   threads[1].receive({requestId:threads[1].request.requestId,result:{status:'unknown',visited:100000}});assert.deepEqual(results,['unknown']);
  }finally{hints.cancel();(globalThis as any).wx=original;}

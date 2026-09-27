@@ -1,3 +1,4 @@
+import {CAMPAIGN,replayLevel} from '../../../packages/core/adventure';
 // Only expose this function through wx.cloud; do not add HTTP or timer triggers.
 import {createHash,randomUUID} from 'node:crypto';
 import {APP_ID,COLLECTION,accountRequest,type SyncRequest} from './service';
@@ -22,7 +23,7 @@ export async function main(event:SyncRequest){
       const result=accountRequest(old,event,randomUUID);
       if(result.write){const {_id,...data}=result.state as any;await doc.set({data});}
       if(result.remove)await doc.remove();
-      return {ok:true,protocol:2,owner,state:result.state,conflicts:result.conflicts,exists:result.exists};
+      return {ok:true,protocol:4,owner,state:result.state,conflicts:result.conflicts,exists:result.exists};
     });
     return response.result??response;
   }catch(error:any){

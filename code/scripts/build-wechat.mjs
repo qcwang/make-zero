@@ -25,4 +25,4 @@ for(const [name,notes] of Object.entries({move:[320],subtract:[440],zero:[659,98
 const files=['assets/LUCIDE-LICENSE.txt','game.js','game.json','workers/hint.js','assets/scenery.png',...homeArt.map(x=>`assets/${x}.png`),...['move','subtract','zero','win'].map(x=>`assets/${x}.wav`)];
 let bytes=0;for(const file of files)bytes+=(await stat(resolve(out,file))).size;
 if(bytes>4*1024*1024)throw Error(`微信主包超出 4MB：${bytes}`);
-console.log(`微信小游戏已构建：apps/wechat，运行资源 ${(bytes/1024/1024).toFixed(2)} MB，60 关。`);
+console.log(`微信小游戏已构建：apps/wechat，运行资源 ${(bytes/1024/1024).toFixed(2)} MB，${JSON.parse(await readFile(resolve(root,'packages/core/levels.json'),'utf8')).length} 关。`);

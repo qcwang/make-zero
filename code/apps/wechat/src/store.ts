@@ -1,25 +1,34 @@
-import { applyMove, cleared, replay, stars, type Level, type Move } from '../../../packages/core/index';
+import { cleared, stars, type Level, type Move } from '../../../packages/core/index';
+import {CAMPAIGN,replayLevel,applyAction} from '../../../packages/core/adventure';
+import {mechanics,type Mechanic,type TutorialProgress} from './tutorials';
 import source from '../../../packages/core/levels.json';
 
-export const levels: Level[] = source.map(({id,revision,rulesVersion,board,rows,cols,optimalSteps,twoStarMax,title,orderNo}) =>
-  ({id,revision,rulesVersion,board:[...board],rows,cols,optimalSteps,twoStarMax,title,orderNo}));
+export const levels: Level[] = source as Level[];
 export type Score = {steps:number;stars:number};
+export type Profile={nickname:string;updatedAt:number};
+export function nickname(value:unknown){
+  if(typeof value!=='string')throw Error('请输入昵称');
+  const name=value.trim();
+  if(!name||Array.from(name).length>12||/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/u.test(name))throw Error('昵称需为 1～12 个可见字符');
+  return name;
+}
+export function validProfile(value:any):value is Profile{try{return !!value&&nickname(value.nickname)===value.nickname&&Number.isSafeInteger(value.updatedAt)&&value.updatedAt>=0;}catch{return false;}}
 export type SavedRun = {levelId:number;revision:number;moves:Move[]};
-export type CloudLocal = {owner?:string;epoch?:string;versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number};
-export type Save = {version:1;current:number;progress:Record<string,Score>;runs:Record<string,SavedRun>;settings:{sound:boolean;vibration:boolean;motion:boolean};updatedAt:number;cloud?:CloudLocal};
+export type CloudLocal = {owner?:string;epoch?:string;versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number;profileSyncedAt?:number};
+export type Save = {version:1;campaign:string;current:number;progress:Record<string,Score>;runs:Record<string,SavedRun>;settings:{sound:boolean;vibration:boolean;motion:boolean};updatedAt:number;tutorials?:TutorialProgress;cloud?:CloudLocal;profile?:Profile};
 export interface Storage {get(key:string):unknown;set(key:string,value:unknown):void;remove?(key:string):void}
 export const SAVE_KEY = 'zero-wechat-v1';
-export const fresh = ():Save => ({version:1,current:1,progress:{},runs:{},settings:{sound:true,vibration:true,motion:true},updatedAt:0});
+export const fresh = ():Save => ({version:1,campaign:CAMPAIGN,current:1,progress:{},runs:{},settings:{sound:true,vibration:true,motion:true},updatedAt:0});
 export const CONTROL_KEY='zero-account-control-v2';
 export type AccountOperation={action:'reset'|'delete'|'create';owner:string;epoch:string;operationId:string};
-type Control={pending?:AccountOperation;deleted?:boolean;replacement?:{data:Save;deleted:boolean;cleanupOwner?:string}};
+type Control={pending?:AccountOperation;deleted?:boolean;replacement?:{data:Save;deleted:boolean;cleanupOwner?:string;clearLegacy?:boolean}};
 const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value));
 export function decodeSave(raw:unknown):Save {
   const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
-  if (!data || data.version!==1 || !data.progress || !data.runs || !data.settings || !Number.isInteger(data.current) || !levels.some(l=>l.id===data.current)) throw Error('存档格式无效');
+  if (!data || data.version!==1 || data.campaign!==CAMPAIGN || !data.progress || !data.runs || !data.settings || !Number.isInteger(data.current) || !levels.some(l=>l.id===data.current)) throw Error('存档格式无效');
   for (const [id, score] of Object.entries(data.progress) as [string,Score][]) {
     const level=levels.find(l=>String(l.id)===id);
-    if(!level || !Number.isInteger(score.steps) || score.steps<level.optimalSteps || score.steps>10000 || score.stars!==stars(score.steps,level.optimalSteps,level.twoStarMax)) throw Error('成绩记录无效');
+    if(!level || !Number.isInteger(score.steps) || score.steps<Math.ceil(level.board.filter(Boolean).length/2) || score.steps>10000 || score.stars!==stars(score.steps,level.optimalSteps,level.twoStarMax)) throw Error('成绩记录无效');
   }
   let gap=false;
   for(const level of levels){if(!data.progress[level.id])gap=true;else if(gap)throw Error('进度顺序无效');}
@@ -28,14 +37,24 @@ export function decodeSave(raw:unknown):Save {
   for(const [id,run] of Object.entries(data.runs) as [string,SavedRun][]){
     const level=levels.find(l=>String(l.id)===id);
     if(!level || run.levelId!==level.id || run.revision!==level.revision || level.id>unlocked || !Array.isArray(run.moves) || run.moves.length>10000)throw Error('对局记录无效');
-    if(cleared(replay(level.board,run.moves)))throw Error('已完成对局不应留在进行中');
+    if(cleared(replayLevel(level,run.moves).board))throw Error('已完成对局不应留在进行中');
   }
   for(const key of ['sound','vibration','motion'])if(typeof data.settings[key]!=='boolean')throw Error('设置记录无效');
-  return clone(data);
+  // Lessons are local preferences: a malformed lesson flag must not discard valid progress.
+  const decoded=clone(data);if(!validProfile(decoded.profile))delete decoded.profile;
+  return {...decoded,tutorials:Object.fromEntries(mechanics.filter(k=>['introduced','learned'].includes(data.tutorials?.[k])).map(k=>[k,data.tutorials[k]]))};
 }
 export class LocalStore {
   data = fresh(); saveFailed=false; notice='';
   onChange?: (id:number,proof?:Move[])=>void;
+  onProfileChange?:()=>void;
+  ensureProfile(){
+    if(this.data.profile||this.locked)return false;
+    this.data.profile={nickname:`游客${Math.floor(100000+Math.random()*900000)}`,updatedAt:0};this.persist();return true;
+  }
+  rename(value:unknown){this.writable();const name=nickname(value);if(this.data.profile?.nickname===name){this.persist();return;}
+    this.data.profile={nickname:name,updatedAt:Math.max(Date.now(),(this.data.profile?.updatedAt??0)+1)};this.persist();this.onProfileChange?.();
+  }
   private lastGood:Save|undefined;
   control:Control={};controlError=false;
   get locked(){return this.controlError||!!(this.control.pending||this.control.replacement||this.control.deleted);}
@@ -45,15 +64,36 @@ export class LocalStore {
     try{const c=storage.get(CONTROL_KEY);if(c){if(typeof c!=='object'||Array.isArray(c))throw Error('INVALID_CONTROL');this.control=clone(c as Control);}}catch{this.controlError=true;this.notice='暂时打不开游戏账号，请重新打开游戏';return;}
     if(this.control.replacement){try{this.finishReplacement();}catch{this.saveFailed=true;}return;}
     if(this.control.deleted)return;
-    try {const raw=storage.get(SAVE_KEY);if(raw){this.data=decodeSave(raw);this.lastGood=clone(this.data);}}
-    catch {try{this.data=decodeSave(storage.get(`${SAVE_KEY}-backup`));this.lastGood=clone(this.data);this.notice='已找回之前保存的进度';}catch{this.notice='暂时找不到之前的进度，先从第 1 关开始';}}
+    let primary:unknown,backup:unknown;
+    try{primary=storage.get(SAVE_KEY);backup=storage.get(`${SAVE_KEY}-backup`);}catch{this.controlError=true;this.notice='暂时无法读取进度，请重新打开游戏';return;}
+    for(const [index,raw] of [primary,backup].entries()){
+      if(!raw)continue;
+      try{
+        const parsed=typeof raw==='string'?JSON.parse(raw):raw as any;
+        if(parsed?.version===1&&!parsed.campaign&&parsed.progress&&parsed.runs&&parsed.settings){
+          // Archive both durable copies before replacing the campaign. Failure locks writes.
+          try{if(!storage.get(`${SAVE_KEY}-classic-archive`))storage.set(`${SAVE_KEY}-classic-archive`,{primary,backup});}
+          catch{this.controlError=true;this.notice='旧版记录暂时无法备份，请腾出存储空间后重开';return;}
+          this.data=fresh();for(const k of ['sound','motion','vibration'] as const)if(typeof parsed.settings[k]==='boolean')this.data.settings[k]=parsed.settings[k];
+          if(parsed.cloud?.owner)this.data.cloud={owner:parsed.cloud.owner,versions:{},dirty:{},proofs:{},conflicts:{}};
+          this.notice='新版关卡从第 1 关开始，旧版记录已保留';this.persist();
+        }else{
+          this.data=decodeSave(raw);this.lastGood=clone(this.data);
+          if(index)this.notice='已找回之前保存的进度';
+        }
+        return;
+      }catch{/* Try the durable backup, including classic-campaign backups. */}
+    }
+    if(primary||backup)this.notice='暂时找不到之前的进度，先从第 1 关开始';
   }
+
   get totalStars(){return Object.values(this.data.progress).reduce((s,p)=>s+p.stars,0);}
   get completed(){return Object.keys(this.data.progress).length;}
   get unlocked(){return levels.find(l=>!this.data.progress[l.id])?.id ?? levels.length;}
   level(id=this.data.current){const level=levels.find(l=>l.id===id);if(!level)throw Error('关卡不存在');return level;}
   moves(id=this.data.current){return this.data.runs[id]?.moves ?? [];}
-  board(){return replay(this.level().board,this.moves());}
+  position(){return replayLevel(this.level(),this.moves());}
+  board(){return this.position().board;}
   start(id:number,restart=false){
     this.writable();const level=this.level(id);if(id>this.unlocked)throw Error('请先完成前面的关卡');
     this.data.current=id;
@@ -61,11 +101,11 @@ export class LocalStore {
     this.persist();
   }
   move(move:Move):{zero:boolean;complete:boolean;score?:Score;record?:boolean}{
-    this.writable();const level=this.level(),before=this.board(),next=applyMove(before,move),run=this.data.runs[level.id];
+    this.writable();const level=this.level(),position=this.position(),before=position.board,next=applyAction(level,position,move),run=this.data.runs[level.id];
     if(!run)throw Error('请先开始本关');
     if(run.moves.length>=10000)throw Error('操作记录已满，请撤销或重开');
     run.moves.push({...move});
-    const complete=cleared(next),zero=before[move.to]===before[move.from];
+    const complete=cleared(next.board),zero=before[move.to]===before[move.from];
     if(complete){
       const score={steps:run.moves.length,stars:stars(run.moves.length,level.optimalSteps,level.twoStarMax)};
       const old=this.data.progress[level.id];const record=!old || score.steps<old.steps;
@@ -75,22 +115,29 @@ export class LocalStore {
     this.onChange?.(level.id);this.persist();return {zero,complete};
   }
   undo(){this.writable();this.data.runs[this.data.current]?.moves.pop();this.onChange?.(this.data.current);this.persist();}
+  tutorial(kind:Mechanic,state:'introduced'|'learned'){this.writable();this.data.tutorials??={};if(this.data.tutorials[kind]==='learned')return;this.data.tutorials[kind]=state;this.persist();}
   setting(key:keyof Save['settings']){this.writable();this.data.settings[key]=!this.data.settings[key];this.persist();}
   beginOperation(operation:AccountOperation){
     if(this.controlError||this.control.replacement||this.control.pending)throw Error('ACCOUNT_PENDING');
     const next={...this.control,pending:clone(operation)};this.storage.set(CONTROL_KEY,next);this.control=next;
   }
   cancelOperation(){const next={...this.control};delete next.pending;this.storage.set(CONTROL_KEY,next);this.control=next;}
-  replaceAccount(data:Save,deleted=false){
-    const next={...this.control,replacement:{data:clone(data),deleted,cleanupOwner:this.data.cloud?.owner}};
+  replaceAccount(data:Save,deleted=false,clearLegacy=false){
+    const next={...this.control,replacement:{data:clone(data),deleted,clearLegacy,cleanupOwner:this.data.cloud?.owner}};
     // Persist the clean replacement BEFORE touching primary/backup. A crash must never recover the old backup.
     this.storage.set(CONTROL_KEY,next);this.control=next;this.finishReplacement();
   }
   finishReplacement(){
     const replacement=this.control.replacement;if(!replacement)return;
+    if(!replacement.data.campaign){
+      const old=replacement.data;
+      if(!replacement.deleted&&Object.keys(old.progress).length&&!this.storage.get(`${SAVE_KEY}-classic-archive`))this.storage.set(`${SAVE_KEY}-classic-archive`,{primary:old});
+      replacement.data={...fresh(),settings:clone(old.settings)};
+    }
     this.data=clone(replacement.data);this.lastGood=undefined;
     const remove=(key:string)=>this.storage.remove?this.storage.remove(key):this.storage.set(key,null);
     try{
+      if(replacement.deleted||replacement.clearLegacy)remove(`${SAVE_KEY}-classic-archive`);
       if(replacement.cleanupOwner)remove(`zero-account-${replacement.cleanupOwner}`);
       if(replacement.deleted){remove(SAVE_KEY);remove(`${SAVE_KEY}-backup`);}
       else{this.storage.set(`${SAVE_KEY}-backup`,clone(this.data));this.storage.set(SAVE_KEY,clone(this.data));}

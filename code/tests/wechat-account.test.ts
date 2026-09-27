@@ -1,3 +1,5 @@
+import {CAMPAIGN,initialPosition,solveLevel} from '../packages/core/adventure';
+import type {Level,Move} from '../packages/core/index';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {LocalStore,SAVE_KEY,CONTROL_KEY,type Storage} from '../apps/wechat/src/store';
@@ -8,7 +10,7 @@ const memory=()=>{const data=new Map<string,any>();return {data,get:(key:string)
 function backend(initial:CloudState|undefined={...emptyState(),epoch:'epoch-1',allowLegacyImport:true}){
  let state:CloudState|undefined=initial;let serial=1;const calls:SyncRequest[]=[];
  const call:Transport=async e=>{calls.push(structuredClone(e));if(e.action!=='load'&&e.owner!==owner)return {ok:false,code:'ACCOUNT_CHANGED'};
-  try{const r=accountRequest(state,e,()=>`epoch-${++serial}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return structuredClone({ok:true,protocol:2,owner,exists:r.exists,state:r.state,conflicts:r.conflicts});}catch(e){return {ok:false,code:(e as Error).message};}
+  try{const r=accountRequest(state,e,()=>`epoch-${++serial}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return structuredClone({ok:true,protocol:4,campaign:CAMPAIGN,owner,exists:r.exists,state:r.state,conflicts:r.conflicts});}catch(e){return {ok:false,code:(e as Error).message};}
  };return {call,calls,snapshot:()=>state,get state(){return state;}};
 }
 function client(call:Transport,storage:Storage=memory()) {const store=new LocalStore(storage),sync=new CloudSync(store,call);return {store,sync};}
@@ -38,7 +40,7 @@ test('注销物理删除云文档/本机备份，重启不自动建号；显式�
 
 test('云端缺失不会被加载/旧同步创建；未启用用户可显式导入本机进度',async()=>{
  const b=backend(undefined); // explicit missing below, since default argument creates an existing fixture
- const removed=await b.call({action:'delete',protocol:2,owner,epoch:'epoch-1',operationId:'initial-delete'});assert(removed.ok&&!removed.exists);
+ const removed=await b.call({action:'delete',protocol:4,campaign:CAMPAIGN,owner,epoch:'epoch-1',operationId:'initial-delete'});assert(removed.ok&&!removed.exists);
  const a=client(b.call);a.store.start(1);a.store.move({from:0,to:1});await a.sync.sync();assert.equal(a.sync.status,'new');assert.equal(b.state,undefined);assert.equal(a.store.completed,1);
  await a.sync.manage('create');await a.sync.sync();a.sync.pause();assert.equal(b.snapshot()!.progress[1].stars,3);
 });
@@ -51,7 +53,7 @@ for(const action of ['reset','delete'] as const)test(`${action} 回包丢失后�
 
 test('注销回包丢失期间另一设备已重新建号，旧注销重试不能删除新账号',async()=>{
  const b=backend(),a=client(async e=>{const r=await b.call(e);if(e.action==='delete')throw Error('TIMEOUT');return r;});await seed(a);await assert.rejects(a.sync.manage('delete'));
- const created=await b.call({action:'create',protocol:2,owner,operationId:'fresh-account'});assert(created.ok);const epoch=b.state!.epoch;
+ const created=await b.call({action:'create',protocol:4,campaign:CAMPAIGN,owner,operationId:'fresh-account'});assert(created.ok);const epoch=b.state!.epoch;
  // Swap transport by recreating the controller over the same store, as after reconnect.
  const next=new CloudSync(a.store,b.call);await next.retryOperation();assert.equal(b.state!.epoch,epoch);assert(next.error);assert.equal(a.store.pendingOperation,undefined);next.pause();
 });
@@ -78,10 +80,10 @@ test('预检离线不清空进度；同步未完成时拒绝重置；重复点�
 
 test('旧协议/缺少身份/旧代际不能写入；迁移保留原成绩；重置不会波及其他账户',()=>{
  const legacy={...emptyState(),progress:{1:{steps:1,stars:3}}};assert.throws(()=>accountRequest(legacy,{action:'sync'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- const migrated=accountRequest(legacy,{action:'load',protocol:2},()=>'migration-epoch');assert.equal(migrated.state.progress[1].stars,3);assert(migrated.write);
- const reset=accountRequest(migrated.state,{action:'reset',protocol:2,epoch:'migration-epoch',operationId:'reset-id-1'},()=>'new-epoch');
- const stale=accountRequest(reset.state,{action:'sync',protocol:2,epoch:'migration-epoch',progress:legacy.progress},()=>{throw Error('must not rotate');});assert.equal(stale.write,undefined);assert.deepEqual(stale.state.progress,{});assert.equal(legacy.progress[1].stars,3);
- assert.equal(accountRequest(undefined,{action:'sync',protocol:2,epoch:'stale'},()=>'').exists,false);
+ const migrated=accountRequest(legacy,{action:'load',protocol:4,campaign:CAMPAIGN},()=>'migration-epoch');assert.equal(migrated.state.progress[1].stars,3);assert(migrated.write);
+ const reset=accountRequest(migrated.state,{action:'reset',protocol:4,campaign:CAMPAIGN,epoch:'migration-epoch',operationId:'reset-id-1'},()=>'new-epoch');
+ const stale=accountRequest(reset.state,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'migration-epoch',progress:legacy.progress},()=>{throw Error('must not rotate');});assert.equal(stale.write,undefined);assert.deepEqual(stale.state.progress,{});assert.equal(legacy.progress[1].stars,3);
+ assert.equal(accountRequest(undefined,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'stale'},()=>'').exists,false);
 });
 
 
@@ -94,11 +96,12 @@ test('旧客户端升级后缺少代际号，不能把注销或重置前的历�
  delete legacy.cloud;disk.set(SAVE_KEY,legacy);const unbound=client(b.call,disk);await unbound.sync.sync();unbound.sync.pause();assert.equal(unbound.store.completed,0);assert.deepEqual(b.state!.progress,{});
 });
 
-test('真实界面触摸流程：未确认/取消不改数据，确认后显示重置与注销结果',async()=>{
+test('真实界面触摸流程：取消不改数据，重置返回首页，注销成功直接退出',async()=>{
  const original={wx:(globalThis as any).wx,raf:(globalThis as any).requestAnimationFrame,caf:(globalThis as any).cancelAnimationFrame};
  const disk=memory(),b=backend();const painted:string[]=[];const ctx=new Proxy({measureText:(s:string)=>({width:s.length*8}),fillText:(s:string)=>painted.push(s),createLinearGradient:()=>({addColorStop(){}})} as any,{get:(t,k)=>t[k]??(()=>{})});
  (globalThis as any).wx={getWindowInfo:()=>({windowWidth:390,windowHeight:844,pixelRatio:1}),createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:disk.get,setStorageSync:disk.set,removeStorageSync:disk.remove,onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide(){},onShow(){},cloud:{init(){},callFunction({data,success,fail}:any){b.call(data).then(result=>success({result}),fail);}}};
  (globalThis as any).requestAnimationFrame=()=>1;(globalThis as any).cancelAnimationFrame=()=>{};
+ let exits=0;(globalThis as any).wx.exitMiniProgram=()=>{exits++;};
  const {ZeroGame}=await import('../apps/wechat/src/main');const game=new ZeroGame();
  const settle=async()=>{for(let i=0;i<50;i++)await Promise.resolve();};
  const tap=(id:string)=>{game.draw();const button=game.buttons.find(b=>b.id===id);assert(button,id);const x=(button.x+button.w/2)*game.scale+game.left,y=(button.y+button.h/2)*game.scale;game.down(1,x,y);game.up(1,x,y);game.draw();};
@@ -108,9 +111,11 @@ test('真实界面触摸流程：未确认/取消不改数据，确认后显示�
   tap('reset-all');await settle();assert.deepEqual(game.store.data,before);assert.equal(b.calls.filter(e=>e.action==='reset').length,0);
   tap('cancel-account');assert.equal(game.modal,'settings');assert.deepEqual(game.store.data,before);
   tap('delete-account');tap('close-modal');assert.equal(game.modal,'settings');assert.deepEqual(game.store.data,before);assert.equal(b.calls.filter(e=>e.action==='delete').length,0);
-  tap('reset-all');tap('confirm-account');tap('confirm-account');await settle();assert.equal(game.modal,'account-result');assert.equal(game.store.completed,0);assert.equal(b.calls.filter(e=>e.action==='reset').length,1);game.draw();assert(painted.includes('全部进度已重置'));
-  tap('close-modal');tap('settings');tap('delete-account');tap('confirm-account');await settle();assert.equal(game.modal,'account-result');assert.equal(b.state,undefined);assert.equal(game.store.control.deleted,true);game.draw();assert(painted.includes('游戏账号已注销'));
-  tap('account-done');tap('settings');assert(!game.buttons.some(button=>button.id==='reset-all'));assert(game.buttons.find(button=>button.id==='sound')?.disabled);tap('sound');tap('close-modal');tap('continue');assert.equal(game.modal,'account-data');assert.equal(b.state,undefined);assert.equal(game.screen,'home');
+  tap('reset-all');tap('confirm-account');tap('confirm-account');await settle();assert.equal(game.modal,'');assert.equal(game.screen,'home');assert.equal(game.store.completed,0);assert.equal(b.calls.filter(e=>e.action==='reset').length,1);assert.equal(exits,0);game.draw();assert(painted.includes('全部进度已重置'));
+  tap('settings');tap('delete-account');tap('confirm-account');await settle();assert.equal(game.modal,'');assert.equal(exits,1);assert.equal(b.state,undefined);assert.equal(game.store.control.deleted,true);game.draw();assert(painted.includes('游戏账号已注销'));
+  (game as any).exitRequested=false;(globalThis as any).wx.exitMiniProgram=({fail}:any)=>fail();(game as any).exitGame();assert.equal(game.modal,'account-result');game.draw();assert(painted.includes('退出游戏'));
+  (globalThis as any).wx.exitMiniProgram=()=>{exits++;};tap('account-done');assert.equal(exits,2);tap('close-modal');
+  tap('settings');assert(!game.buttons.some(button=>button.id==='reset-all'));assert(game.buttons.find(button=>button.id==='sound')?.disabled);tap('sound');tap('close-modal');tap('continue');assert.equal(game.modal,'account-data');assert.equal(b.state,undefined);assert.equal(game.screen,'home');
  }finally{game.cloud.pause();game.hints.cancel();clearTimeout((game as any).toastTimer);(globalThis as any).wx=original.wx;(globalThis as any).requestAnimationFrame=original.raf;(globalThis as any).cancelAnimationFrame=original.caf;}
 });
 

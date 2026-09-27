@@ -1,7 +1,8 @@
-import {LocalStore,decodeSave,fresh,type CloudLocal,type AccountOperation} from './store';
+import {CAMPAIGN} from '../../../packages/core/adventure';
+import {LocalStore,decodeSave,fresh,validProfile,type CloudLocal,type AccountOperation} from './store';
 import type {CloudState,SyncRequest} from '../cloud-src/service';
 export const CLOUD_ENV='cloud1-d7gc6nd1f97fe2a9a';
-export type CloudReply={ok:true;protocol:2;exists:boolean;owner:string;state:CloudState;conflicts:string[]}|{ok:false;code:string};
+export type CloudReply={ok:true;protocol:4;exists:boolean;owner:string;state:CloudState;conflicts:string[]}|{ok:false;code:string};
 export type Transport=(request:SyncRequest)=>Promise<CloudReply>;
 export const SYNC_INTERVAL=30000;
 const REFRESH_INTERVAL=60000;
@@ -22,15 +23,17 @@ export class CloudSync {
     }
     if(store.locked)this.status=store.control.deleted?'deleted':'pending';
     store.onChange=(id,proof)=>{this.mark(id);if(proof){const old=this.meta.proofs[id];if(!old||proof.length<old.length)this.meta.proofs[id]=clone(proof);}if(this.status==='synced')this.status='idle';this.schedule(proof?8000:SYNC_INTERVAL);};
+    store.onProfileChange=()=>{if(this.status==='synced')this.status='idle';this.schedule();this.changed();};
   }
   get meta():CloudLocal{return this.store.data.cloud!;}
   get label(){
     if(this.store.saveFailed)return '这次进度还没保存好';
     return {idle:'进度已保存在这台设备上',syncing:'正在联网保存进度…',synced:'进度已保存好',offline:'进度已保存在这台设备上',conflict:'有两份不同的棋局，请选一份',account:'换了微信账号，请确认一下',new:'进度只保存在这台设备上',deleted:'游戏账号已注销',pending:'还在确认结果，请稍等'}[this.status];
   }
-  get fullySynced(){return this.status==='synced'&&!this.store.saveFailed&&!this.store.locked&&!Object.keys(this.meta.dirty).length&&!Object.keys(this.meta.proofs).length&&!this.conflictIds.length;}
+  get fullySynced(){return this.status==='synced'&&!this.store.saveFailed&&!this.store.locked&&!this.profilePending&&!Object.keys(this.meta.dirty).length&&!Object.keys(this.meta.proofs).length&&!this.conflictIds.length;}
   get conflictIds(){return Object.keys(this.meta.conflicts).map(Number);}
-  private get pending(){return Object.keys(this.meta.dirty).some(id=>!this.meta.conflicts[id])||Object.keys(this.meta.proofs).length>0;}
+  private get profilePending(){return !!this.store.data.profile&&this.store.data.profile.updatedAt!==this.meta.profileSyncedAt;}
+  private get pending(){return this.profilePending||Object.keys(this.meta.dirty).some(id=>!this.meta.conflicts[id])||Object.keys(this.meta.proofs).length>0;}
   private mark(id:number){
     const old=this.meta.dirty[id];this.meta.dirty[id]={base:old?.base??this.meta.versions[id]??0,token:token()};
   }
@@ -60,11 +63,13 @@ export class CloudSync {
     this.validate(reply);
     if(this.reconcile(reply))return;
     const remote=reply.state;
-    decodeSave({version:1,current:1,progress:remote.progress,runs:{},settings:this.store.data.settings,updatedAt:0});
+    decodeSave({version:1,campaign:CAMPAIGN,current:1,progress:remote.progress,runs:{},settings:this.store.data.settings,updatedAt:0});
     this.meta.owner=reply.owner;this.meta.epoch=remote.epoch;
+    if(remote.profile&&(!this.store.data.profile||remote.profile.updatedAt>=this.store.data.profile.updatedAt))this.store.data.profile=clone(remote.profile);
+    this.meta.profileSyncedAt=remote.profile?.updatedAt;
     for(const [id,score] of Object.entries(remote.progress))if(!this.store.data.progress[id]||score.steps<this.store.data.progress[id].steps)this.store.data.progress[id]=clone(score);
     for(const [id,item] of Object.entries(remote.runs)){
-      if(item.run)decodeSave({version:1,current:1,progress:remote.progress,runs:{[id]:item.run},settings:this.store.data.settings,updatedAt:0});
+      if(item.run)decodeSave({version:1,campaign:CAMPAIGN,current:1,progress:remote.progress,runs:{[id]:item.run},settings:this.store.data.settings,updatedAt:0});
       const pending=this.meta.dirty[id],submitted=sent?.changes?.[id];
       const accepted=submitted&&item.token===submitted.token;
       if(accepted){
@@ -91,7 +96,7 @@ export class CloudSync {
     if(this.timer)clearTimeout(this.timer);this.timer=undefined;this.busy=true;this.lastAttempt=Date.now();this.status='syncing';this.changed();
     try{
       if(!this.loaded){
-        const reply=await this.call({action:'load',protocol:2});if(!reply.ok)throw Error(reply.code);
+        const reply=await this.call({action:'load',protocol:4,campaign:CAMPAIGN});if(!reply.ok)throw Error(reply.code);
         this.validate(reply);
         if(this.meta.owner&&this.meta.owner!==reply.owner){this.deferred=reply;this.status='account';return;}
         this.apply(reply);if(!reply.exists)return;this.loaded=true;this.lastLoad=Date.now();
@@ -100,28 +105,33 @@ export class CloudSync {
       }
       const changes:NonNullable<SyncRequest['changes']>={};
       for(const [id,dirty] of Object.entries(this.meta.dirty))if(!this.meta.conflicts[id])changes[id]={...dirty,run:clone(this.store.data.runs[id]??null)};
-      const request:SyncRequest={action:'sync',protocol:2,epoch:this.meta.epoch,owner:this.meta.owner,progress:clone(this.store.data.progress),proofs:clone(this.meta.proofs),changes};
+      const request:SyncRequest={action:'sync',protocol:4,campaign:CAMPAIGN,epoch:this.meta.epoch,owner:this.meta.owner,progress:clone(this.store.data.progress),proofs:clone(this.meta.proofs),changes,...(this.store.data.profile?{profile:clone(this.store.data.profile)}:{})};
       const reply=await this.call(request);
       if(!reply.ok){if(reply.code==='ACCOUNT_CHANGED'){this.loaded=false;this.schedule(0);}throw Error(reply.code);}
       if(reply.owner!==this.meta.owner)throw Error('ACCOUNT_CHANGED');
       this.apply(reply,request);if(!reply.exists)return;this.failures=0;this.retryAt=0;this.error='';this.status=this.conflictIds.length?'conflict':'synced';
-      if(Object.keys(this.meta.dirty).some(id=>!this.meta.conflicts[id])){this.status='idle';this.schedule();}
+      if(this.pending){this.status='idle';this.schedule();}
     }catch(e){this.error=(e as Error).message;this.status='offline';this.loaded=false;this.failures++;this.retryAt=Date.now()+Math.min(120000,30000*2**Math.min(2,this.failures-1));this.schedule();}
     finally{this.busy=false;this.changed();}
   }
   private validate(reply:Extract<CloudReply,{ok:true}>){
-    if(reply.protocol!==2)throw Error('SERVER_UPDATE_REQUIRED');
+    if(reply.protocol!==4||reply.state?.campaign!==CAMPAIGN)throw Error('SERVER_UPDATE_REQUIRED');
+    if(reply.state.profile!==undefined&&!validProfile(reply.state.profile))throw Error('INVALID_RESPONSE');
     if(!/^[a-f0-9]{64}$/.test(reply.owner)||reply.state?.version!==1||typeof reply.exists!=='boolean'||(reply.exists&&!reply.state.epoch))throw Error('INVALID_RESPONSE');
-    decodeSave({version:1,current:1,progress:reply.state.progress,runs:{},settings:this.store.data.settings,updatedAt:0});
+    decodeSave({version:1,campaign:CAMPAIGN,current:1,progress:reply.state.progress,runs:{},settings:this.store.data.settings,updatedAt:0});
   }
-  private clean(reply:Extract<CloudReply,{ok:true}>,deleted=false,keepSettings=true){
+  private clean(reply:Extract<CloudReply,{ok:true}>,deleted=false,keepSettings=true,clearLegacy=false){
     const data=fresh();if(keepSettings)data.settings=clone(this.store.data.settings);
+    if(keepSettings&&!deleted&&this.store.data.profile)data.profile=clone(this.store.data.profile);
+    if(!deleted&&reply.state.profile&&(!data.profile||reply.state.profile.updatedAt>=data.profile.updatedAt))data.profile=clone(reply.state.profile);
+    if(keepSettings&&!deleted&&!clearLegacy&&this.store.data.tutorials)data.tutorials=clone(this.store.data.tutorials);
     data.cloud={versions:{},dirty:{},proofs:{},conflicts:{}};
     if(reply.exists){
       data.cloud.owner=reply.owner;data.cloud.epoch=reply.state.epoch;data.progress=clone(reply.state.progress);
+      data.cloud.profileSyncedAt=reply.state.profile?.updatedAt;
       for(const [id,item] of Object.entries(reply.state.runs)){data.cloud.versions[id]=item.version;if(item.run)data.runs[id]=clone(item.run);}
     }
-    decodeSave(data);this.store.replaceAccount(data,deleted);this.revision++;this.loaded=false;
+    decodeSave(data);this.store.replaceAccount(data,deleted,clearLegacy);this.revision++;this.loaded=false;
   }
   private reconcile(reply:Extract<CloudReply,{ok:true}>){
     if(!reply.exists){
@@ -131,7 +141,7 @@ export class CloudSync {
     }
     const legacyNeedsDiscard=!this.meta.epoch&&!reply.state.allowLegacyImport&&(!!this.meta.owner||this.store.completed>0||Object.keys(this.store.data.runs).length>0);
     if(legacyNeedsDiscard||(this.meta.epoch&&this.meta.epoch!==reply.state.epoch)){
-      this.clean(reply);this.notice='游戏进度已改变，这里也更新了';return true;
+      this.clean(reply,false,true,!reply.state.legacy);this.notice='游戏进度已改变，这里也更新了';return true;
     }
     return false;
   }
@@ -154,7 +164,7 @@ export class CloudSync {
     this.operationBusy=true;this.error='';this.changed();
     try{
       // Always verify server capability and current WeChat identity before persisting intent.
-      const reply=await this.call({action:'load',protocol:2});if(!reply.ok)throw Error(reply.code);this.validate(reply);
+      const reply=await this.call({action:'load',protocol:4,campaign:CAMPAIGN});if(!reply.ok)throw Error(reply.code);this.validate(reply);
       if(this.meta.owner&&this.meta.owner!==reply.owner){this.deferred=reply;this.status='account';throw Error('ACCOUNT_CHANGED');}
       if(action!=='create'&&this.meta.epoch&&reply.state.epoch&&this.meta.epoch!==reply.state.epoch){this.clean(reply);this.status='synced';throw Error('DATA_CHANGED');}
       if(action==='create'&&reply.exists){this.clean(reply);this.status='synced';return;}
@@ -174,7 +184,7 @@ export class CloudSync {
   }
   private async submitOperation(operation:AccountOperation){
     if(this.timer)clearTimeout(this.timer);this.timer=undefined;
-    const reply=await this.call({...operation,protocol:2});if(!reply.ok){
+    const reply=await this.call({...operation,protocol:4,campaign:CAMPAIGN});if(!reply.ok){
       // Keep intent on identity changes: the original account may already have committed.
       if(reply.code==='ACCOUNT_EXISTS')this.store.cancelOperation();
       throw Error(reply.code);
@@ -188,11 +198,11 @@ export class CloudSync {
       if(local){local.cloud={owner:reply.owner,epoch:reply.state.epoch,versions:{},dirty:{},proofs:{},conflicts:{}};
         for(const id of Object.keys(local.runs))local.cloud.dirty[id]={token:token(),base:0};
         this.store.replaceAccount(local);this.revision++;
-      }else this.clean(reply,operation.action==='delete',operation.action!=='delete');
+      }else this.clean(reply,operation.action==='delete',operation.action!=='delete',operation.action!=='create');
     }catch{throw Error('LOCAL_STORAGE');}
     this.loaded=false;this.failures=0;this.retryAt=0;this.status=operation.action==='delete'?'deleted':reply.exists?'synced':'new';
     this.notice=operation.action==='reset'?'全部进度已重置':operation.action==='delete'?'游戏账号已注销':'已开启联网保存';
-    if(operation.action==='create')this.schedule();
+    if(operation.action!=='delete'&&this.pending)this.schedule();
   }
   resolve(id:number,choice:'local'|'cloud'){
     const conflict=this.meta.conflicts[id];if(!conflict)return;
@@ -204,7 +214,7 @@ export class CloudSync {
   switchAccount(archive:(owner:string,data:unknown)=>void){
     const reply=this.deferred;if(!reply?.ok)return;
     archive(this.meta.owner!,clone(this.store.data));
-    this.store.data=decodeSave({version:1,current:1,progress:{},runs:{},settings:this.store.data.settings,updatedAt:0});
+    this.store.data=decodeSave({version:1,campaign:CAMPAIGN,current:1,progress:{},runs:{},settings:this.store.data.settings,updatedAt:0});
     this.store.data.cloud={versions:{},dirty:{},proofs:{},conflicts:{}};this.apply(reply);this.deferred=undefined;this.loaded=reply.exists;if(reply.exists){this.status='idle';void this.sync();}
   }
 }

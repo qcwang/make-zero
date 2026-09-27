@@ -1,7 +1,7 @@
 export const RULES_VERSION = 'normal-v1';
 export type Board = number[];
-export type Move = { from: number; to: number };
-export type Level = { id: number; revision: number; rulesVersion: string; board: Board; rows: number; cols: number; optimalSteps: number; twoStarMax: number; title: string; orderNo: number };
+export type Move = { from: number; to: number; kind?: 'magnet' };
+export type Level = { id: number; revision: number; rulesVersion: string; board: Board; rows: number; cols: number; optimalSteps: number; twoStarMax: number; title: string; orderNo: number; stones?:number[];ice?:number[];magnets?:number[];portals?:number[][];gates?:{switch:number;door:number}[];arrows?:{cell:number;direction:"up"|"right"|"down"|"left"}[];bridges?:number[];solution?:Move[];lesson?:string;chapter?:string;difficulty?:number;optimalProven?:boolean };
 export function validBoard(board: unknown, rows = 3, cols = 3): board is Board {
   return Number.isInteger(rows) && Number.isInteger(cols) && rows > 0 && cols > 0 && Array.isArray(board) && board.length === rows * cols && board.every(n => Number.isInteger(n) && n >= 0 && n <= 9);
 }
