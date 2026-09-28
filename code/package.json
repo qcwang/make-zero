@@ -10,7 +10,8 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/wechat-cloud.test.ts tests/wechat-account.test.ts",
     "levels:verify": "node --import tsx scripts/verify-levels.ts",
-    "levels:build": "node --import tsx scripts/build-adventure-levels.ts"
+    "levels:build": "node --import tsx scripts/build-adventure-levels.ts",
+    "levels:audit": "node --import tsx scripts/audit-difficulty.ts"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

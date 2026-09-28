@@ -1,4 +1,5 @@
 import {adjacent,type Move,type SolveResult} from '../../../packages/core/index';
+import {levelRevision} from '../../../packages/core/catalog';
 import {actionFor,actionDescription,positionKey} from '../../../packages/core/adventure';
 import {LocalStore,levels,type Score} from './store';
 import {CloudSync,wxTransport} from './cloud';
@@ -123,8 +124,8 @@ export class ZeroGame {
   commit(move:Move){
     if(this.cloud.accountLocked||this.screen!=='game'||this.modal||Date.now()<this.lockUntil||this.dead)return;
     try{
-      const position=this.store.position(),before=position.board,description=actionDescription(this.store.level(),position,move),result=this.store.move(move);
-      const learned=experienced(this.store.level(),position,move,result.complete).filter(k=>this.store.data.tutorials?.[k]!=='learned');
+      const level=this.store.level(),position=this.store.position(),before=position.board,description=actionDescription(level,position,move),result=this.store.move(move);
+      const learned=experienced(level,position,move,result.complete).filter(k=>this.store.data.tutorials?.[k]!=='learned');
       for(const k of learned)this.store.tutorial(k,'learned');if(learned.length)this.toast(lessons[learned[0]].success);this.clearPosition();this.combo=result.zero?this.combo+1:0;
       this.audio.play(result.complete?'win':result.zero?'zero':before[move.to]?'subtract':'move',this.store.data.settings.sound,this.store.data.settings.vibration);
       if(result.complete){this.result=result.score;this.newRecord=!!result.record;this.screen='win';this.effect=undefined;this.lockUntil=0;}
@@ -280,7 +281,8 @@ export class ZeroGame {
   private drawGame(){
     const c=this.ctx,l=this.store.level(),board=this.store.board(),b=this.boardRect;this.nav(`第 ${String(l.id).padStart(2,'0')} 关`,()=>this.navigate('home'));
     panel(c,32,this.top+51,326,44,'rgba(255,255,255,.85)',14);
-    text(c,`步数 ${this.store.moves().length}`,90,this.top+73,16,colors.ink,700);text(c,`三星 ${l.optimalSteps} 步`,195,this.top+73,14,colors.muted,600);text(c,`最佳 ${this.store.data.progress[l.id]?.steps??'—'}`,298,this.top+73,14,colors.muted,600);
+    const best=this.store.data.progress[l.id],sameBoard=best&&levelRevision(l.id,best.revision)?.revision===l.revision;
+    text(c,`步数 ${this.store.moves().length}`,90,this.top+73,16,colors.ink,700);text(c,`三星 ${l.optimalSteps} 步`,195,this.top+73,14,colors.muted,600);text(c,`${best&&!sameBoard?'旧版':'最佳'} ${best?.steps??'—'}`,298,this.top+73,14,colors.muted,600);
     panel(c,b.x,b.y,b.size,b.size,'#f5f8fd',25,true);c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
     const {cols,cell,pitch}=this.grid(),position=this.store.position();
     for(let i=0;i<board.length;i++){
@@ -329,7 +331,7 @@ export class ZeroGame {
     text(c,'免费 · 不限次数',82,y+160,10,colors.muted);text(c,'重新想一想',195,y+160,10,colors.muted);text(c,'免费 · 不扣星',308,y+160,10,colors.muted);this.status(y+189);
   }
   private drawWin(){
-    const c=this.ctx,l=this.store.level(),r=this.result||this.store.data.progress[l.id],y=this.top+Math.max(12,(this.bottom-this.top-500)/2);
+    const c=this.ctx,r=this.result||this.store.data.progress[this.store.data.current],l=levelRevision(this.store.data.current,r?.revision)??this.store.level(),y=this.top+Math.max(12,(this.bottom-this.top-500)/2);
     this.nav('归零成功',()=>this.navigate('home'));panel(c,30,y+60,330,286,'rgba(255,255,255,.94)',26,true);
     text(c,l.id===100?'百关纪念 · 已走过一半':this.newRecord?'新的最佳纪录！':'每一步，都算数。',195,y+97,19,colors.ink,750);
     for(let i=0;i<3;i++)star(c,125+i*70,y+158,i===1?30:25,i<(r?.stars||0));

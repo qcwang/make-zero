@@ -18,7 +18,7 @@ test('游客编号只生成一次，昵称校验与持久化不影响旧存档',
 test('昵称离线修改、重启后上传、新设备获取；重置保留、注销清除，旧设备不能复活账号',async()=>{
  let state:CloudState|undefined={...emptyState(),epoch:'first'},epoch=0,offline=false;
  const owner='a'.repeat(64);
- const call:Transport=async e=>{if(offline)throw Error('NETWORK');try{const r=accountRequest(state,e,()=>`epoch-${++epoch}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return {ok:true,protocol:4,owner,exists:r.exists,state:r.state,conflicts:r.conflicts};}catch(e){return {ok:false,code:(e as Error).message};}};
+ const call:Transport=async e=>{if(offline)throw Error('NETWORK');try{const r=accountRequest(state,e,()=>`epoch-${++epoch}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return {ok:true,protocol:4,catalogVersion:2,owner,exists:r.exists,state:r.state,conflicts:r.conflicts};}catch(e){return {ok:false,code:(e as Error).message};}};
  const storage=disk(),a=new LocalStore(storage),b=new LocalStore(disk());a.ensureProfile();b.ensureProfile();
  const syncA=new CloudSync(a,call),syncB=new CloudSync(b,call);let resumed:CloudSync|undefined;
  try{
@@ -34,7 +34,7 @@ test('昵称离线修改、重启后上传、新设备获取；重置保留、�
 
 test('昵称上传期间再次修改保留本机新值，下一次同步继续上传',async()=>{
  let state:CloudState={...emptyState(),epoch:'first'},release:()=>void=()=>{},hold=false;
- const call:Transport=async e=>{const r=accountRequest(state,e,()=> 'next');if(r.write)state=structuredClone(r.state);if(hold&&e.action==='sync')await new Promise<void>(r=>release=r);return {ok:true,protocol:4,owner:'a'.repeat(64),exists:r.exists,state:r.state,conflicts:r.conflicts};};
+ const call:Transport=async e=>{const r=accountRequest(state,e,()=> 'next');if(r.write)state=structuredClone(r.state);if(hold&&e.action==='sync')await new Promise<void>(r=>release=r);return {ok:true,protocol:4,catalogVersion:2,owner:'a'.repeat(64),exists:r.exists,state:r.state,conflicts:r.conflicts};};
  const store=new LocalStore(disk());store.ensureProfile();const sync=new CloudSync(store,call);
  try{await sync.sync();store.rename('第一次');hold=true;const flight=sync.sync();await Promise.resolve();store.rename('第二次');release();await flight;assert.equal(store.data.profile!.nickname,'第二次');assert(!sync.fullySynced);hold=false;await sync.sync();assert.equal(state.profile!.nickname,'第二次');assert(sync.fullySynced);}finally{sync.pause();}
 });

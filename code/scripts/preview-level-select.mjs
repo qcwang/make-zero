@@ -14,7 +14,7 @@ const {levels}=await import('../apps/wechat/src/store.ts');
 const game=new ZeroGame();game.cloud.pause();game.background=await loadImage(resolve('apps/wechat/assets/scenery.png'));
 game.screen='levels';game.store.data.settings={sound:false,motion:false,vibration:false};
 const capture=async(name,completed,scroll)=>{
- game.store.data.progress=Object.fromEntries(levels.slice(0,completed).map(l=>[l.id,{steps:l.optimalSteps,stars:l.id%3+1}]));
+ game.store.data.progress=Object.fromEntries(levels.slice(0,completed).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:l.id%3+1}]));
  game.scroll=Math.min(scroll,game.maxScroll());game.draw();
  await writeFile(resolve(output,`${name}.png`),game.canvas.toBuffer('image/png'));
 };

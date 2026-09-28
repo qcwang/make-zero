@@ -9,7 +9,7 @@ import rawSource from '../packages/core/levels.json';
 const source=rawSource as (Level&{solution:Move[]})[];
 const owner='a'.repeat(64);
 const memory=()=>{const data=new Map<string,unknown>();return {data,get:(k:string)=>data.get(k),set:(k:string,v:unknown)=>data.set(k,structuredClone(v))};};
-function backend(){let state={...emptyState(),epoch:'test-generation-1',allowLegacyImport:true};const calls:SyncRequest[]=[];const call:Transport=async e=>{calls.push(structuredClone(e));if(e.action==='sync'&&e.owner!==owner)return {ok:false,code:'ACCOUNT_CHANGED'};const r=mergeRequest(state,e);state={...r.state,epoch:r.state.epoch!,allowLegacyImport:!!r.state.allowLegacyImport};return structuredClone({ok:true,protocol:4,campaign:CAMPAIGN,exists:true,owner,...r});};return {call,calls,get state(){return state;}};}
+function backend(){let state={...emptyState(),epoch:'test-generation-1',allowLegacyImport:true};const calls:SyncRequest[]=[];const call:Transport=async e=>{calls.push(structuredClone(e));if(e.action==='sync'&&e.owner!==owner)return {ok:false,code:'ACCOUNT_CHANGED'};const r=mergeRequest(state,e);state={...r.state,epoch:r.state.epoch!,allowLegacyImport:!!r.state.allowLegacyImport};return structuredClone({ok:true,protocol:4,catalogVersion:2,campaign:CAMPAIGN,exists:true,owner,...r});};return {call,calls,get state(){return state;}};}
 function client(call:Transport,storage=memory(),canApply=(_id:number)=>true){const store=new LocalStore(storage),sync=new CloudSync(store,call,()=>{},canApply);return {store,sync,storage};}
 async function flush(c:ReturnType<typeof client>){await c.sync.sync();c.sync.pause();}
 const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
@@ -140,7 +140,7 @@ test('云端棋局不会突然替换正在操作的棋盘',async()=>{
 test('微信账号变化时阻断自动合并；用户切换前必须成功备份',async()=>{
  const b=backend(),a=client(b.call);a.store.start(1);a.store.move({from:0,to:1});await flush(a);
  const next='b'.repeat(64);const calls:SyncRequest[]=[];
- const c=client(async e=>{calls.push(e);return {ok:true,protocol:4,campaign:CAMPAIGN,exists:true,owner:next,state:{...emptyState(),epoch:'next-generation'},conflicts:[]};},a.storage);
+ const c=client(async e=>{calls.push(e);return {ok:true,protocol:4,catalogVersion:2,campaign:CAMPAIGN,exists:true,owner:next,state:{...emptyState(),epoch:'next-generation'},conflicts:[]};},a.storage);
  await flush(c);assert.equal(c.sync.status,'account');assert.equal(calls.length,1);assert.equal(c.store.completed,1);
  assert.throws(()=>c.sync.switchAccount(()=>{throw Error('disk full');}));assert.equal(c.store.completed,1);
  let archive:any;c.sync.switchAccount((_owner,data)=>archive=data);assert.equal(archive.progress[1].stars,3);assert.equal(c.store.completed,0);assert.equal(c.sync.meta.owner,next);
@@ -153,7 +153,7 @@ test('云函数入口：只接受正确AppID的微信/工具身份，拒绝HTTP�
  const db={runTransaction:async(fn:Function)=>({result:await fn({collection:()=>({doc:(id:string)=>({get:async()=>{if(!docs.has(id))throw Error('document not exist');return {data:{...docs.get(id),_id:id}};},set:async({data}:any)=>{assert.equal(data._id,undefined);docs.set(id,data);},remove:async()=>{docs.delete(id);}})})})})};
  const sdk={init:()=>{},getWXContext:()=>context,database:()=>db,DYNAMIC_CURRENT_ENV:'dynamic'};
  const module={exports:{} as any};runInNewContext(bundle,{module,exports:module.exports,require:(id:string)=>id==='wx-server-sdk'?sdk:crypto,console});
- const main=(event:any)=>module.exports.main({protocol:4,campaign:CAMPAIGN,...event});let r=await main({action:'load'});assert.equal(r.ok,true);const first=r.owner;r=await main({action:'create',owner:first,operationId:'create-first'});const epoch=r.state.epoch;
+ const main=(event:any)=>module.exports.main({protocol:4,catalogVersion:2,campaign:CAMPAIGN,...event});let r=await main({action:'load'});assert.equal(r.ok,true);const first=r.owner;r=await main({action:'create',owner:first,operationId:'create-first'});const epoch=r.state.epoch;
  r=await main({action:'sync',owner:first,epoch,progress:{1:{steps:1,stars:3}},proofs:{1:[{from:0,to:1}]}});assert.equal(r.ok,true);assert.equal(docs.size,1);r=await main({action:'sync',owner:first,epoch,progress:{1:{steps:1,stars:3}}});assert.equal(r.ok,true);
  for(const source of ['wx_http','wx_trigger','wx_unknown','scf','wx_client,scf',undefined]){context.SOURCE=source;assert.equal((await main({action:'load'})).code,'UNAUTHORIZED');}
  context={APPID:'another-app',OPENID:'user-A',SOURCE:'wx_client'};assert.equal((await main({action:'load'})).code,'UNAUTHORIZED');

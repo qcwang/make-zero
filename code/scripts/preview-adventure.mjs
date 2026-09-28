@@ -16,7 +16,7 @@ globalThis.wx={getWindowInfo:()=>viewport,getMenuButtonBoundingClientRect:()=>({
 globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
 const {ZeroGame}=await import('../apps/wechat/src/main.ts');const game=new ZeroGame();game.cloud.pause();
 game.background=await loadImage(resolve('apps/wechat/assets/scenery.png'));game.store.data.settings={sound:false,motion:false,vibration:false};
-game.store.data.progress=Object.fromEntries(levels.map(l=>[l.id,{steps:l.optimalSteps,stars:3}]));
+game.store.data.progress=Object.fromEntries(levels.map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3}]));
 const capture=async(id,name)=>{game.start(id,true);game.cancelAnalysis();game.draw();await writeFile(resolve(output,`${name}.png`),game.canvas.toBuffer('image/png'));};
 game.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',portal:'learned',gate:'learned',arrow:'learned',bridge:'learned'};
 const examples=[61,107,150,200];for(const id of examples)await capture(id,`level-${id}`);

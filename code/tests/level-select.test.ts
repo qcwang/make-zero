@@ -26,7 +26,7 @@ test('选关三种状态的两位/三位数字同字号；全通关不显示开�
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
   game=new ZeroGame();game.cloud.pause();game.screen='levels';
   for(const [completed,scroll,numbers] of [[1,0,['01','02','03']],[101,24*92,['100','101','102','103']],[200,Infinity,['198','199','200']]] as const){
-   game.store.data.progress=Object.fromEntries(levels.slice(0,completed).map(l=>[l.id,{steps:l.optimalSteps,stars:3 as const}]));
+   game.store.data.progress=Object.fromEntries(levels.slice(0,completed).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3 as const}]));
    game.scroll=Math.min(scroll,(game as any).maxScroll());painted.length=0;game.draw();
    for(const value of numbers)assert.equal(painted.find(p=>p.value===value)?.font,'700 28px sans-serif',value);
    assert.equal(painted.filter(p=>p.value==='开始').length,completed===200?0:1);

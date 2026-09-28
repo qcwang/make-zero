@@ -1,0 +1,2819 @@
+[
+  {
+    "id": 1,
+    "lesson": true,
+    "before": 1,
+    "after": 1,
+    "size": 2,
+    "count": 2,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 1,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 2,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 2,
+    "count": 2,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 1,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 3,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 2,
+    "count": 3,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 4,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 2,
+    "count": 4,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 5,
+    "lesson": true,
+    "before": 3,
+    "after": 3,
+    "size": 2,
+    "count": 4,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 3,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 6,
+    "lesson": false,
+    "before": 2,
+    "after": 5,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 7,
+    "lesson": false,
+    "before": 3,
+    "after": 6,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 8,
+    "lesson": false,
+    "before": 4,
+    "after": 6,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 9,
+    "lesson": false,
+    "before": 2,
+    "after": 5,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 10,
+    "lesson": false,
+    "before": 6,
+    "after": 8,
+    "size": 3,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 11,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 1,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 12,
+    "lesson": false,
+    "before": 4,
+    "after": 7,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 13,
+    "lesson": false,
+    "before": 4,
+    "after": 7,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 14,
+    "lesson": false,
+    "before": 6,
+    "after": 7,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 4,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 15,
+    "lesson": false,
+    "before": 2,
+    "after": 4,
+    "size": 3,
+    "count": 5,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 3,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 16,
+    "lesson": true,
+    "before": 1,
+    "after": 1,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 17,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 3,
+    "count": 3,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 18,
+    "lesson": false,
+    "before": 4,
+    "after": 7,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 19,
+    "lesson": false,
+    "before": 2,
+    "after": 5,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 20,
+    "lesson": false,
+    "before": 5,
+    "after": 8,
+    "size": 3,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 21,
+    "lesson": false,
+    "before": 2,
+    "after": 6,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 22,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 23,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 24,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 25,
+    "lesson": false,
+    "before": 2,
+    "after": 5,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 26,
+    "lesson": false,
+    "before": 6,
+    "after": 6,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 6,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 27,
+    "lesson": false,
+    "before": 6,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 28,
+    "lesson": false,
+    "before": 8,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 6,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 29,
+    "lesson": false,
+    "before": 4,
+    "after": 6,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 30,
+    "lesson": false,
+    "before": 7,
+    "after": 9,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 31,
+    "lesson": true,
+    "before": 1,
+    "after": 1,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 32,
+    "lesson": false,
+    "before": 2,
+    "after": 6,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 33,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 3,
+    "count": 3,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 34,
+    "lesson": true,
+    "before": 3,
+    "after": 3,
+    "size": 3,
+    "count": 4,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 3,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 35,
+    "lesson": false,
+    "before": 3,
+    "after": 3,
+    "size": 4,
+    "count": 6,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 3,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 36,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 37,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 38,
+    "lesson": false,
+    "before": 5,
+    "after": 7,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 39,
+    "lesson": false,
+    "before": 4,
+    "after": 8,
+    "size": 3,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 40,
+    "lesson": false,
+    "before": 6,
+    "after": 8,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 41,
+    "lesson": false,
+    "before": 4,
+    "after": 8,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet",
+      "ice"
+    ]
+  },
+  {
+    "id": 42,
+    "lesson": false,
+    "before": 5,
+    "after": 8,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 43,
+    "lesson": false,
+    "before": 6,
+    "after": 7,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 44,
+    "lesson": false,
+    "before": 4,
+    "after": 7,
+    "size": 3,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 45,
+    "lesson": false,
+    "before": 2,
+    "after": 6,
+    "size": 3,
+    "count": 7,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 46,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 4,
+    "count": 2,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 47,
+    "lesson": true,
+    "before": 3,
+    "after": 3,
+    "size": 4,
+    "count": 3,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 48,
+    "lesson": true,
+    "before": 6,
+    "after": 6,
+    "size": 3,
+    "count": 4,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 3,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 49,
+    "lesson": false,
+    "before": 4,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 50,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 51,
+    "lesson": false,
+    "before": 4,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 52,
+    "lesson": false,
+    "before": 8,
+    "after": 10,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 53,
+    "lesson": false,
+    "before": 4,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 54,
+    "lesson": false,
+    "before": 2,
+    "after": 7,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 55,
+    "lesson": false,
+    "before": 7,
+    "after": 8,
+    "size": 4,
+    "count": 7,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 56,
+    "lesson": false,
+    "before": 6,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal",
+      "magnet"
+    ]
+  },
+  {
+    "id": 57,
+    "lesson": true,
+    "before": 7,
+    "after": 7,
+    "size": 4,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": [
+      "portal",
+      "magnet"
+    ]
+  },
+  {
+    "id": 58,
+    "lesson": false,
+    "before": 9,
+    "after": 10,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 59,
+    "lesson": false,
+    "before": 3,
+    "after": 6,
+    "size": 3,
+    "count": 6,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 60,
+    "lesson": false,
+    "before": 8,
+    "after": 9,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 61,
+    "lesson": false,
+    "before": 3,
+    "after": 8,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 6,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 62,
+    "lesson": false,
+    "before": 5,
+    "after": 10,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 63,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal",
+      "ice"
+    ]
+  },
+  {
+    "id": 64,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 65,
+    "lesson": false,
+    "before": 3,
+    "after": 9,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 66,
+    "lesson": false,
+    "before": 8,
+    "after": 10,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 8,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 67,
+    "lesson": false,
+    "before": 8,
+    "after": 11,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 68,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet",
+      "portal"
+    ]
+  },
+  {
+    "id": 69,
+    "lesson": false,
+    "before": 5,
+    "after": 10,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 70,
+    "lesson": false,
+    "before": 10,
+    "after": 13,
+    "size": 5,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 71,
+    "lesson": false,
+    "before": 6,
+    "after": 12,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 72,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 73,
+    "lesson": false,
+    "before": 5,
+    "after": 10,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet",
+      "ice"
+    ]
+  },
+  {
+    "id": 74,
+    "lesson": false,
+    "before": 3,
+    "after": 8,
+    "size": 5,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 75,
+    "lesson": false,
+    "before": 6,
+    "after": 10,
+    "size": 4,
+    "count": 8,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 76,
+    "lesson": true,
+    "before": 4,
+    "after": 4,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 77,
+    "lesson": false,
+    "before": 4,
+    "after": 11,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 78,
+    "lesson": true,
+    "before": 5,
+    "after": 5,
+    "size": 3,
+    "count": 4,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 3,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 79,
+    "lesson": false,
+    "before": 4,
+    "after": 10,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 80,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 81,
+    "lesson": false,
+    "before": 6,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "ice",
+      "gate"
+    ]
+  },
+  {
+    "id": 82,
+    "lesson": false,
+    "before": 8,
+    "after": 12,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 83,
+    "lesson": false,
+    "before": 9,
+    "after": 13,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 84,
+    "lesson": false,
+    "before": 5,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 85,
+    "lesson": false,
+    "before": 7,
+    "after": 12,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet",
+      "gate"
+    ]
+  },
+  {
+    "id": 86,
+    "lesson": false,
+    "before": 7,
+    "after": 10,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet",
+      "gate"
+    ]
+  },
+  {
+    "id": 87,
+    "lesson": false,
+    "before": 8,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "portal",
+      "gate"
+    ]
+  },
+  {
+    "id": 88,
+    "lesson": false,
+    "before": 5,
+    "after": 12,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "ice",
+      "gate"
+    ]
+  },
+  {
+    "id": 89,
+    "lesson": false,
+    "before": 2,
+    "after": 10,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 90,
+    "lesson": false,
+    "before": 12,
+    "after": 16,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 91,
+    "lesson": false,
+    "before": 2,
+    "after": 10,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 92,
+    "lesson": false,
+    "before": 5,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 93,
+    "lesson": false,
+    "before": 7,
+    "after": 11,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "magnet",
+      "portal"
+    ]
+  },
+  {
+    "id": 94,
+    "lesson": false,
+    "before": 5,
+    "after": 12,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 95,
+    "lesson": false,
+    "before": 6,
+    "after": 11,
+    "size": 4,
+    "count": 9,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 96,
+    "lesson": false,
+    "before": 4,
+    "after": 8,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 6,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 97,
+    "lesson": false,
+    "before": 8,
+    "after": 12,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "ice",
+      "gate"
+    ]
+  },
+  {
+    "id": 98,
+    "lesson": false,
+    "before": 8,
+    "after": 12,
+    "size": 5,
+    "count": 10,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 99,
+    "lesson": false,
+    "before": 2,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 100,
+    "lesson": false,
+    "before": 9,
+    "after": 13,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "gate",
+      "magnet"
+    ]
+  },
+  {
+    "id": 101,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "arrow"
+    ]
+  },
+  {
+    "id": 102,
+    "lesson": false,
+    "before": 3,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "arrow"
+    ]
+  },
+  {
+    "id": 103,
+    "lesson": false,
+    "before": 5,
+    "after": 12,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "arrow"
+    ]
+  },
+  {
+    "id": 104,
+    "lesson": true,
+    "before": 5,
+    "after": 5,
+    "size": 4,
+    "count": 5,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 4,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 105,
+    "lesson": false,
+    "before": 3,
+    "after": 11,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "arrow"
+    ]
+  },
+  {
+    "id": 106,
+    "lesson": false,
+    "before": 6,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "ice",
+      "arrow"
+    ]
+  },
+  {
+    "id": 107,
+    "lesson": false,
+    "before": 7,
+    "after": 12,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "arrow",
+      "gate"
+    ]
+  },
+  {
+    "id": 108,
+    "lesson": false,
+    "before": 6,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "portal",
+      "arrow"
+    ]
+  },
+  {
+    "id": 109,
+    "lesson": true,
+    "before": 4,
+    "after": 4,
+    "size": 3,
+    "count": 4,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 3,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 110,
+    "lesson": false,
+    "before": 8,
+    "after": 14,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "ice",
+      "arrow"
+    ]
+  },
+  {
+    "id": 111,
+    "lesson": false,
+    "before": 4,
+    "after": 9,
+    "size": 6,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 7,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 112,
+    "lesson": false,
+    "before": 7,
+    "after": 11,
+    "size": 6,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 113,
+    "lesson": false,
+    "before": 11,
+    "after": 14,
+    "size": 6,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 114,
+    "lesson": false,
+    "before": 3,
+    "after": 12,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 115,
+    "lesson": false,
+    "before": 10,
+    "after": 13,
+    "size": 6,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 116,
+    "lesson": false,
+    "before": 5,
+    "after": 12,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "arrow"
+    ]
+  },
+  {
+    "id": 117,
+    "lesson": false,
+    "before": 9,
+    "after": 12,
+    "size": 6,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 118,
+    "lesson": false,
+    "before": 12,
+    "after": 15,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "portal",
+      "arrow"
+    ]
+  },
+  {
+    "id": 119,
+    "lesson": false,
+    "before": 2,
+    "after": 11,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 120,
+    "lesson": false,
+    "before": 12,
+    "after": 15,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "portal",
+      "ice"
+    ]
+  },
+  {
+    "id": 121,
+    "lesson": false,
+    "before": 8,
+    "after": 14,
+    "size": 4,
+    "count": 10,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 8,
+    "mechanicsUsed": [
+      "magnet",
+      "gate",
+      "portal"
+    ]
+  },
+  {
+    "id": 122,
+    "lesson": false,
+    "before": 7,
+    "after": 13,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "ice",
+      "arrow",
+      "portal"
+    ]
+  },
+  {
+    "id": 123,
+    "lesson": false,
+    "before": 9,
+    "after": 14,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 3,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "gate",
+      "magnet"
+    ]
+  },
+  {
+    "id": 124,
+    "lesson": false,
+    "before": 2,
+    "after": 13,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 125,
+    "lesson": false,
+    "before": 11,
+    "after": 14,
+    "size": 5,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "gate",
+      "portal"
+    ]
+  },
+  {
+    "id": 126,
+    "lesson": false,
+    "before": 9,
+    "after": 13,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "ice",
+      "portal",
+      "magnet"
+    ]
+  },
+  {
+    "id": 127,
+    "lesson": false,
+    "before": 7,
+    "after": 13,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "gate",
+      "arrow"
+    ]
+  },
+  {
+    "id": 128,
+    "lesson": false,
+    "before": 12,
+    "after": 14,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 3,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "magnet",
+      "arrow",
+      "portal"
+    ]
+  },
+  {
+    "id": 129,
+    "lesson": false,
+    "before": 5,
+    "after": 14,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 130,
+    "lesson": false,
+    "before": 11,
+    "after": 17,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "gate",
+      "arrow",
+      "ice"
+    ]
+  },
+  {
+    "id": 131,
+    "lesson": true,
+    "before": 4,
+    "after": 4,
+    "size": 3,
+    "count": 2,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 1,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 132,
+    "lesson": true,
+    "before": 3,
+    "after": 3,
+    "size": 3,
+    "count": 3,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 133,
+    "lesson": false,
+    "before": 5,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 134,
+    "lesson": false,
+    "before": 6,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 135,
+    "lesson": true,
+    "before": 2,
+    "after": 2,
+    "size": 3,
+    "count": 4,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 2,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 136,
+    "lesson": false,
+    "before": 6,
+    "after": 13,
+    "size": 4,
+    "count": 11,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 137,
+    "lesson": false,
+    "before": 8,
+    "after": 14,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "bridge",
+      "ice"
+    ]
+  },
+  {
+    "id": 138,
+    "lesson": false,
+    "before": 6,
+    "after": 14,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "bridge",
+      "magnet"
+    ]
+  },
+  {
+    "id": 139,
+    "lesson": false,
+    "before": 3,
+    "after": 13,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 140,
+    "lesson": false,
+    "before": 9,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 141,
+    "lesson": false,
+    "before": 6,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "arrow",
+      "bridge"
+    ]
+  },
+  {
+    "id": 142,
+    "lesson": false,
+    "before": 9,
+    "after": 16,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "gate",
+      "bridge"
+    ]
+  },
+  {
+    "id": 143,
+    "lesson": false,
+    "before": 9,
+    "after": 16,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "bridge",
+      "portal"
+    ]
+  },
+  {
+    "id": 144,
+    "lesson": false,
+    "before": 3,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 145,
+    "lesson": false,
+    "before": 9,
+    "after": 15,
+    "size": 5,
+    "count": 12,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "ice",
+      "bridge"
+    ]
+  },
+  {
+    "id": 146,
+    "lesson": true,
+    "before": 5,
+    "after": 5,
+    "size": 4,
+    "count": 6,
+    "pureMoves": 0,
+    "maxConsecutiveWalk": 0,
+    "collisions": 5,
+    "mechanicsUsed": [
+      "bridge",
+      "magnet"
+    ]
+  },
+  {
+    "id": 147,
+    "lesson": false,
+    "before": 12,
+    "after": 15,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "bridge",
+      "portal"
+    ]
+  },
+  {
+    "id": 148,
+    "lesson": false,
+    "before": 12,
+    "after": 17,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "gate",
+      "arrow",
+      "bridge"
+    ]
+  },
+  {
+    "id": 149,
+    "lesson": false,
+    "before": 5,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "ice",
+      "bridge"
+    ]
+  },
+  {
+    "id": 150,
+    "lesson": false,
+    "before": 13,
+    "after": 16,
+    "size": 6,
+    "count": 15,
+    "pureMoves": 5,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "gate",
+      "bridge"
+    ]
+  },
+  {
+    "id": 151,
+    "lesson": false,
+    "before": 4,
+    "after": 11,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 9,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 152,
+    "lesson": false,
+    "before": 5,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 153,
+    "lesson": false,
+    "before": 8,
+    "after": 15,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 154,
+    "lesson": false,
+    "before": 5,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 155,
+    "lesson": false,
+    "before": 5,
+    "after": 13,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 156,
+    "lesson": false,
+    "before": 8,
+    "after": 15,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice",
+      "arrow"
+    ]
+  },
+  {
+    "id": 157,
+    "lesson": false,
+    "before": 6,
+    "after": 13,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "bridge",
+      "arrow"
+    ]
+  },
+  {
+    "id": 158,
+    "lesson": false,
+    "before": 12,
+    "after": 17,
+    "size": 5,
+    "count": 13,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "portal",
+      "gate",
+      "ice"
+    ]
+  },
+  {
+    "id": 159,
+    "lesson": false,
+    "before": 4,
+    "after": 14,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 160,
+    "lesson": false,
+    "before": 14,
+    "after": 17,
+    "size": 6,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "portal",
+      "arrow",
+      "magnet"
+    ]
+  },
+  {
+    "id": 161,
+    "lesson": false,
+    "before": 2,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 162,
+    "lesson": false,
+    "before": 4,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 163,
+    "lesson": false,
+    "before": 5,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 164,
+    "lesson": false,
+    "before": 5,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 165,
+    "lesson": false,
+    "before": 4,
+    "after": 14,
+    "size": 4,
+    "count": 12,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 10,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 166,
+    "lesson": false,
+    "before": 4,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "portal",
+      "arrow"
+    ]
+  },
+  {
+    "id": 167,
+    "lesson": false,
+    "before": 5,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 168,
+    "lesson": false,
+    "before": 6,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "arrow",
+      "magnet"
+    ]
+  },
+  {
+    "id": 169,
+    "lesson": false,
+    "before": 4,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice",
+      "bridge"
+    ]
+  },
+  {
+    "id": 170,
+    "lesson": false,
+    "before": 7,
+    "after": 17,
+    "size": 5,
+    "count": 16,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "ice",
+      "gate",
+      "magnet"
+    ]
+  },
+  {
+    "id": 171,
+    "lesson": false,
+    "before": 8,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 172,
+    "lesson": false,
+    "before": 12,
+    "after": 16,
+    "size": 6,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 173,
+    "lesson": false,
+    "before": 10,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "gate",
+      "arrow",
+      "magnet"
+    ]
+  },
+  {
+    "id": 174,
+    "lesson": false,
+    "before": 3,
+    "after": 13,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 175,
+    "lesson": false,
+    "before": 12,
+    "after": 15,
+    "size": 6,
+    "count": 13,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "arrow",
+      "portal",
+      "ice"
+    ]
+  },
+  {
+    "id": 176,
+    "lesson": false,
+    "before": 12,
+    "after": 18,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "gate",
+      "bridge"
+    ]
+  },
+  {
+    "id": 177,
+    "lesson": false,
+    "before": 6,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 3,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "arrow",
+      "ice"
+    ]
+  },
+  {
+    "id": 178,
+    "lesson": false,
+    "before": 15,
+    "after": 15,
+    "size": 6,
+    "count": 15,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "magnet",
+      "bridge",
+      "portal"
+    ]
+  },
+  {
+    "id": 179,
+    "lesson": false,
+    "before": 3,
+    "after": 15,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 180,
+    "lesson": false,
+    "before": 16,
+    "after": 19,
+    "size": 6,
+    "count": 16,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 1,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "portal",
+      "ice",
+      "gate"
+    ]
+  },
+  {
+    "id": 181,
+    "lesson": false,
+    "before": 2,
+    "after": 14,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 1,
+    "maxConsecutiveWalk": 1,
+    "collisions": 13,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 182,
+    "lesson": false,
+    "before": 4,
+    "after": 13,
+    "size": 6,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 183,
+    "lesson": false,
+    "before": 11,
+    "after": 17,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "arrow",
+      "portal",
+      "bridge"
+    ]
+  },
+  {
+    "id": 184,
+    "lesson": false,
+    "before": 2,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 185,
+    "lesson": false,
+    "before": 10,
+    "after": 16,
+    "size": 5,
+    "count": 14,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 11,
+    "mechanicsUsed": [
+      "magnet",
+      "gate"
+    ]
+  },
+  {
+    "id": 186,
+    "lesson": false,
+    "before": 6,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "bridge"
+    ]
+  },
+  {
+    "id": 187,
+    "lesson": false,
+    "before": 4,
+    "after": 17,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "portal"
+    ]
+  },
+  {
+    "id": 188,
+    "lesson": false,
+    "before": 10,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 3,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "ice",
+      "magnet",
+      "arrow"
+    ]
+  },
+  {
+    "id": 189,
+    "lesson": false,
+    "before": 2,
+    "after": 15,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 190,
+    "lesson": false,
+    "before": 14,
+    "after": 18,
+    "size": 6,
+    "count": 16,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "portal",
+      "bridge",
+      "magnet"
+    ]
+  },
+  {
+    "id": 191,
+    "lesson": false,
+    "before": 2,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": []
+  },
+  {
+    "id": 192,
+    "lesson": false,
+    "before": 4,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "ice"
+    ]
+  },
+  {
+    "id": 193,
+    "lesson": false,
+    "before": 6,
+    "after": 15,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 194,
+    "lesson": false,
+    "before": 10,
+    "after": 17,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "portal",
+      "arrow"
+    ]
+  },
+  {
+    "id": 195,
+    "lesson": false,
+    "before": 5,
+    "after": 16,
+    "size": 4,
+    "count": 13,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "gate"
+    ]
+  },
+  {
+    "id": 196,
+    "lesson": false,
+    "before": 12,
+    "after": 19,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 4,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "gate",
+      "bridge"
+    ]
+  },
+  {
+    "id": 197,
+    "lesson": false,
+    "before": 5,
+    "after": 16,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "ice",
+      "portal"
+    ]
+  },
+  {
+    "id": 198,
+    "lesson": false,
+    "before": 14,
+    "after": 17,
+    "size": 6,
+    "count": 15,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 12,
+    "mechanicsUsed": [
+      "magnet",
+      "portal",
+      "arrow"
+    ]
+  },
+  {
+    "id": 199,
+    "lesson": false,
+    "before": 2,
+    "after": 15,
+    "size": 5,
+    "count": 15,
+    "pureMoves": 2,
+    "maxConsecutiveWalk": 2,
+    "collisions": 13,
+    "mechanicsUsed": [
+      "magnet"
+    ]
+  },
+  {
+    "id": 200,
+    "lesson": false,
+    "before": 18,
+    "after": 20,
+    "size": 6,
+    "count": 16,
+    "pureMoves": 3,
+    "maxConsecutiveWalk": 2,
+    "collisions": 14,
+    "mechanicsUsed": [
+      "gate",
+      "magnet",
+      "portal"
+    ]
+  }
+]

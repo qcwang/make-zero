@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {levels} from '../apps/wechat/src/store';
+import {originalLevels} from '../packages/core/catalog';
 import {ZeroGame} from '../apps/wechat/src/main';
 
 test('真实坐标操作全部200关：多尺寸点击/拖动、磁铁远程点击、冰块及最终结算',()=>{
@@ -27,6 +28,11 @@ test('真实坐标操作全部200关：多尺寸点击/拖动、磁铁远程点�
   }
   assert.equal(game.screen,'finish');assert.equal(game.store.completed,200);assert.equal(game.store.totalStars,600);
   assert.deepEqual(game.store.data.tutorials,{stone:'learned',ice:'learned',magnet:'learned',portal:'learned',gate:'learned',arrow:'learned',bridge:'learned'});
+  // Completing an old 4×4 board must not evaluate its final action on the new 5×5 board.
+  const legacy=originalLevels[185];game.store.data.runs[186]={levelId:186,revision:legacy.revision,moves:[]};game.start(186);
+  assert.equal(game.store.level().cols,4);for(const move of legacy.solution!)game.commit(move);
+  assert.equal(game.screen,'win');assert.equal(game.result?.stars,3);game.draw();
+  game.start(186,true);assert.equal(game.store.level().cols,5);
   game.start(60,true);assert.equal(game.modal,'');game.draw();const unchanged=game.store.position();game.buttons.find(b=>b.id==='mechanic-help')!.fn();game.draw();assert.equal(game.modal,'mechanic');
   for(const kind of ['stone','portal']){game.buttons.find(b=>b.id===`lesson-${kind}`)!.fn();game.draw();}
   game.buttons.find(b=>b.id==='try-mechanic')!.fn();assert.deepEqual(game.store.position(),unchanged);
@@ -43,7 +49,7 @@ test('小屏首次多机关逐个介绍；退出重启继续引导，图鉴可�
  try{
   (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:(k:string)=>disk.get(k),setStorageSync:(k:string,v:unknown)=>disk.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:2,safeArea:{top:49,bottom:568}}),getMenuButtonBoundingClientRect:()=>({bottom:89}),onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide(){},onShow(){}};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
-  const first=new ZeroGame();games.push(first);first.store.data.progress=Object.fromEntries(levels.slice(0,19).map(l=>[l.id,{steps:l.optimalSteps,stars:3}]));first.start(20);
+  const first=new ZeroGame();games.push(first);first.store.data.progress=Object.fromEntries(levels.slice(0,19).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3}]));first.start(20);
   for(const kind of ['stone','ice'] as const){
    first.draw();assert.equal(first.modal,'mechanic');assert.equal((first as any).lessonKind,kind);
    for(const b of first.buttons){assert(b.y>=first.top);assert(b.y+b.h<=first.bottom);}
@@ -55,7 +61,7 @@ test('小屏首次多机关逐个介绍；退出重启继续引导，图鉴可�
   const before=resumed.store.position();resumed.buttons.find(b=>b.id==='mechanic-help')!.fn();resumed.draw();
   resumed.buttons.find(b=>b.id==='lesson-ice')!.fn();resumed.draw();resumed.buttons.find(b=>b.id==='close-lesson')!.fn();
   assert.deepEqual(resumed.store.position(),before);assert.equal(resumed.store.moves().length,0);assert.equal(resumed.store.data.tutorials?.ice,'introduced');
-  resumed.store.data.progress=Object.fromEntries(levels.map(l=>[l.id,{steps:l.optimalSteps,stars:3}]));resumed.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',portal:'learned',gate:'learned',arrow:'learned',bridge:'learned'};resumed.store.data.settings={sound:false,vibration:false,motion:false};
+  resumed.store.data.progress=Object.fromEntries(levels.map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3}]));resumed.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',portal:'learned',gate:'learned',arrow:'learned',bridge:'learned'};resumed.store.data.settings={sound:false,vibration:false,motion:false};
   for(const id of [150,200]){
    resumed.start(id,true);const l=resumed.store.level();
    const click=(i:number)=>{const cell=(298-8*(l.cols-1))/l.cols,b=resumed.boardRect,x=resumed.left+(b.x+(14+cell/2+i%l.cols*(cell+8))*b.size/326)*resumed.scale,y=(b.y+(14+cell/2+Math.floor(i/l.cols)*(cell+8))*b.size/326)*resumed.scale;resumed.down(9,x,y);resumed.up(9,x,y);};

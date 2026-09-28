@@ -10,7 +10,7 @@ const {CAMPAIGN}=await import('../packages/core/adventure.ts');
 const {levels,SAVE_KEY}=await import('../apps/wechat/src/store.ts');
 const root=resolve('apps/wechat'),output=resolve(root,'preview/account-data');await mkdir(output,{recursive:true});
 let viewport={windowWidth:390,windowHeight:844,pixelRatio:2,safeArea:{top:47,bottom:810}};
-const storage=new Map();const progress=Object.fromEntries(levels.slice(0,45).map((l,i)=>[l.id,{steps:l.optimalSteps+(i<17?2:0),stars:i<17?2:3}]));
+const storage=new Map();const progress=Object.fromEntries(levels.slice(0,45).map((l,i)=>[l.id,{steps:l.optimalSteps+(i<17?2:0),revision:l.revision,stars:i<17?2:3}]));
 storage.set(SAVE_KEY,{version:1,campaign:CAMPAIGN,current:46,progress,runs:{46:{levelId:46,revision:levels[45].revision,moves:[]}},settings:{sound:true,vibration:true,motion:true},updatedAt:0});
 globalThis.wx={getWindowInfo:()=>viewport,getMenuButtonBoundingClientRect:()=>({bottom:87}),createCanvas:()=>{const canvas=createCanvas(390,844),context=canvas.getContext('2d');const proxy=new Proxy(context,{get:(c,k)=>typeof c[k]==='function'?c[k].bind(c):c[k],set:(c,k,v)=>{c[k]=k==='font'?v.replace(/^(\d+) /,(_,weight)=>`${Math.round(Number(weight)/100)*100} `):v;return true;}});canvas.getContext=()=>proxy;return canvas;},createImage:()=>({}),getStorageSync:k=>structuredClone(storage.get(k)),setStorageSync:(k,v)=>storage.set(k,structuredClone(v)),removeStorageSync:k=>storage.delete(k),onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onWindowResize(){},onHide(){},onShow(){},onMemoryWarning(){},onNetworkStatusChange(){},showShareMenu(){},onShareAppMessage(){}};
 globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
@@ -18,7 +18,7 @@ const {ZeroGame}=await import('../apps/wechat/src/main.ts');const game=new ZeroG
 const capture=async(name,folder=output)=>{game.draw();await writeFile(resolve(folder,`${name}.png`),game.canvas.toBuffer('image/png'));};
 const homeOutput=resolve(root,'preview/home-cloud');await mkdir(homeOutput,{recursive:true});
 const savedData=structuredClone(game.store.data);
-game.store.data.progress=Object.fromEntries(levels.slice(0,46).map((l,i)=>[l.id,{steps:l.optimalSteps+(i<17?2:0),stars:i<17?2:3}]));game.store.data.current=47;game.store.data.runs={47:{levelId:47,revision:levels[46].revision,moves:[]}};
+game.store.data.progress=Object.fromEntries(levels.slice(0,46).map((l,i)=>[l.id,{steps:l.optimalSteps+(i<17?2:0),revision:l.revision,stars:i<17?2:3}]));game.store.data.current=47;game.store.data.runs={47:{levelId:47,revision:levels[46].revision,moves:[]}};
 for(const state of ['offline','pending','synced']){
   game.modal='';game.networkConnected=state!=='offline';game.cloud.status=state==='pending'?'idle':'synced';game.cloud.meta.dirty=state==='pending'?{47:{base:0,token:'preview'}}:{};game.cloud.meta.proofs={};game.cloud.meta.conflicts={};await capture(state,homeOutput);
 }

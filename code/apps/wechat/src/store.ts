@@ -1,10 +1,10 @@
-import { cleared, stars, type Level, type Move } from '../../../packages/core/index';
+import { cleared, stars, type Move } from '../../../packages/core/index';
 import {CAMPAIGN,replayLevel,applyAction} from '../../../packages/core/adventure';
 import {mechanics,type Mechanic,type TutorialProgress} from './tutorials';
-import source from '../../../packages/core/levels.json';
+import {levels,levelRevision,scoreFor,betterScore,type Score} from '../../../packages/core/catalog';
 
-export const levels: Level[] = source as Level[];
-export type Score = {steps:number;stars:number};
+export {levels};
+export type {Score};
 export type Profile={nickname:string;updatedAt:number};
 export function nickname(value:unknown){
   if(typeof value!=='string')throw Error('请输入昵称');
@@ -14,7 +14,7 @@ export function nickname(value:unknown){
 }
 export function validProfile(value:any):value is Profile{try{return !!value&&nickname(value.nickname)===value.nickname&&Number.isSafeInteger(value.updatedAt)&&value.updatedAt>=0;}catch{return false;}}
 export type SavedRun = {levelId:number;revision:number;moves:Move[]};
-export type CloudLocal = {owner?:string;epoch?:string;versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number;profileSyncedAt?:number};
+export type CloudLocal = {owner?:string;epoch?:string;versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;proofRevisions?:Record<string,number>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number;profileSyncedAt?:number};
 export type Save = {version:1;campaign:string;current:number;progress:Record<string,Score>;runs:Record<string,SavedRun>;settings:{sound:boolean;vibration:boolean;motion:boolean};updatedAt:number;tutorials?:TutorialProgress;cloud?:CloudLocal;profile?:Profile};
 export interface Storage {get(key:string):unknown;set(key:string,value:unknown):void;remove?(key:string):void}
 export const SAVE_KEY = 'zero-wechat-v1';
@@ -27,16 +27,16 @@ export function decodeSave(raw:unknown):Save {
   const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
   if (!data || data.version!==1 || data.campaign!==CAMPAIGN || !data.progress || !data.runs || !data.settings || !Number.isInteger(data.current) || !levels.some(l=>l.id===data.current)) throw Error('存档格式无效');
   for (const [id, score] of Object.entries(data.progress) as [string,Score][]) {
-    const level=levels.find(l=>String(l.id)===id);
-    if(!level || !Number.isInteger(score.steps) || score.steps<Math.ceil(level.board.filter(Boolean).length/2) || score.steps>10000 || score.stars!==stars(score.steps,level.optimalSteps,level.twoStarMax)) throw Error('成绩记录无效');
+    const level=levelRevision(Number(id),score.revision);
+    if(!level || String(level.id)!==id || !Number.isInteger(score.steps) || score.steps<Math.ceil(level.board.filter(Boolean).length/2) || score.steps>10000 || score.stars!==stars(score.steps,level.optimalSteps,level.twoStarMax)) throw Error('成绩记录无效');
   }
   let gap=false;
   for(const level of levels){if(!data.progress[level.id])gap=true;else if(gap)throw Error('进度顺序无效');}
   const unlocked = levels.find(l=>!data.progress[l.id])?.id ?? levels.length;
   if(data.current>unlocked)throw Error('当前关卡未解锁');
   for(const [id,run] of Object.entries(data.runs) as [string,SavedRun][]){
-    const level=levels.find(l=>String(l.id)===id);
-    if(!level || run.levelId!==level.id || run.revision!==level.revision || level.id>unlocked || !Array.isArray(run.moves) || run.moves.length>10000)throw Error('对局记录无效');
+    const level=levelRevision(Number(id),run.revision);
+    if(!level || String(level.id)!==id || run.levelId!==level.id || run.revision!==level.revision || level.id>unlocked || !Array.isArray(run.moves) || run.moves.length>10000)throw Error('对局记录无效');
     if(cleared(replayLevel(level,run.moves).board))throw Error('已完成对局不应留在进行中');
   }
   for(const key of ['sound','vibration','motion'])if(typeof data.settings[key]!=='boolean')throw Error('设置记录无效');
@@ -46,7 +46,7 @@ export function decodeSave(raw:unknown):Save {
 }
 export class LocalStore {
   data = fresh(); saveFailed=false; notice='';
-  onChange?: (id:number,proof?:Move[])=>void;
+  onChange?: (id:number,proof?:Move[],revision?:number)=>void;
   onProfileChange?:()=>void;
   ensureProfile(){
     if(this.data.profile||this.locked)return false;
@@ -90,12 +90,12 @@ export class LocalStore {
   get totalStars(){return Object.values(this.data.progress).reduce((s,p)=>s+p.stars,0);}
   get completed(){return Object.keys(this.data.progress).length;}
   get unlocked(){return levels.find(l=>!this.data.progress[l.id])?.id ?? levels.length;}
-  level(id=this.data.current){const level=levels.find(l=>l.id===id);if(!level)throw Error('关卡不存在');return level;}
+  level(id=this.data.current){const run=this.data.runs[id],level=run?levelRevision(id,run.revision):levels.find(l=>l.id===id);if(!level)throw Error('关卡不存在');return level;}
   moves(id=this.data.current){return this.data.runs[id]?.moves ?? [];}
   position(){return replayLevel(this.level(),this.moves());}
   board(){return this.position().board;}
   start(id:number,restart=false){
-    this.writable();const level=this.level(id);if(id>this.unlocked)throw Error('请先完成前面的关卡');
+    this.writable();const level=restart?levels.find(l=>l.id===id):this.level(id);if(!level)throw Error('关卡不存在');if(id>this.unlocked)throw Error('请先完成前面的关卡');
     this.data.current=id;
     if(restart || !this.data.runs[id]){this.data.runs[id]={levelId:id,revision:level.revision,moves:[]};this.onChange?.(id);}
     this.persist();
@@ -107,10 +107,10 @@ export class LocalStore {
     run.moves.push({...move});
     const complete=cleared(next.board),zero=before[move.to]===before[move.from];
     if(complete){
-      const score={steps:run.moves.length,stars:stars(run.moves.length,level.optimalSteps,level.twoStarMax)};
-      const old=this.data.progress[level.id];const record=!old || score.steps<old.steps;
+      const score=scoreFor(level,run.moves.length);
+      const old=this.data.progress[level.id];const record=betterScore(level.id,score,old);
       if(record)this.data.progress[level.id]=score;
-      const proof=clone(run.moves);delete this.data.runs[level.id];this.onChange?.(level.id,proof);this.persist();return {zero,complete,score,record};
+      const proof=clone(run.moves);delete this.data.runs[level.id];this.onChange?.(level.id,proof,level.revision);this.persist();return {zero,complete,score,record};
     }
     this.onChange?.(level.id);this.persist();return {zero,complete};
   }

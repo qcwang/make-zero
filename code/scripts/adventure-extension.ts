@@ -1,6 +1,6 @@
 import type {Level,Move} from '../packages/core/index';
 import {ADVENTURE_RULES} from '../packages/core/adventure';
-import specs from '../config/adventure-levels.json';
+import specs from '../config/adventure-source-specs.json';
 type Spec=typeof specs[number];
 export type Built=Level&{solution:Move[];seed:number;intent:string;referenceSteps:number};
 const chapters=['小岛合作','打开新路','先后有序','半程游园','换个方向','宽阔而轻巧','机关接力','路只走一次','改道高手','一题一发现','小盘大智慧','空间编排','终章前的游乐场','归零之旅'];

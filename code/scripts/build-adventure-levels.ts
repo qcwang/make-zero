@@ -2,7 +2,9 @@ import {writeFile} from 'node:fs/promises';
 import {cleared,type Level,type Move} from '../packages/core/index';
 import {ADVENTURE_RULES,replayLevel} from '../packages/core/adventure';
 import {extension} from './adventure-extension';
-import specs from '../config/adventure-levels.json';
+import specs from '../config/adventure-source-specs.json';
+import recipes from '../config/difficulty-recipes.json';
+import {strengthen} from './difficulty-design';
 
 type Spec=typeof specs[number];
 type Built=Level&{solution:Move[];seed:number;intent:string;referenceSteps:number};
@@ -84,17 +86,21 @@ export function signature(l:Level):string{
    variants.push(JSON.stringify([board,l.portals?.map(p=>p.map(map).sort((a,b)=>a-b)).sort((a,b)=>a[0]-b[0]),l.gates?.map(g=>[map(g.switch),map(g.door)]).sort((a,b)=>a[0]-b[0])??[],arrows??[],l.bridges?.map(map).sort((a,b)=>a-b)??[]]));
  }return variants.sort()[0];
 }
-const levels:Built[]=[],seen=new Set<string>();
+const levels:Built[]=[],seen=new Set<string>(),updatedSpecs:typeof specs=[];
 for(const spec of specs){
  let level=authored(spec)??extension(spec);
 
  if(!level)throw Error(`无法生成第${spec.id}关`);
  if(level.board.filter(Boolean).length!==spec.count||level.stones!.length!==spec.stones||level.ice!.length!==spec.ice||level.magnets!.length!==spec.magnets||level.portals!.length!==spec.portals||level.portals!.flat().some(i=>level!.board[i])||(level.gates?.length??0)!==spec.gates||(level.arrows?.length??0)!==spec.arrows||(level.bridges?.length??0)!==spec.bridges)throw Error(`第${spec.id}关配置不符 ${level.board.filter(Boolean).length} / ${spec.count}`);
  if(level.solution.length<spec.budget[0]||level.solution.length>spec.budget[1])throw Error(`第${spec.id}关路径超出预算 ${level.solution.length} / ${spec.budget}`);
+ const recipe=(recipes as Record<string,{seed:number;solution:Move[]}>)[spec.id];if(!recipe)throw Error(`第${spec.id}关缺少难度配置`);
+ level=strengthen(level,recipe.seed);level.solution=recipe.solution;
  if(seen.has(signature(level)))throw Error(`第${spec.id}关与第${levels.find(x=>signature(x)===signature(level))?.id}关重复`);
  if(!cleared(replayLevel(level,level.solution).board))throw Error(`第${spec.id}关回放失败`);
  level.referenceSteps=level.solution.length;level.optimalSteps=level.solution.length;level.twoStarMax=level.optimalSteps+2;
+ updatedSpecs.push({...spec,size:level.rows,count:level.board.filter(Boolean).length,stones:level.stones?.length??0,ice:level.ice?.length??0,magnets:level.magnets?.length??0,portals:level.portals?.length??0,gates:level.gates?.length??0,arrows:level.arrows?.length??0,bridges:level.bridges?.length??0,difficulty:level.difficulty!,budget:[level.solution.length,level.solution.length],intent:level.intent});
  seen.add(signature(level));levels.push(level);
  console.log(`${level.id} ${level.title}: ${level.rows}×${level.cols}, ${level.solution.length}步, seed ${level.seed}`);
 }
 await writeFile(new URL('../packages/core/levels.json',import.meta.url),JSON.stringify(levels,null,2)+'\n');
+await writeFile(new URL('../config/adventure-levels.json',import.meta.url),JSON.stringify(updatedSpecs,null,2)+'\n');

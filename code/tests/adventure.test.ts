@@ -73,10 +73,10 @@ test('旧本机成绩完整备份后新版从一关开始；备份失败不得�
 });
 test('云端旧关卡归档并换代际；拒绝旧协议或其他战役的写入',()=>{
  const legacy:CloudState={version:1,epoch:'classic',progress:{1:{steps:1,stars:3}},verified:{},runs:{},updatedAt:1};
- const result=accountRequest(legacy,{action:'load',protocol:4,campaign:CAMPAIGN},()=> 'new-campaign');assert(result.write);assert.equal(result.state.campaign,CAMPAIGN);assert.deepEqual(result.state.legacy,legacy);assert.deepEqual(result.state.progress,{});
+ const result=accountRequest(legacy,{action:'load',protocol:4,catalogVersion:2,campaign:CAMPAIGN},()=> 'new-campaign');assert(result.write);assert.equal(result.state.campaign,CAMPAIGN);assert.deepEqual(result.state.legacy,legacy);assert.deepEqual(result.state.progress,{});
  assert.throws(()=>accountRequest(result.state,{action:'sync',protocol:2,epoch:'classic'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- assert.throws(()=>accountRequest(result.state,{action:'sync',protocol:4,campaign:'classic',epoch:'new-campaign'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- const stale=accountRequest(result.state,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'classic',progress:legacy.progress},()=> '');assert.deepEqual(stale.state.progress,{});assert.equal(stale.write,undefined);
+ assert.throws(()=>accountRequest(result.state,{action:'sync',protocol:4,catalogVersion:2,campaign:'classic',epoch:'new-campaign'},()=>''),/CLIENT_UPDATE_REQUIRED/);
+ const stale=accountRequest(result.state,{action:'sync',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',progress:legacy.progress},()=> '');assert.deepEqual(stale.state.progress,{});assert.equal(stale.write,undefined);
 });
 test('升级时主存档损坏仍归档旧备份；新战役备份不混入旧成绩',()=>{
  const disk=memory(),legacy:any={...fresh(),progress:{1:{steps:1,stars:3}}};delete legacy.campaign;
@@ -87,13 +87,13 @@ test('升级时主存档损坏仍归档旧备份；新战役备份不混入旧�
 test('旧客户端已确认的重置/注销及未完成本机替换能在升级后继续完成',()=>{
  const legacy:CloudState={version:1,epoch:'classic',progress:{1:{steps:1,stars:3}},verified:{},runs:{},updatedAt:1};
  for(const action of ['reset','delete'] as const){
-  const result=accountRequest(legacy,{action,protocol:4,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');
+  const result=accountRequest(legacy,{action,protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');
   assert.equal(result.state.campaign,CAMPAIGN);assert.deepEqual(result.state.progress,{});assert.equal(action==='delete'?result.remove:result.write,true);
  }
  const completed={...legacy,progress:{},lastOperation:{action:'reset' as const,token:'pending-classic'}};
- const retried=accountRequest(completed,{action:'reset',protocol:4,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');assert.equal(retried.state.campaign,CAMPAIGN);assert.equal(retried.state.lastOperation?.token,'pending-classic');
+ const retried=accountRequest(completed,{action:'reset',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');assert.equal(retried.state.campaign,CAMPAIGN);assert.equal(retried.state.lastOperation?.token,'pending-classic');
  const created={...legacy,lastOperation:{action:'create' as const,token:'pending-create'}};
- const restoredCreate=accountRequest(created,{action:'create',protocol:4,campaign:CAMPAIGN,operationId:'pending-create'},()=> 'new');assert.equal(restoredCreate.state.campaign,CAMPAIGN);assert.deepEqual(restoredCreate.state.legacy,created);assert(restoredCreate.write);
+ const restoredCreate=accountRequest(created,{action:'create',protocol:4,catalogVersion:2,campaign:CAMPAIGN,operationId:'pending-create'},()=> 'new');assert.equal(restoredCreate.state.campaign,CAMPAIGN);assert.deepEqual(restoredCreate.state.legacy,created);assert(restoredCreate.write);
  const disk=memory(),oldSave:any=fresh();delete oldSave.campaign;disk.set(CONTROL_KEY,{replacement:{data:oldSave,deleted:false}});
  const restored=new LocalStore(disk);assert(!restored.locked);assert.equal(restored.data.campaign,CAMPAIGN);decodeSave(restored.data);
 });

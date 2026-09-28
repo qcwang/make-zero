@@ -10,7 +10,7 @@ const memory=()=>{const data=new Map<string,any>();return {data,get:(key:string)
 function backend(initial:CloudState|undefined={...emptyState(),epoch:'epoch-1',allowLegacyImport:true}){
  let state:CloudState|undefined=initial;let serial=1;const calls:SyncRequest[]=[];
  const call:Transport=async e=>{calls.push(structuredClone(e));if(e.action!=='load'&&e.owner!==owner)return {ok:false,code:'ACCOUNT_CHANGED'};
-  try{const r=accountRequest(state,e,()=>`epoch-${++serial}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return structuredClone({ok:true,protocol:4,campaign:CAMPAIGN,owner,exists:r.exists,state:r.state,conflicts:r.conflicts});}catch(e){return {ok:false,code:(e as Error).message};}
+  try{const r=accountRequest(state,e,()=>`epoch-${++serial}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return structuredClone({ok:true,protocol:4,catalogVersion:2,campaign:CAMPAIGN,owner,exists:r.exists,state:r.state,conflicts:r.conflicts});}catch(e){return {ok:false,code:(e as Error).message};}
  };return {call,calls,snapshot:()=>state,get state(){return state;}};
 }
 function client(call:Transport,storage:Storage=memory()) {const store=new LocalStore(storage),sync=new CloudSync(store,call);return {store,sync};}
@@ -40,7 +40,7 @@ test('注销物理删除云文档/本机备份，重启不自动建号；显式�
 
 test('云端缺失不会被加载/旧同步创建；未启用用户可显式导入本机进度',async()=>{
  const b=backend(undefined); // explicit missing below, since default argument creates an existing fixture
- const removed=await b.call({action:'delete',protocol:4,campaign:CAMPAIGN,owner,epoch:'epoch-1',operationId:'initial-delete'});assert(removed.ok&&!removed.exists);
+ const removed=await b.call({action:'delete',protocol:4,catalogVersion:2,campaign:CAMPAIGN,owner,epoch:'epoch-1',operationId:'initial-delete'});assert(removed.ok&&!removed.exists);
  const a=client(b.call);a.store.start(1);a.store.move({from:0,to:1});await a.sync.sync();assert.equal(a.sync.status,'new');assert.equal(b.state,undefined);assert.equal(a.store.completed,1);
  await a.sync.manage('create');await a.sync.sync();a.sync.pause();assert.equal(b.snapshot()!.progress[1].stars,3);
 });
@@ -53,7 +53,7 @@ for(const action of ['reset','delete'] as const)test(`${action} 回包丢失后�
 
 test('注销回包丢失期间另一设备已重新建号，旧注销重试不能删除新账号',async()=>{
  const b=backend(),a=client(async e=>{const r=await b.call(e);if(e.action==='delete')throw Error('TIMEOUT');return r;});await seed(a);await assert.rejects(a.sync.manage('delete'));
- const created=await b.call({action:'create',protocol:4,campaign:CAMPAIGN,owner,operationId:'fresh-account'});assert(created.ok);const epoch=b.state!.epoch;
+ const created=await b.call({action:'create',protocol:4,catalogVersion:2,campaign:CAMPAIGN,owner,operationId:'fresh-account'});assert(created.ok);const epoch=b.state!.epoch;
  // Swap transport by recreating the controller over the same store, as after reconnect.
  const next=new CloudSync(a.store,b.call);await next.retryOperation();assert.equal(b.state!.epoch,epoch);assert(next.error);assert.equal(a.store.pendingOperation,undefined);next.pause();
 });
@@ -80,10 +80,10 @@ test('预检离线不清空进度；同步未完成时拒绝重置；重复点�
 
 test('旧协议/缺少身份/旧代际不能写入；迁移保留原成绩；重置不会波及其他账户',()=>{
  const legacy={...emptyState(),progress:{1:{steps:1,stars:3}}};assert.throws(()=>accountRequest(legacy,{action:'sync'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- const migrated=accountRequest(legacy,{action:'load',protocol:4,campaign:CAMPAIGN},()=>'migration-epoch');assert.equal(migrated.state.progress[1].stars,3);assert(migrated.write);
- const reset=accountRequest(migrated.state,{action:'reset',protocol:4,campaign:CAMPAIGN,epoch:'migration-epoch',operationId:'reset-id-1'},()=>'new-epoch');
- const stale=accountRequest(reset.state,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'migration-epoch',progress:legacy.progress},()=>{throw Error('must not rotate');});assert.equal(stale.write,undefined);assert.deepEqual(stale.state.progress,{});assert.equal(legacy.progress[1].stars,3);
- assert.equal(accountRequest(undefined,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'stale'},()=>'').exists,false);
+ const migrated=accountRequest(legacy,{action:'load',protocol:4,catalogVersion:2,campaign:CAMPAIGN},()=>'migration-epoch');assert.equal(migrated.state.progress[1].stars,3);assert(migrated.write);
+ const reset=accountRequest(migrated.state,{action:'reset',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'migration-epoch',operationId:'reset-id-1'},()=>'new-epoch');
+ const stale=accountRequest(reset.state,{action:'sync',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'migration-epoch',progress:legacy.progress},()=>{throw Error('must not rotate');});assert.equal(stale.write,undefined);assert.deepEqual(stale.state.progress,{});assert.equal(legacy.progress[1].stars,3);
+ assert.equal(accountRequest(undefined,{action:'sync',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'stale'},()=>'').exists,false);
 });
 
 
