@@ -14,9 +14,9 @@ export function nickname(value:unknown){
 }
 export function validProfile(value:any):value is Profile{try{return !!value&&nickname(value.nickname)===value.nickname&&Number.isSafeInteger(value.updatedAt)&&value.updatedAt>=0;}catch{return false;}}
 export type SavedRun = {levelId:number;revision:number;moves:Move[]};
-export type CloudLocal = {owner?:string;epoch?:string;versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;proofRevisions?:Record<string,number>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number;profileSyncedAt?:number};
+export type CloudLocal = {owner?:string;epoch?:string;registration?:{owner:string;operationId:string};versions:Record<string,number>;dirty:Record<string,{token:string;base:number}>;proofs:Record<string,Move[]>;proofRevisions?:Record<string,number>;conflicts:Record<string,{version:number;run:SavedRun|null}>;lastSync?:number;profileSyncedAt?:number};
 export type Save = {version:1;campaign:string;current:number;progress:Record<string,Score>;runs:Record<string,SavedRun>;settings:{sound:boolean;vibration:boolean;motion:boolean};updatedAt:number;tutorials?:TutorialProgress;cloud?:CloudLocal;profile?:Profile};
-export interface Storage {get(key:string):unknown;set(key:string,value:unknown):void;remove?(key:string):void}
+export interface Storage {get(key:string):unknown;set(key:string,value:unknown):void;remove?(key:string):void;keys?():string[]}
 export const SAVE_KEY = 'zero-wechat-v1';
 export const fresh = ():Save => ({version:1,campaign:CAMPAIGN,current:1,progress:{},runs:{},settings:{sound:true,vibration:true,motion:true},updatedAt:0});
 export const CONTROL_KEY='zero-account-control-v2';
@@ -62,8 +62,12 @@ export class LocalStore {
   private writable(){if(this.locked)throw Error('请先完成刚才的账号操作');}
   constructor(private storage:Storage){
     try{const c=storage.get(CONTROL_KEY);if(c){if(typeof c!=='object'||Array.isArray(c))throw Error('INVALID_CONTROL');this.control=clone(c as Control);}}catch{this.controlError=true;this.notice='暂时打不开游戏账号，请重新打开游戏';return;}
-    if(this.control.replacement){try{this.finishReplacement();}catch{this.saveFailed=true;}return;}
-    if(this.control.deleted)return;
+    if(this.control.replacement){try{this.finishReplacement();this.reopenAfterDeletion();}catch{this.saveFailed=true;}return;}
+    // Upgrade completed deletions from older clients without ever loading their old backup.
+    if(this.control.deleted){
+      if(!this.control.pending)try{this.replaceAccount(fresh(),true);this.reopenAfterDeletion();}catch{this.saveFailed=true;}
+      return;
+    }
     let primary:unknown,backup:unknown;
     try{primary=storage.get(SAVE_KEY);backup=storage.get(`${SAVE_KEY}-backup`);}catch{this.controlError=true;this.notice='暂时无法读取进度，请重新打开游戏';return;}
     for(const [index,raw] of [primary,backup].entries()){
@@ -139,11 +143,19 @@ export class LocalStore {
     try{
       if(replacement.deleted||replacement.clearLegacy)remove(`${SAVE_KEY}-classic-archive`);
       if(replacement.cleanupOwner)remove(`zero-account-${replacement.cleanupOwner}`);
-      if(replacement.deleted){remove(SAVE_KEY);remove(`${SAVE_KEY}-backup`);}
-      else{this.storage.set(`${SAVE_KEY}-backup`,clone(this.data));this.storage.set(SAVE_KEY,clone(this.data));}
-      const next:Control=replacement.deleted?{deleted:true}:{};this.storage.set(CONTROL_KEY,next);this.control=next;
+      if(replacement.deleted){
+        const keys=new Set([SAVE_KEY,`${SAVE_KEY}-backup`,...(this.storage.keys?.()??[]).filter(key=>key.startsWith(`${SAVE_KEY}-`)||key.startsWith('zero-account-'))]);
+        for(const key of keys)if(key!==CONTROL_KEY)remove(key);
+        // Remove the recovery journal LAST. Keep the current session locked only in memory,
+        // so onHide cannot write the old account back and the next entry starts fresh.
+        remove(CONTROL_KEY);this.control={deleted:true};
+      }else{this.storage.set(`${SAVE_KEY}-backup`,clone(this.data));this.storage.set(SAVE_KEY,clone(this.data));this.storage.set(CONTROL_KEY,{});this.control={};}
       this.lastGood=replacement.deleted?undefined:clone(this.data);this.saveFailed=false;
     }catch(error){this.saveFailed=true;throw error;}
+  }
+  reopenAfterDeletion(){
+    if(!this.control.deleted||this.controlError||this.control.pending||this.control.replacement||this.saveFailed)return false;
+    this.data=fresh();this.lastGood=undefined;this.control={};this.notice='';return true;
   }
   persist(){
     if(this.locked)return;

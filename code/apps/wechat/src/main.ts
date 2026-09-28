@@ -16,7 +16,7 @@ type Button={id:string;x:number;y:number;w:number;h:number;fn:()=>void;disabled?
 type Point={x:number;y:number};
 export class ZeroGame {
   readonly canvas=wx.createCanvas();readonly ctx=this.canvas.getContext('2d') as CanvasRenderingContext2D;
-  readonly store=new LocalStore({get:key=>wx.getStorageSync(key),set:(key,value)=>wx.setStorageSync(key,value),remove:key=>wx.removeStorageSync(key)});
+  readonly store=new LocalStore({get:key=>wx.getStorageSync(key),set:(key,value)=>wx.setStorageSync(key,value),remove:key=>wx.removeStorageSync(key),keys:()=>wx.getStorageInfoSync().keys});
   readonly cloud=new CloudSync(this.store,wxTransport(),()=>this.cloudChanged(),id=>this.screen!=='game'||this.store.data.current!==id);
   readonly hints=new Hints();readonly audio=new Audio();
   screen:Screen='home';modal:Modal='';buttons:Button[]=[];scale=1;H=844;top=60;bottom=820;dpr=1;left=0;width=390;height=844;
@@ -44,7 +44,13 @@ export class ZeroGame {
     wx.onTouchCancel(()=>this.cancelTouch());
     wx.onWindowResize?.(()=>{this.cancelTouch();this.resize();this.invalidate();});
     wx.onHide(()=>{this.hidden=true;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.audio.stop();this.store.persist();this.cloud.pause(true);if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
-    wx.onShow(()=>{const returning=this.hidden;this.hidden=false;void this.checkNetwork();if(wx.cloud)this.cloud.resume();this.resize();if(this.screen==='game')this.analyze();if(returning&&!this.editingNickname)this.welcome(false);this.invalidate();});
+    wx.onShow(()=>{
+      const returning=this.hidden;this.hidden=false;
+      const freshEntry=returning&&this.cloud.restartAfterDeletion();
+      if(freshEntry){this.exitRequested=false;this.editingNickname=false;this.store.ensureProfile();this.cloudChanged();}
+      void this.checkNetwork();if(wx.cloud)this.cloud.resume();this.resize();if(this.screen==='game')this.analyze();
+      if(returning&&!this.editingNickname)this.welcome(freshEntry);this.invalidate();
+    });
     wx.onMemoryWarning?.(()=>{this.cancelAnalysis();this.hintText='提示暂不可用，可以继续解谜';this.invalidate();});
     try{wx.showShareMenu({menus:['shareAppMessage'],fail:()=>{}});wx.onShareAppMessage(()=>this.shareInfo());}catch{}
     try{const manager=wx.getUpdateManager();manager.onUpdateReady(()=>wx.showModal({title:'新版本已准备好',content:'当前进度已保存，是否重新打开？',success:(r:any)=>{if(r.confirm){this.store.persist();if(!this.store.saveFailed)manager.applyUpdate();else this.toast('进度还没保存好，请再试一次');}}}));}catch{}
@@ -208,7 +214,7 @@ export class ZeroGame {
       this.store.persist();
       if(this.store.saveFailed){this.toast('进度还没保存好，请腾出一点设备空间');return;}
       await this.cloud.sync(true);
-      if(this.cloud.status==='account'||this.cloud.status==='new'||this.cloud.status==='deleted'||this.cloud.conflictIds.length){this.modal='storage';return;}
+      if(this.cloud.status==='account'||this.cloud.status==='deleted'||this.cloud.conflictIds.length){this.modal='storage';return;}
       if(this.cloud.accountLocked){this.modal='account-data';return;}
       if(this.networkConnected!==false&&this.cloud.fullySynced)this.toast('进度已保存好');
       else{await this.checkNetwork();this.toast(this.networkConnected===false?'还没连上网络，稍后再试，可以继续玩。':this.cloud.error==='CLIENT_UPDATE_REQUIRED'?this.cloud.errorLabel:'暂时没保存成功，稍后再试，可以继续玩。');}
@@ -481,10 +487,10 @@ export class ZeroGame {
         text(c,'这次进度还没保存好。',195,y+90,15,colors.ink,700);
         text(c,'请腾出一点设备空间，再试一次。',195,y+122,13,colors.muted);
         this.button('retry-save','再试一次',50,y+205,290,44,()=>{this.store.persist();if(!this.store.saveFailed)void this.cloud.sync(true);this.invalidate();});
-      }else if(this.cloud.status==='new'||this.store.control.deleted){
-        text(c,this.store.control.deleted?'游戏账号已注销，原来的进度已删除。':'进度只保存在这台设备上。',195,y+90,13,colors.muted);
-        text(c,'开启联网保存，换设备也能接着玩。',195,y+119,13,colors.muted);
-        this.button('enable-cloud',this.store.control.deleted?'重新开始':'开启联网保存',50,y+205,290,44,()=>{if(this.store.control.deleted){this.modal='account-data';this.invalidate();}else void this.accountAction('create');});
+      }else if(this.store.control.deleted){
+        text(c,'游戏账号已注销，原来的进度已删除。',195,y+90,13,colors.muted);
+        text(c,'退出后重新进入，即可从头开始。',195,y+119,13,colors.muted);
+        this.button('exit-deleted','退出游戏',50,y+205,290,44,()=>this.exitGame());
       }else if(this.cloud.status==='account'){
         text(c,'现在用的微信账号和上次不一样。',195,y+88,13,colors.muted);
         text(c,'上个账号的进度会留在这台设备上。',195,y+115,13,colors.muted);

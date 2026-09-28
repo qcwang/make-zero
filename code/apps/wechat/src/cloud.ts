@@ -42,7 +42,7 @@ export class CloudSync {
     const old=this.meta.dirty[id];this.meta.dirty[id]={base:old?.base??this.meta.versions[id]??0,token:token()};
   }
   schedule(delay=SYNC_INTERVAL){
-    if(this.stopped||this.store.locked||['account','new','deleted'].includes(this.status))return;
+    if(this.stopped||this.store.locked||['account','deleted'].includes(this.status))return;
     const now=Date.now(),due=Math.max(now+delay,this.lastAttempt===undefined?0:this.lastAttempt+SYNC_INTERVAL,this.retryAt);
     if(this.timer&&this.timerDue<=due&&this.timerDue>=this.retryAt)return;
     if(this.timer)clearTimeout(this.timer);
@@ -52,6 +52,12 @@ export class CloudSync {
     // Best effort on hide; the durable local queue remains if the OS suspends us.
     if(flush&&!this.stopped&&this.pending&&!this.busy&&Date.now()>=this.retryAt)void this.sync();
     this.stopped=true;if(this.timer)clearTimeout(this.timer);this.timer=undefined;
+  }
+  restartAfterDeletion(){
+    if(this.busy||this.operationBusy||!this.store.reopenAfterDeletion())return false;
+    this.pause();this.store.data.cloud={versions:{},dirty:{},proofs:{},conflicts:{}};
+    this.status='idle';this.loaded=false;this.deferred=undefined;this.error='';this.notice='';
+    this.failures=0;this.retryAt=0;this.lastLoad=0;this.lastAttempt=undefined;this.revision++;return true;
   }
   resume(){
     if(this.stopped)this.loaded=false;
@@ -94,15 +100,46 @@ export class CloudSync {
     for(const [id,proof] of Object.entries(sent?.proofs??{}))if(same(proof,this.meta.proofs[id])&&sent?.proofRevisions?.[id]===this.meta.proofRevisions?.[id]){delete this.meta.proofs[id];if(this.meta.proofRevisions)delete this.meta.proofRevisions[id];}
     this.meta.lastSync=Date.now();this.store.persist();
   }
+  private async prepareAccount(reply:Extract<CloudReply,{ok:true}>){
+    // Only unbound local users may auto-create. A previously bound device must
+    // reconcile a missing account as deletion, never resurrect its old progress.
+    if(!reply.exists&&!this.meta.owner&&!this.meta.epoch){
+      const registration=this.meta.registration??{owner:reply.owner,operationId:token()};
+      this.meta.registration=registration;this.store.persist();
+      if(this.store.saveFailed)throw Error('LOCAL_STORAGE');
+      const created=await this.call({action:'create',protocol:4,catalogVersion:CATALOG_VERSION,campaign:CAMPAIGN,...registration});
+      if(!created.ok){
+        if(created.code!=='ACCOUNT_EXISTS')throw Error(created.code);
+        // Another device created first. Load its authoritative account rather
+        // than treating unrelated local data as the creator's upload queue.
+        const current=await this.call({action:'load',protocol:4,catalogVersion:CATALOG_VERSION,campaign:CAMPAIGN});
+        if(!current.ok)throw Error(current.code);reply=current;
+      }else reply=created;
+      this.validate(reply);
+      if(reply.owner!==registration.owner)throw Error('ACCOUNT_CHANGED');
+      if(!reply.exists)throw Error('INVALID_RESPONSE');
+    }
+    const registration=this.meta.registration;
+    if(reply.exists&&registration&&reply.owner===registration.owner&&reply.state.lastOperation?.action==='create'&&reply.state.lastOperation.token===registration.operationId){
+      // A lost create response is recovered by load using the durable token.
+      // Keep all moves/proofs made while the request was in flight.
+      this.meta.owner=reply.owner;this.meta.epoch=reply.state.epoch;delete this.meta.registration;
+      this.store.persist();if(this.store.saveFailed)throw Error('LOCAL_STORAGE');
+    }else if(reply.exists&&registration)delete this.meta.registration;
+    return reply;
+  }
   async sync(refresh=false){
     if(this.busy||this.operationBusy||this.store.locked||this.stopped||this.status==='account')return;
     if(refresh)this.loaded=false;
     if(this.timer)clearTimeout(this.timer);this.timer=undefined;this.busy=true;this.lastAttempt=Date.now();this.status='syncing';this.changed();
     try{
       if(!this.loaded){
-        const reply=await this.call({action:'load',protocol:4,catalogVersion:CATALOG_VERSION,campaign:CAMPAIGN});if(!reply.ok)throw Error(reply.code);
+        const loaded=await this.call({action:'load',protocol:4,catalogVersion:CATALOG_VERSION,campaign:CAMPAIGN});if(!loaded.ok)throw Error(loaded.code);
+        let reply=loaded;
         this.validate(reply);
-        if(this.meta.owner&&this.meta.owner!==reply.owner){this.deferred=reply;this.status='account';return;}
+        const localOwner=this.meta.owner??this.meta.registration?.owner;
+        if(localOwner&&localOwner!==reply.owner){this.deferred=reply;this.status='account';return;}
+        reply=await this.prepareAccount(reply);
         this.apply(reply);if(!reply.exists)return;this.loaded=true;this.lastLoad=Date.now();
         const importProgress=Object.entries(this.store.data.progress).some(([id,score])=>betterScore(Number(id),score,reply.state.progress[id]));
         if(!this.pending&&!importProgress){this.failures=0;this.retryAt=0;this.error='';this.status=this.conflictIds.length?'conflict':'synced';return;}
@@ -217,9 +254,9 @@ export class CloudSync {
   // Account switching requires an explicit UI action and a durable local archive first.
   switchAccount(archive:(owner:string,data:unknown)=>void){
     const reply=this.deferred;if(!reply?.ok)return;
-    archive(this.meta.owner!,clone(this.store.data));
+    archive((this.meta.owner??this.meta.registration?.owner)!,clone(this.store.data));
     this.store.data=decodeSave({version:1,campaign:CAMPAIGN,current:1,progress:{},runs:{},settings:this.store.data.settings,updatedAt:0});
-    this.store.data.cloud={versions:{},dirty:{},proofs:{},conflicts:{}};this.apply(reply);this.deferred=undefined;this.loaded=reply.exists;if(reply.exists){this.status='idle';void this.sync();}
+    this.store.data.cloud={versions:{},dirty:{},proofs:{},conflicts:{}};this.apply(reply);this.deferred=undefined;this.loaded=reply.exists;this.status='idle';void this.sync();
   }
 }
 export function wxTransport():Transport{
