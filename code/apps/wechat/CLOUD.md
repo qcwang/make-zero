@@ -1,3 +1,21 @@
+## 2026-10-19 昵称内容安全（代码已部署，云调用权限待验证）
+
+问题定位：通过官方 CLI 下载线上 zeroSave，确认旧函数仅接受 load/sync/reset/delete/create，不支持 checkNickname，config.json 的 openapi 权限为空。新版客户端提交任何昵称均得到 INVALID_REQUEST，又被通用提示隐藏，造成“什么昵称都修改失败”。已备份旧函数至 `/private/tmp/make-zero-backup-20261019/zeroSave-before`，通过官方 CLI 配套部署新版函数（success=true，3 个文件，57.4 KB）。本地 97 项测试和构建通过；真实内容识别结果需在微信端验收。
+
+后续真机反馈：返回 `-604101`。项目锁定的微信 SDK 将其定义为 `function has no permission to call this API`，说明云函数已运行，但云调用权限尚未生效，内容未进入审核。代码与 config.json 下载核对一致只能确认文件部署，不能确认权限登记成功。需在微信开发者工具右键 `cloudfunctions/zeroSave` → “上传并部署：云端安装依赖”，待权限配置生效后真机重试；尚未收到用户验证成功的结果。
+
+额外修复：改名前先尝试完成账号初始化，区分账号未同步、账号变化、云函数需更新、游戏接口未开通（750031）与微信数字错误码。违规返回及 SDK 抛出的 87014 均拒绝改名；不把接口异常当作敏感词。云调用使用官方示例的直接调用形式；已核查 SDK 3.0.1，bind 并非本次故障根因。
+
+昵称规则：去掉首尾空白后为 1～12 个 Unicode 码点；拒绝空白昵称、控制字符、换行和代码中指定的零宽/方向控制字符。普通汉字、字母、数字及可见符号可送审；emoji 按码点计数，复杂 emoji 可能占多个字符。必须联网且微信接口明确返回 pass 才保存；risky、未知结果或请求失败均保留原昵称。
+
+示例：`星河`、`小岛007`、`归零玩家`、`Sunny` 是满足本地规则的正常昵称示例，通常可通过，最终以微信审核返回为准。空字符串、全空格、`一二三四五六七八九十甲乙丙`（13 字）、包含换行或 U+200B 的昵称本地拒绝；`你这个废物`（辱骂）、`加V买外挂`（广告引流）、`出售假证`（违法营销）是应拦截的内容示例，不能保证特定文本在微信模型中始终命中。
+
+修改昵称需联网，通过 `zeroSave` 的 `checkNickname` 动作调用微信小游戏专用 `wxa.game.contentSpam.msgSecCheck`（version 2、scene 1）。OPENID 从云函数可信上下文获取；仅 errcode 0 且 suggest 为 pass 时才保存昵称。敏感内容提示“昵称包含敏感内容，无法修改，请更换昵称”；接口异常、断网或账号变化保留原昵称。同步提交的昵称同样在云端检查，避免绕过客户端校验。
+
+需上传新客户端及 `cloudfunctions/zeroSave`（包含 config.json，云端安装依赖），权限声明为 `wxa.game.contentSpam.msgSecCheck`。无需配置客户端 access_token 或 AppSecret。需在目标环境验证接口权限与真机调用；750031 表示该游戏尚不支持，需联系小游戏侧配置。校验不可用时拒绝改名。
+
+官方文档：https://developers.weixin.qq.com/minigame/dev/api-backend/wxa-sec-check/api_gamemsgseccheck.html
+
 # 微信云端存档
 
 ## 2026-09-28 难度升级与新旧棋局兼容（已部署）

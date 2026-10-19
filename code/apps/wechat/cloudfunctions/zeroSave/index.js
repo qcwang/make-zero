@@ -35746,6 +35746,29 @@ function decodeSave(raw) {
   }).map((k) => [k, data.tutorials[k]])) };
 }
 
+// apps/wechat/cloud-src/moderation.ts
+var gameNicknameChecker = (openapi) => (input) => openapi.wxa.game.contentSpam.msgSecCheck(input);
+async function checkNickname(value, openid, call) {
+  var _a, _b;
+  const content = nickname(value);
+  let result;
+  try {
+    result = await call({ openid, scene: 1, version: 2, content });
+  } catch (error) {
+    const code2 = (error == null ? void 0 : error.errCode) ?? (error == null ? void 0 : error.errcode);
+    console.error("nickname moderation failed", typeof code2 === "number" ? code2 : "UNKNOWN");
+    if (code2 === 87014) throw Error("NICKNAME_REJECTED");
+    if (code2 === 750031) throw Error("MODERATION_NOT_SUPPORTED");
+    throw Error(typeof code2 === "number" && Number.isSafeInteger(code2) ? `MODERATION_API_${code2}` : "MODERATION_UNAVAILABLE");
+  }
+  const code = (result == null ? void 0 : result.errCode) ?? (result == null ? void 0 : result.errcode);
+  if (code === 87014) throw Error("NICKNAME_REJECTED");
+  if (code === 750031) throw Error("MODERATION_NOT_SUPPORTED");
+  if (code !== 0) throw Error(typeof code === "number" && Number.isSafeInteger(code) ? `MODERATION_API_${code}` : "MODERATION_UNAVAILABLE");
+  if (((_a = result == null ? void 0 : result.result) == null ? void 0 : _a.suggest) === "risky") throw Error("NICKNAME_REJECTED");
+  if (((_b = result == null ? void 0 : result.result) == null ? void 0 : _b.suggest) !== "pass") throw Error("MODERATION_UNAVAILABLE");
+}
+
 // apps/wechat/cloud-src/service.ts
 var APP_ID = "wx9410c9ad299faea3";
 var COLLECTION = "zero_saves_v1";
@@ -35840,6 +35863,8 @@ async function main(event) {
   const owner = (0, import_node_crypto.createHash)("sha256").update(`${context.APPID}:${context.OPENID}`).digest("hex");
   if ((event == null ? void 0 : event.action) !== "load" && (event == null ? void 0 : event.owner) !== owner) return { ok: false, code: "ACCOUNT_CHANGED" };
   try {
+    if (event.action === "checkNickname") await checkNickname(event.nickname, context.OPENID, gameNicknameChecker(import_wx_server_sdk.default.openapi));
+    else if (event.action === "sync" && event.profile) await checkNickname(event.profile.nickname, context.OPENID, gameNicknameChecker(import_wx_server_sdk.default.openapi));
     const response = await db.runTransaction(async (transaction) => {
       const doc = transaction.collection(COLLECTION).doc(owner);
       let old;
@@ -35856,7 +35881,7 @@ async function main(event) {
         var _a;
         return r.run && r.run.revision !== ((_a = originalLevels[Number(id) - 1]) == null ? void 0 : _a.revision);
       }))) throw Error("CLIENT_UPDATE_REQUIRED");
-      const result = accountRequest(old, event, import_node_crypto.randomUUID);
+      const result = accountRequest(old, event.action === "checkNickname" ? { ...event, action: "load" } : event, import_node_crypto.randomUUID);
       if (result.write) {
         const { _id, ...data } = result.state;
         await doc.set({ data });
@@ -35867,7 +35892,7 @@ async function main(event) {
     return response.result ?? response;
   } catch (error) {
     console.error("zeroSave failed", error.code || error.errCode || error.message);
-    return { ok: false, code: /^(INVALID_|SAVE_TOO_LARGE|CLIENT_UPDATE_REQUIRED|ACCOUNT_EXISTS)/.test(error.message) ? error.message : "SERVICE_UNAVAILABLE" };
+    return { ok: false, code: /^(NICKNAME_REJECTED|MODERATION_NOT_SUPPORTED|MODERATION_API_-?\d+$|MODERATION_UNAVAILABLE|INVALID_|SAVE_TOO_LARGE|CLIENT_UPDATE_REQUIRED|ACCOUNT_EXISTS)/.test(error.message) ? error.message : "SERVICE_UNAVAILABLE" };
   }
 }
 // Annotate the CommonJS export names for ESM import in node:

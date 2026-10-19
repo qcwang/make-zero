@@ -5,7 +5,7 @@ import {levels,decodeSave,validProfile,type Profile,type Score,type SavedRun} fr
 export const APP_ID='wx9410c9ad299faea3';
 export const COLLECTION='zero_saves_v1';
 export type CloudState={version:1;campaign?:string;profile?:Profile;legacy?:unknown;epoch?:string;allowLegacyImport?:boolean;lastOperation?:{action:'reset'|'create';token:string};progress:Record<string,Score>;verified:Record<string,Score>;runs:Record<string,{version:number;run:SavedRun|null;token:string}>;updatedAt:number};
-export type SyncRequest={action:'load'|'sync'|'reset'|'delete'|'create';protocol?:number;catalogVersion?:number;campaign?:string;profile?:Profile;epoch?:string;operationId?:string;owner?:string;progress?:Record<string,Score>;proofs?:Record<string,Move[]>;proofRevisions?:Record<string,number>;changes?:Record<string,{base:number;token:string;run:SavedRun|null}>};
+export type SyncRequest={action:'load'|'sync'|'reset'|'delete'|'create'|'checkNickname';nickname?:string;protocol?:number;catalogVersion?:number;campaign?:string;profile?:Profile;epoch?:string;operationId?:string;owner?:string;progress?:Record<string,Score>;proofs?:Record<string,Move[]>;proofRevisions?:Record<string,number>;changes?:Record<string,{base:number;token:string;run:SavedRun|null}>};
 export const emptyState=():CloudState=>({version:1,campaign:CAMPAIGN,progress:{},verified:{},runs:{},updatedAt:0});
 export function mergeRequest(old:CloudState,event:SyncRequest,now=Date.now()):{state:CloudState;conflicts:string[]} {
   if(!event || !['load','sync'].includes(event.action))throw Error('INVALID_REQUEST');

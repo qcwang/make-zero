@@ -1,6 +1,6 @@
 import {CAMPAIGN} from '../../../packages/core/adventure';
 import {betterScore,levelRevision,scoreFor,CATALOG_VERSION} from '../../../packages/core/catalog';
-import {LocalStore,decodeSave,fresh,validProfile,type CloudLocal,type AccountOperation} from './store';
+import {LocalStore,decodeSave,fresh,validProfile,nickname,type CloudLocal,type AccountOperation} from './store';
 import type {CloudState,SyncRequest} from '../cloud-src/service';
 export const CLOUD_ENV='cloud1-d7gc6nd1f97fe2a9a';
 export type CloudReply={ok:true;protocol:4;catalogVersion:2;exists:boolean;owner:string;state:CloudState;conflicts:string[]}|{ok:false;code:string};
@@ -244,6 +244,30 @@ export class CloudSync {
     this.loaded=false;this.failures=0;this.retryAt=0;this.status=operation.action==='delete'?'deleted':reply.exists?'synced':'new';
     this.notice=operation.action==='reset'?'全部进度已重置':operation.action==='delete'?'游戏账号已注销':'已开启联网保存';
     if(operation.action!=='delete'&&this.pending)this.schedule();
+  }
+  async rename(value:unknown){
+    const name=nickname(value);
+    if(this.accountLocked)throw Error('暂时无法修改昵称，请稍后重试');
+    if(this.store.data.profile?.nickname===name)return;
+    try{
+      if(!this.meta.owner||!this.meta.epoch)await this.sync();
+      if(!this.meta.owner||!this.meta.epoch)throw Error('ACCOUNT_NOT_READY');
+      const data=this.store.data,owner=this.meta.owner,epoch=this.meta.epoch;
+      const reply=await this.call({action:'checkNickname',nickname:name,owner,epoch,protocol:4,catalogVersion:CATALOG_VERSION,campaign:CAMPAIGN});
+      if(!reply.ok)throw Error(reply.code);
+      this.validate(reply);
+      if(data!==this.store.data||this.accountLocked||owner!==this.meta.owner||epoch!==this.meta.epoch||reply.owner!==owner||reply.state.epoch!==epoch||!reply.exists)throw Error('ACCOUNT_CHANGED');
+      this.store.rename(name);
+    }catch(error){
+      const code=(error as Error).message;
+      if(code==='ACCOUNT_NOT_READY')throw Error('账号尚未同步完成，请联网后重试');
+      if(code==='ACCOUNT_CHANGED')throw Error('账号状态已变化，请重新打开设置后重试');
+      if(/^MODERATION_API_-?\d+$/.test(code))throw Error(`昵称校验服务异常（${code.slice('MODERATION_API_'.length)}），请稍后重试`);
+      if((error as Error).message==='MODERATION_NOT_SUPPORTED')throw Error('昵称校验服务尚未开通，请稍后重试');
+      if((error as Error).message==='INVALID_REQUEST'||(error as Error).message==='SERVER_UPDATE_REQUIRED')throw Error('昵称服务需要更新，请稍后重试');
+      if((error as Error).message==='NICKNAME_REJECTED')throw Error('昵称包含敏感内容，无法修改，请更换昵称');
+      throw Error('昵称校验失败，暂时无法修改，请稍后重试');
+    }
   }
   resolve(id:number,choice:'local'|'cloud'){
     const conflict=this.meta.conflicts[id];if(!conflict)return;

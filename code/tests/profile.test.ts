@@ -39,18 +39,18 @@ test('昵称上传期间再次修改保留本机新值，下一次同步继续�
  try{await sync.sync();store.rename('第一次');hold=true;const flight=sync.sync();await Promise.resolve();store.rename('第二次');release();await flight;assert.equal(store.data.profile!.nickname,'第二次');assert(!sync.fullySynced);hold=false;await sync.sync();assert.equal(state.profile!.nickname,'第二次');assert(sync.fullySynced);}finally{sync.pause();}
 });
 
-test('首次欢迎、热启动与冷启动欢迎回来；昵称编辑取消/非法输入不保存',()=>{
+test('首次欢迎、热启动与冷启动欢迎回来；昵称编辑取消/非法输入不保存',async()=>{
  const original={wx:(globalThis as any).wx,raf:globalThis.requestAnimationFrame,caf:globalThis.cancelAnimationFrame};const storage=disk(),games:ZeroGame[]=[];
  let hide=()=>{},show=()=>{},modal:any;
  const ctx=new Proxy({measureText:(s:string)=>({width:s.length*8}),createLinearGradient:()=>({addColorStop(){}})},{get:(o:any,k)=>k in o?o[k]:()=>{}});
  try{
   (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:1}),getStorageSync:storage.get,setStorageSync:storage.set,removeStorageSync:storage.remove,onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide:(fn:any)=>hide=fn,onShow:(fn:any)=>show=fn,showModal:(options:any)=>modal=options};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
-  const game=new ZeroGame();games.push(game);assert.match((game as any).toastText,/^欢迎游客\d{6}$/);show();assert.match((game as any).toastText,/^欢迎游客/,'启动的首次 onShow 不覆盖欢迎语');
+  const game=new ZeroGame();game.cloud.rename=async value=>{game.store.rename(value);};games.push(game);assert.match((game as any).toastText,/^欢迎游客\d{6}$/);show();assert.match((game as any).toastText,/^欢迎游客/,'启动的首次 onShow 不覆盖欢迎语');
   game.modal='settings';game.draw();game.buttons.find(b=>b.id==='nickname')!.fn();assert(modal.editable);const initial=game.store.data.profile!.nickname;
   modal.success({confirm:false,content:'不保存'});assert.equal(game.store.data.profile!.nickname,initial);
-  game.buttons.find(b=>b.id==='nickname')!.fn();modal.success({confirm:true,content:'   '});assert.equal(game.store.data.profile!.nickname,initial);
-  game.buttons.find(b=>b.id==='nickname')!.fn();modal.success({confirm:true,content:'星河'});assert.equal(game.store.data.profile!.nickname,'星河');hide();show();assert.equal((game as any).toastText,'欢迎回来，星河');
+  game.buttons.find(b=>b.id==='nickname')!.fn();await modal.success({confirm:true,content:'   '});assert.equal(game.store.data.profile!.nickname,initial);
+  game.buttons.find(b=>b.id==='nickname')!.fn();await modal.success({confirm:true,content:'星河'});assert.equal(game.store.data.profile!.nickname,'星河');hide();show();assert.equal((game as any).toastText,'欢迎回来，星河');
   const reopened=new ZeroGame();games.push(reopened);assert.equal((reopened as any).toastText,'欢迎回来，星河');
   game.modal='settings';game.draw();for(const b of game.buttons)assert(b.y+b.h<=game.H);
  }finally{for(const game of games){game.cloud.pause();game.hints.cancel();clearTimeout((game as any).toastTimer);}(globalThis as any).wx=original.wx;globalThis.requestAnimationFrame=original.raf;globalThis.cancelAnimationFrame=original.caf;}

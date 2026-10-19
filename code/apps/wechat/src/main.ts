@@ -64,9 +64,9 @@ export class ZeroGame {
     if(this.editingNickname||this.cloud.accountLocked)return;
     this.editingNickname=true;const data=this.store.data;
     const fail=()=>{this.editingNickname=false;this.toast('暂时无法打开输入框，请稍后再试');};
-    try{wx.showModal({title:'修改昵称',editable:true,content:data.profile?.nickname??'',placeholderText:'输入 1～12 个字符',confirmText:'保存',success:(r:any)=>{
-      this.editingNickname=false;if(!r.confirm||data!==this.store.data||this.cloud.accountLocked)return;
-      try{this.store.rename(r.content);this.toast(this.store.saveFailed?'昵称暂未保存，请腾出设备空间后重试':'昵称已修改');}catch(e){this.toast((e as Error).message);}this.invalidate();
+    try{wx.showModal({title:'修改昵称',editable:true,content:data.profile?.nickname??'',placeholderText:'输入 1～12 个字符',confirmText:'保存',success:async(r:any)=>{
+      if(!r.confirm||data!==this.store.data||this.cloud.accountLocked){this.editingNickname=false;return;}
+      try{this.toast('正在校验昵称…');await this.cloud.rename(r.content);this.toast(this.store.saveFailed?'昵称暂未保存，请腾出设备空间后重试':'昵称已修改');}catch(e){this.toast((e as Error).message);}finally{this.editingNickname=false;}this.invalidate();
     },fail});}catch{fail();}
   }
   private exitGame(){

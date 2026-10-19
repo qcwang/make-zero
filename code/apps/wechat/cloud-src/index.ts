@@ -2,6 +2,7 @@ import {CAMPAIGN,replayLevel} from '../../../packages/core/adventure';
 import {CATALOG_VERSION,originalLevels} from '../../../packages/core/catalog';
 // Only expose this function through wx.cloud; do not add HTTP or timer triggers.
 import {createHash,randomUUID} from 'node:crypto';
+import {checkNickname,gameNicknameChecker} from './moderation';
 import {APP_ID,COLLECTION,accountRequest,type SyncRequest} from './service';
 // Supplied by cloud-side npm installation; never bundled into the game.
 // @ts-ignore wx-server-sdk is installed in the deployment directory.
@@ -14,6 +15,9 @@ export async function main(event:SyncRequest){
   const owner=createHash('sha256').update(`${context.APPID}:${context.OPENID}`).digest('hex');
   if(event?.action!=='load'&&event?.owner!==owner)return {ok:false,code:'ACCOUNT_CHANGED'};
   try{
+    // Keep remote calls outside the transaction: retries must not repeat moderation.
+    if(event.action==='checkNickname')await checkNickname(event.nickname,context.OPENID,gameNicknameChecker(cloud.openapi));
+    else if(event.action==='sync'&&event.profile)await checkNickname(event.profile.nickname,context.OPENID,gameNicknameChecker(cloud.openapi));
     const response=await db.runTransaction(async(transaction:any)=>{
       const doc=transaction.collection(COLLECTION).doc(owner);
       let old;
@@ -24,7 +28,7 @@ export async function main(event:SyncRequest){
       // An old client can keep syncing original boards until this account actually
       // contains upgraded scores/runs. Never give it a board revision it cannot play.
       if(old&&event.catalogVersion!==CATALOG_VERSION&&(Object.entries(old.progress??{}).some(([id,s]:[string,any])=>s.revision!==undefined&&s.revision!==originalLevels[Number(id)-1]?.revision)||Object.entries(old.runs??{}).some(([id,r]:[string,any])=>r.run&&r.run.revision!==originalLevels[Number(id)-1]?.revision)))throw Error('CLIENT_UPDATE_REQUIRED');
-      const result=accountRequest(old,event,randomUUID);
+      const result=accountRequest(old,event.action==='checkNickname'?{...event,action:'load'}:event,randomUUID);
       if(result.write){const {_id,...data}=result.state as any;await doc.set({data});}
       if(result.remove)await doc.remove();
       return {ok:true,protocol:4,catalogVersion:CATALOG_VERSION,owner,state:result.state,conflicts:result.conflicts,exists:result.exists};
@@ -32,6 +36,6 @@ export async function main(event:SyncRequest){
     return response.result??response;
   }catch(error:any){
     console.error('zeroSave failed',error.code||error.errCode||error.message);
-    return {ok:false,code:/^(INVALID_|SAVE_TOO_LARGE|CLIENT_UPDATE_REQUIRED|ACCOUNT_EXISTS)/.test(error.message)?error.message:'SERVICE_UNAVAILABLE'};
+    return {ok:false,code:/^(NICKNAME_REJECTED|MODERATION_NOT_SUPPORTED|MODERATION_API_-?\d+$|MODERATION_UNAVAILABLE|INVALID_|SAVE_TOO_LARGE|CLIENT_UPDATE_REQUIRED|ACCOUNT_EXISTS)/.test(error.message)?error.message:'SERVICE_UNAVAILABLE'};
   }
 }
