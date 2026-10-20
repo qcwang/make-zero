@@ -1,13 +1,14 @@
 import {CAMPAIGN,replayLevel} from '../../../packages/core/adventure';
 import {levelRevision,scoreFor,betterScore} from '../../../packages/core/catalog';
 import {cleared,stars,type Move} from '../../../packages/core/index';
-import {levels,decodeSave,validProfile,type Profile,type Score,type SavedRun} from '../src/store';
+import {levels,decodeSave,validProfile,sanitizeNicknames,type Profile,type Score,type SavedRun} from '../src/store';
 export const APP_ID='wx9410c9ad299faea3';
 export const COLLECTION='zero_saves_v1';
 export type CloudState={version:1;campaign?:string;profile?:Profile;legacy?:unknown;epoch?:string;allowLegacyImport?:boolean;lastOperation?:{action:'reset'|'create';token:string};progress:Record<string,Score>;verified:Record<string,Score>;runs:Record<string,{version:number;run:SavedRun|null;token:string}>;updatedAt:number};
 export type SyncRequest={action:'load'|'sync'|'reset'|'delete'|'create'|'checkNickname';nickname?:string;protocol?:number;catalogVersion?:number;campaign?:string;profile?:Profile;epoch?:string;operationId?:string;owner?:string;progress?:Record<string,Score>;proofs?:Record<string,Move[]>;proofRevisions?:Record<string,number>;changes?:Record<string,{base:number;token:string;run:SavedRun|null}>};
 export const emptyState=():CloudState=>({version:1,campaign:CAMPAIGN,progress:{},verified:{},runs:{},updatedAt:0});
 export function mergeRequest(old:CloudState,event:SyncRequest,now=Date.now()):{state:CloudState;conflicts:string[]} {
+  old=sanitizeNicknames(old);event=sanitizeNicknames(event);
   if(!event || !['load','sync'].includes(event.action))throw Error('INVALID_REQUEST');
   if(event.action==='load')return {state:old,conflicts:[]};
   if(JSON.stringify(event).length>750000)throw Error('SAVE_TOO_LARGE');
@@ -51,6 +52,7 @@ export type AccountResult={state:CloudState;conflicts:string[];exists:boolean;wr
 // One transaction serializes sync, reset, deletion and explicit account creation.
 // No tombstone containing a user identifier is kept after deletion.
 export function accountRequest(old:CloudState|undefined,event:SyncRequest,newEpoch:()=>string,now=Date.now()):AccountResult{
+  old=sanitizeNicknames(old);event=sanitizeNicknames(event);
   if(event?.protocol!==4||event.campaign!==CAMPAIGN)throw Error('CLIENT_UPDATE_REQUIRED');
   if(!['load','sync','reset','delete','create'].includes(event.action))throw Error('INVALID_REQUEST');
   const absent=():AccountResult=>({state:emptyState(),conflicts:[],exists:false});

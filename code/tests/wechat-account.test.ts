@@ -2,7 +2,7 @@ import {CAMPAIGN,initialPosition,solveLevel} from '../packages/core/adventure';
 import type {Level,Move} from '../packages/core/index';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {LocalStore,SAVE_KEY,CONTROL_KEY,fresh,type Storage} from '../apps/wechat/src/store';
+import {LocalStore,systemNickname,SAVE_KEY,CONTROL_KEY,fresh,type Storage} from '../apps/wechat/src/store';
 import {CloudSync,type Transport,type CloudReply} from '../apps/wechat/src/cloud';
 import {accountRequest,emptyState,type CloudState,type SyncRequest} from '../apps/wechat/cloud-src/service';
 const owner='a'.repeat(64);
@@ -34,10 +34,10 @@ for(const accepted of [false,true])test(`自动建档${accepted?'成功但回包
  const a=client(async e=>{if(e.action==='create'&&!failed){failed=true;if(accepted)await b.call(e);throw Error('TIMEOUT');}return b.call(e);},disk);
  let next:ReturnType<typeof client>|undefined;
  try{
-  a.store.ensureProfile();a.store.rename('离线玩家');await a.sync.sync();assert.equal(a.sync.status,'offline');assert(!a.store.locked);assert.equal(a.store.pendingOperation,undefined);
+  a.store.ensureProfile();a.store.data.profile={nickname:systemNickname('离线玩家'),updatedAt:1};await a.sync.sync();assert.equal(a.sync.status,'offline');assert(!a.store.locked);assert.equal(a.store.pendingOperation,undefined);
   const registration=structuredClone(a.sync.meta.registration);assert(registration);a.store.start(1);a.store.move({from:0,to:1});a.store.start(2);a.store.move({from:0,to:2});a.sync.pause();
   const epoch=b.state?.epoch;next=client(b.call,disk);assert(!next.store.locked);await next.sync.sync();assert(next.sync.fullySynced);assert.equal(next.sync.meta.registration,undefined);
-  assert.equal(b.state!.profile!.nickname,'离线玩家');assert.equal(b.state!.verified[1].stars,3);assert.equal(b.state!.runs[2].run!.moves.length,1);
+  assert.equal(b.state!.profile!.nickname,systemNickname('离线玩家'));assert.equal(b.state!.verified[1].stars,3);assert.equal(b.state!.runs[2].run!.moves.length,1);
   assert.equal(b.state!.lastOperation!.token,registration.operationId);if(accepted)assert.equal(b.state!.epoch,epoch);
  }finally{a.sync.pause();next?.sync.pause();}
 });
@@ -78,7 +78,7 @@ test('重置清空成绩/证明/棋局/队列/备份，保留账号与设置；�
 
 test('注销清空本机缓存，当前会话停止写入，重新进入可作为新用户游玩',async()=>{
  const b=backend(),disk=memory(),a=client(b.call,disk);await seed(a);const stale=client(b.call);await stale.sync.sync();stale.sync.pause();
- a.store.rename('旧用户');a.store.tutorial('stone','learned');
+ a.store.data.profile={nickname:systemNickname('旧用户'),updatedAt:1};a.store.tutorial('stone','learned');
  disk.set(`zero-account-${owner}`,a.store.data);disk.set(`zero-account-${'b'.repeat(64)}`,a.store.data);disk.set(`${SAVE_KEY}-classic-archive`,a.store.data);await a.sync.manage('delete');assert.equal(b.state,undefined);assert.equal(a.sync.status,'deleted');assert.equal(a.store.completed,0);
  for(const key of [SAVE_KEY,`${SAVE_KEY}-backup`,`zero-account-${owner}`])assert.equal(disk.get(key),undefined);
  assert.equal(disk.data.size,0);a.store.persist();assert.equal(disk.data.size,0);assert(a.store.locked);
@@ -96,7 +96,7 @@ test('新用户默认创建云存档并上传本机进度，服务端普通读�
 });
 
 test('旧版已完成注销标记升级后清除残留缓存，不恢复旧昵称与备份',()=>{
- const disk=memory(),old=new LocalStore(disk);old.ensureProfile();old.rename('旧昵称');old.start(1);old.move({from:0,to:1});
+ const disk=memory(),old=new LocalStore(disk);old.ensureProfile();old.data.profile={nickname:systemNickname('旧昵称'),updatedAt:1};old.start(1);old.move({from:0,to:1});
  disk.set(`${SAVE_KEY}-classic-archive`,old.data);disk.set(`zero-account-${owner}`,old.data);disk.set(CONTROL_KEY,{deleted:true});
  const next=new LocalStore(disk);assert.equal(disk.data.size,0);assert(!next.locked);assert.deepEqual(next.data,fresh());assert(next.ensureProfile());assert.match(next.data.profile!.nickname,/^游客\d{6}$/);
 });
@@ -201,13 +201,13 @@ test('注销后冷启动和后台重新进入均展示首次欢迎，清除旧�
   (globalThis as any).wx={getWindowInfo:()=>({windowWidth:390,windowHeight:844,pixelRatio:1}),createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:disk.get,setStorageSync:disk.set,removeStorageSync:disk.remove,getStorageInfoSync:()=>({keys:disk.keys()}),onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide:(fn:any)=>hide=fn,onShow:(fn:any)=>show=fn,exitMiniProgram:()=>{exits++;hide();},cloud:{init(){},callFunction({data,success,fail}:any){b.call(data).then(result=>success({result}),fail);}}};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
   const {ZeroGame}=await import('../apps/wechat/src/main');
-  const old=new ZeroGame();games.push(old);await settle();old.store.rename('曾经的昵称');old.store.setting('sound');old.store.tutorial('stone','learned');old.store.start(1);old.store.move({from:0,to:1});await old.cloud.sync();
+  const old=new ZeroGame();games.push(old);await settle();old.store.data.profile={nickname:systemNickname('曾经的昵称'),updatedAt:1};old.store.setting('sound');old.store.tutorial('stone','learned');old.store.start(1);old.store.move({from:0,to:1});await old.cloud.sync();
   await old.cloud.manage('delete');assert.equal(exits,1);assert.equal(disk.data.size,0);assert.equal(b.state,undefined);
   const next=new ZeroGame();games.push(next);assert.match((next as any).toastText,/^欢迎游客\d{6}$/);show();await settle();
   assert.match((next as any).toastText,/^欢迎游客\d{6}$/);assert.equal(next.screen,'home');assert.equal(next.modal,'');assert(!next.store.locked);assert.equal(next.store.completed,0);assert.equal(next.store.totalStars,0);assert.deepEqual(next.store.data.settings,fresh().settings);assert.equal(next.store.data.tutorials,undefined);assert(next.cloud.fullySynced);assert.equal(b.state!.profile!.nickname,next.store.data.profile!.nickname);assert.deepEqual(b.state!.progress,{});
   next.modal='storage';next.draw();assert(!next.buttons.some(button=>button.id==='enable-cloud'));next.modal='';
   // No manual opt-in: warm re-entry also creates and syncs a clean account.
-  next.store.rename('第二个昵称');next.store.setting('vibration');next.store.tutorial('ice','learned');await next.cloud.sync();
+  next.store.data.profile={nickname:systemNickname('第二个昵称'),updatedAt:1};next.store.setting('vibration');next.store.tutorial('ice','learned');await next.cloud.sync();
   await next.cloud.manage('delete');assert.equal(exits,2);assert.equal(disk.data.size,0);assert.equal(b.state,undefined);
   show();assert.match((next as any).toastText,/^欢迎游客\d{6}$/);await settle();assert.equal(next.screen,'home');assert.equal(next.modal,'');assert(!next.store.locked);assert.equal(next.store.data.current,1);assert.deepEqual(next.store.data.settings,fresh().settings);assert.equal(next.store.data.tutorials,undefined);assert.equal(next.cloud.meta.owner,owner);assert(next.cloud.fullySynced);assert.deepEqual(b.state!.progress,{});assert.equal(b.state!.profile!.nickname,next.store.data.profile!.nickname);
   hide();show();assert.equal((next as any).toastText,`欢迎回来，${next.store.data.profile!.nickname}`);await settle();

@@ -6,6 +6,19 @@ import {levels,levelRevision,scoreFor,betterScore,type Score} from '../../../pac
 export {levels};
 export type {Score};
 export type Profile={nickname:string;updatedAt:number};
+export function systemNickname(seed:unknown):string{
+  const value=typeof seed==='string'?seed:'';
+  if(/^游客[1-9][0-9]{5}$/.test(value))return value;
+  let hash=2166136261;for(const char of value)hash=Math.imul(hash^(char.codePointAt(0)??0),16777619)>>>0;
+  return `游客${100000+hash%900000}`;
+}
+// Strip free text from primary, backup, legacy archives and recovery journals.
+export function sanitizeNicknames<T>(value:T):T{
+  if(Array.isArray(value))return value.map(item=>sanitizeNicknames(item)) as T;
+  if(typeof value==='string'&&/^[\s]*[\[{]/.test(value)){try{return JSON.stringify(sanitizeNicknames(JSON.parse(value))) as T;}catch{return value;}}
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,key==='nickname'?systemNickname(item):sanitizeNicknames(item)])) as T;
+  return value;
+}
 export function nickname(value:unknown){
   if(typeof value!=='string')throw Error('请输入昵称');
   const name=value.trim();
@@ -41,7 +54,7 @@ export function decodeSave(raw:unknown):Save {
   }
   for(const key of ['sound','vibration','motion'])if(typeof data.settings[key]!=='boolean')throw Error('设置记录无效');
   // Lessons are local preferences: a malformed lesson flag must not discard valid progress.
-  const decoded=clone(data);if(!validProfile(decoded.profile))delete decoded.profile;
+  const decoded=sanitizeNicknames(clone(data));if(!validProfile(decoded.profile))delete decoded.profile;
   return {...decoded,tutorials:Object.fromEntries(mechanics.filter(k=>['introduced','learned'].includes(data.tutorials?.[k])).map(k=>[k,data.tutorials[k]]))};
 }
 export class LocalStore {
@@ -52,15 +65,23 @@ export class LocalStore {
     if(this.data.profile||this.locked)return false;
     this.data.profile={nickname:`游客${Math.floor(100000+Math.random()*900000)}`,updatedAt:0};this.persist();return true;
   }
-  rename(value:unknown){this.writable();const name=nickname(value);if(this.data.profile?.nickname===name){this.persist();return;}
-    this.data.profile={nickname:name,updatedAt:Math.max(Date.now(),(this.data.profile?.updatedAt??0)+1)};this.persist();this.onProfileChange?.();
-  }
+  rename(_value:unknown):never{throw Error('暂不支持自定义昵称');}
   private lastGood:Save|undefined;
   control:Control={};controlError=false;
   get locked(){return this.controlError||!!(this.control.pending||this.control.replacement||this.control.deleted);}
   get pendingOperation(){return this.control.pending;}
   private writable(){if(this.locked)throw Error('请先完成刚才的账号操作');}
   constructor(private storage:Storage){
+    // Rewrite only nickname fields, including inactive backups; leave progress intact.
+    try{
+      const keys=new Set([SAVE_KEY,`${SAVE_KEY}-backup`,`${SAVE_KEY}-classic-archive`,CONTROL_KEY,...(storage.keys?.()??[]).filter(key=>key.startsWith(`${SAVE_KEY}-`)||key.startsWith('zero-account-'))]);
+      for(const key of keys){const raw=storage.get(key);if(!raw)continue;
+        let parsed=raw;try{if(typeof raw==='string')parsed=JSON.parse(raw);}catch{continue;}
+        const safe=sanitizeNicknames(parsed);
+        if(JSON.stringify(safe)!==JSON.stringify(parsed))storage.set(key,typeof raw==='string'?JSON.stringify(safe):safe);
+      }
+    }catch{this.saveFailed=true;this.notice='昵称清理暂未完成，请腾出设备空间后重试';}
+
     try{const c=storage.get(CONTROL_KEY);if(c){if(typeof c!=='object'||Array.isArray(c))throw Error('INVALID_CONTROL');this.control=clone(c as Control);}}catch{this.controlError=true;this.notice='暂时打不开游戏账号，请重新打开游戏';return;}
     if(this.control.replacement){try{this.finishReplacement();this.reopenAfterDeletion();}catch{this.saveFailed=true;}return;}
     // Upgrade completed deletions from older clients without ever loading their old backup.
@@ -127,7 +148,7 @@ export class LocalStore {
   }
   cancelOperation(){const next={...this.control};delete next.pending;this.storage.set(CONTROL_KEY,next);this.control=next;}
   replaceAccount(data:Save,deleted=false,clearLegacy=false){
-    const next={...this.control,replacement:{data:clone(data),deleted,clearLegacy,cleanupOwner:this.data.cloud?.owner}};
+    const next={...this.control,replacement:{data:sanitizeNicknames(clone(data)),deleted,clearLegacy,cleanupOwner:this.data.cloud?.owner}};
     // Persist the clean replacement BEFORE touching primary/backup. A crash must never recover the old backup.
     this.storage.set(CONTROL_KEY,next);this.control=next;this.finishReplacement();
   }
@@ -138,7 +159,7 @@ export class LocalStore {
       if(!replacement.deleted&&Object.keys(old.progress).length&&!this.storage.get(`${SAVE_KEY}-classic-archive`))this.storage.set(`${SAVE_KEY}-classic-archive`,{primary:old});
       replacement.data={...fresh(),settings:clone(old.settings)};
     }
-    this.data=clone(replacement.data);this.lastGood=undefined;
+    this.data=sanitizeNicknames(clone(replacement.data));this.lastGood=undefined;
     const remove=(key:string)=>this.storage.remove?this.storage.remove(key):this.storage.set(key,null);
     try{
       if(replacement.deleted||replacement.clearLegacy)remove(`${SAVE_KEY}-classic-archive`);
@@ -159,7 +180,7 @@ export class LocalStore {
   }
   persist(){
     if(this.locked)return;
-    this.data.updatedAt=Date.now();
+    if(this.data.profile)this.data.profile=sanitizeNicknames(this.data.profile);this.data.updatedAt=Date.now();
     try{
       if(this.lastGood)try{this.storage.set(`${SAVE_KEY}-backup`,clone(this.lastGood));}catch{/* Primary save still takes priority. */}
       this.storage.set(SAVE_KEY,clone(this.data));this.lastGood=clone(this.data);this.saveFailed=false;

@@ -1,3 +1,24 @@
+## 2026-10-20 UGC 整改（云函数已部署，客户端发布及全量清理待完成）
+
+自由修改昵称已关闭，设置页只显示系统编号，无输入框或修改按钮。客户端 LocalStore.rename 和 CloudSync.rename 均拒绝调用；旧客户端 checkNickname 请求返回 NICKNAME_DISABLED。昵称净化只输出“游客 + 六位数字”；本地恢复主存档、备份、旧归档、切换账号备份、恢复日志时同步净化，其中嵌套的序列化备份也会处理。欢迎语与设置页额外限制展示为系统编号。云端每次读取/同步均净化历史 nickname 字段，并按服务端账号标识生成编号，忽略旧客户端提交的自由昵称；不依赖内容审核接口的权限或可用性。
+
+进度、成绩、星星、棋局、账号 epoch 均保留。新增 zeroUgcCleanup 管理清理函数，仅允许云控制台/管理端调用，拒绝有 OPENID 或来源为 wx_client/wx_devtools 的请求。每批最多 20 条，事务读取最新记录后净化昵称，避免覆盖并发更新的成绩；重复运行幂等。无 HTTP 或定时触发器。
+
+部署记录：zeroSave 和 zeroUgcCleanup 已通过官方 CLI 部署成功，分别 3 个文件 / 57.4 KB 和 3 个文件 / 2.2 KB；zeroSave 已重新下载核对与本地构建一致。部署前备份位于 `/private/tmp/make-zero-rectification-20261020/zeroSave-before`。98 项测试、类型检查及构建通过。管理清理函数尚未执行，新版客户端尚未上传发布，不能据此宣称全量整改完成。
+
+### 必须完成的发布与验收
+
+1. 在云环境 cloud1-d7gc6nd1f97fe2a9a 部署 zeroSave 和 zeroUgcCleanup（云端安装依赖）。
+2. 在云开发控制台先将 zeroUgcCleanup 的超时时间设为 60 秒，再选择云端测试，以 JSON `{ "confirm": "REPLACE_CUSTOM_NICKNAMES" }` 执行。此操作替换历史昵称，仅保留系统编号，不保存原昵称文本。
+3. 记录返回的 scanned、changed、done、after。若 done 为 false，使用 `{ "confirm": "REPLACE_CUSTOM_NICKNAMES", "after": "上次返回的 after" }` 继续，直到 done 为 true。中途失败可用同一游标重试。不要通过小游戏 wx.cloud.callFunction 调用此管理函数。
+4. 用同一初始参数再次全量复查，各批 changed 应为 0，保存输出作为清理凭证。完成后可删除管理清理函数。
+5. 上传新版小游戏，完成平台审核并发布；本地构建或云函数部署不能替代客户端发布。旧客户端离线本地昵称无法通过云函数远程清除，需更新客户端后迁移。
+6. 真机覆盖旧昵称账号、离线启动、跨设备同步、账号切换、重置/注销流程，确认只展示游客编号、没有修改入口且原进度保留。保留设置页和欢迎语截图、清理统计、部署结果、版本号及测试记录后提交申诉，不宣称未完成的整改已完成。
+
+历史 H5 项目位于 history/，不属于当前小游戏包；若另有线上 H5 服务，需另行停用昵称入口并处理对应数据库。本次不对未知线上 H5 服务进行操作。
+
+---
+
 ## 2026-10-19 昵称内容安全（代码已部署，云调用权限待验证）
 
 问题定位：通过官方 CLI 下载线上 zeroSave，确认旧函数仅接受 load/sync/reset/delete/create，不支持 checkNickname，config.json 的 openapi 权限为空。新版客户端提交任何昵称均得到 INVALID_REQUEST，又被通用提示隐藏，造成“什么昵称都修改失败”。已备份旧函数至 `/private/tmp/make-zero-backup-20261019/zeroSave-before`，通过官方 CLI 配套部署新版函数（success=true，3 个文件，57.4 KB）。本地 97 项测试和构建通过；真实内容识别结果需在微信端验收。

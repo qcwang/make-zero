@@ -1,57 +1,42 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {LocalStore,decodeSave} from '../apps/wechat/src/store';
-import {CloudSync,type Transport} from '../apps/wechat/src/cloud';
-import {accountRequest,emptyState,type CloudState} from '../apps/wechat/cloud-src/service';
+import {LocalStore,decodeSave,systemNickname,sanitizeNicknames,SAVE_KEY,fresh} from '../apps/wechat/src/store';
+import {accountRequest,emptyState} from '../apps/wechat/cloud-src/service';
+import {CAMPAIGN} from '../packages/core/adventure';
 import {ZeroGame} from '../apps/wechat/src/main';
-
-const disk=()=>{const values=new Map();return {get:(k:string)=>values.get(k),set:(k:string,v:unknown)=>{values.set(k,structuredClone(v));},remove:(k:string)=>{values.delete(k);}};};
-test('游客编号只生成一次，昵称校验与持久化不影响旧存档',()=>{
- const storage=disk(),store=new LocalStore(storage);assert(store.ensureProfile());assert.match(store.data.profile!.nickname,/^游客\d{6}$/);
- const restored=new LocalStore(storage);assert.equal(restored.ensureProfile(),false);assert.deepEqual(restored.data.profile,store.data.profile);
- restored.rename('  星河  ');assert.equal(new LocalStore(storage).data.profile!.nickname,'星河');
- for(const name of ['', ' '.repeat(4),'一'.repeat(13),'a\nb','\u200b'])assert.throws(()=>restored.rename(name));
- const old=structuredClone(store.data);delete old.profile;assert.equal(decodeSave(old).profile,undefined);
- const invalid={...old,profile:{nickname:'',updatedAt:0}};assert.equal(decodeSave(invalid).profile,undefined);
-});
-
-test('昵称离线修改、重启后上传、新设备获取；重置保留、注销清除，旧设备不能复活账号',async()=>{
- let state:CloudState|undefined={...emptyState(),epoch:'first'},epoch=0,offline=false;
- const owner='a'.repeat(64);
- const call:Transport=async e=>{if(offline)throw Error('NETWORK');try{const r=accountRequest(state,e,()=>`epoch-${++epoch}`);if(r.write)state=structuredClone(r.state);if(r.remove)state=undefined;return {ok:true,protocol:4,catalogVersion:2,owner,exists:r.exists,state:r.state,conflicts:r.conflicts};}catch(e){return {ok:false,code:(e as Error).message};}};
- const storage=disk(),a=new LocalStore(storage),b=new LocalStore(disk());a.ensureProfile();b.ensureProfile();
- const syncA=new CloudSync(a,call),syncB=new CloudSync(b,call);let resumed:CloudSync|undefined;
- try{
-  await syncA.sync();assert(syncA.fullySynced);await syncB.sync();assert.equal(b.data.profile!.nickname,a.data.profile!.nickname);
-  offline=true;a.rename('星河');await syncA.sync();assert(!syncA.fullySynced);syncA.pause();
-  const restored=new LocalStore(storage);resumed=new CloudSync(restored,call);offline=false;await resumed.sync();assert(resumed.fullySynced);
-  await syncB.sync(true);assert.equal(b.data.profile!.nickname,'星河');
-  await resumed.manage('reset');assert.equal(restored.data.profile!.nickname,'星河');assert.equal(state!.profile!.nickname,'星河');
-  await resumed.manage('delete');assert.equal(state,undefined);assert.equal(restored.data.profile,undefined);assert.equal(restored.ensureProfile(),false);
-  b.rename('旧设备昵称');await syncB.sync(true);assert.equal(state,undefined);assert.equal(b.data.profile,undefined);
- }finally{syncA.pause();syncB.pause();resumed?.pause();}
-});
-
-test('昵称上传期间再次修改保留本机新值，下一次同步继续上传',async()=>{
- let state:CloudState={...emptyState(),epoch:'first'},release:()=>void=()=>{},hold=false;
- const call:Transport=async e=>{const r=accountRequest(state,e,()=> 'next');if(r.write)state=structuredClone(r.state);if(hold&&e.action==='sync')await new Promise<void>(r=>release=r);return {ok:true,protocol:4,catalogVersion:2,owner:'a'.repeat(64),exists:r.exists,state:r.state,conflicts:r.conflicts};};
- const store=new LocalStore(disk());store.ensureProfile();const sync=new CloudSync(store,call);
- try{await sync.sync();store.rename('第一次');hold=true;const flight=sync.sync();await Promise.resolve();store.rename('第二次');release();await flight;assert.equal(store.data.profile!.nickname,'第二次');assert(!sync.fullySynced);hold=false;await sync.sync();assert.equal(state.profile!.nickname,'第二次');assert(sync.fullySynced);}finally{sync.pause();}
-});
-
-test('首次欢迎、热启动与冷启动欢迎回来；昵称编辑取消/非法输入不保存',async()=>{
+const disk=()=>{const values=new Map();return {keys:()=>[...values.keys()],get:(k:string)=>values.get(k),set:(k:string,v:unknown)=>{values.set(k,structuredClone(v));},remove:(k:string)=>{values.delete(k);}};};
+test('首次欢迎、热启动与冷启动欢迎回来；设置不再提供自由昵称入口',async()=>{
  const original={wx:(globalThis as any).wx,raf:globalThis.requestAnimationFrame,caf:globalThis.cancelAnimationFrame};const storage=disk(),games:ZeroGame[]=[];
  let hide=()=>{},show=()=>{},modal:any;
  const ctx=new Proxy({measureText:(s:string)=>({width:s.length*8}),createLinearGradient:()=>({addColorStop(){}})},{get:(o:any,k)=>k in o?o[k]:()=>{}});
  try{
-  (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:1}),getStorageSync:storage.get,setStorageSync:storage.set,removeStorageSync:storage.remove,onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide:(fn:any)=>hide=fn,onShow:(fn:any)=>show=fn,showModal:(options:any)=>modal=options};
+  (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:1}),getStorageInfoSync:()=>({keys:storage.keys()}),getStorageSync:storage.get,setStorageSync:storage.set,removeStorageSync:storage.remove,onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide:(fn:any)=>hide=fn,onShow:(fn:any)=>show=fn,showModal:(options:any)=>modal=options};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
-  const game=new ZeroGame();game.cloud.rename=async value=>{game.store.rename(value);};games.push(game);assert.match((game as any).toastText,/^欢迎游客\d{6}$/);show();assert.match((game as any).toastText,/^欢迎游客/,'启动的首次 onShow 不覆盖欢迎语');
-  game.modal='settings';game.draw();game.buttons.find(b=>b.id==='nickname')!.fn();assert(modal.editable);const initial=game.store.data.profile!.nickname;
-  modal.success({confirm:false,content:'不保存'});assert.equal(game.store.data.profile!.nickname,initial);
-  game.buttons.find(b=>b.id==='nickname')!.fn();await modal.success({confirm:true,content:'   '});assert.equal(game.store.data.profile!.nickname,initial);
-  game.buttons.find(b=>b.id==='nickname')!.fn();await modal.success({confirm:true,content:'星河'});assert.equal(game.store.data.profile!.nickname,'星河');hide();show();assert.equal((game as any).toastText,'欢迎回来，星河');
-  const reopened=new ZeroGame();games.push(reopened);assert.equal((reopened as any).toastText,'欢迎回来，星河');
+  const game=new ZeroGame();;games.push(game);assert.match((game as any).toastText,/^欢迎游客\d{6}$/);show();assert.match((game as any).toastText,/^欢迎游客/,'启动的首次 onShow 不覆盖欢迎语');
+  const initial=game.store.data.profile!.nickname;
+  game.modal='settings';game.draw();assert(!game.buttons.some(b=>b.id==='nickname'));
+  hide();show();assert.equal((game as any).toastText,`欢迎回来，${initial}`);
+  const reopened=new ZeroGame();games.push(reopened);assert.equal((reopened as any).toastText,`欢迎回来，${initial}`);
   game.modal='settings';game.draw();for(const b of game.buttons)assert(b.y+b.h<=game.H);
  }finally{for(const game of games){game.cloud.pause();game.hints.cancel();clearTimeout((game as any).toastTimer);}(globalThis as any).wx=original.wx;globalThis.requestAnimationFrame=original.raf;globalThis.cancelAnimationFrame=original.caf;}
+});
+
+test('历史昵称及本地备份、归档、账号切换缓存、恢复日志全部净化，棋局不变',()=>{
+ const storage=disk(),save={...fresh(),profile:{nickname:'待清理旧文本',updatedAt:123}};
+ storage.set(SAVE_KEY,save);storage.set(`${SAVE_KEY}-backup`,JSON.stringify(save));
+ storage.set(`${SAVE_KEY}-classic-archive`,{primary:JSON.stringify(save)});storage.set('zero-account-old',save);
+ const store=new LocalStore(storage);assert.match(store.data.profile!.nickname,/^游客[1-9][0-9]{5}$/);
+ for(const key of storage.keys())assert(!JSON.stringify(storage.get(key)).includes('待清理旧文本'));
+ assert.deepEqual(store.data.progress,save.progress);assert.deepEqual(store.data.runs,save.runs);assert.deepEqual(store.data.settings,save.settings);
+ const again=new LocalStore(storage);assert.equal(again.data.profile!.nickname,store.data.profile!.nickname);
+ assert.equal(decodeSave(save).profile!.nickname,systemNickname('待清理旧文本'));
+ assert.deepEqual(sanitizeNicknames({nested:{nickname:'待清理旧文本'}}),{nested:{nickname:systemNickname('待清理旧文本')}});
+});
+test('云端读取与旧客户端同步不会返回或保存任意昵称，进度保持不变',()=>{
+ const old={...emptyState(),campaign:CAMPAIGN,epoch:'first',profile:{nickname:'历史用户文本',updatedAt:1},legacy:{profile:{nickname:'更旧文本'}}};
+ const loaded=accountRequest(old,{action:'load',protocol:4,campaign:CAMPAIGN},()=> 'next');
+ assert(!JSON.stringify(loaded.state).includes('历史用户文本'));assert(!JSON.stringify(loaded.state).includes('更旧文本'));
+ const merged=accountRequest(old,{action:'sync',protocol:4,campaign:CAMPAIGN,epoch:'first',profile:{nickname:'旧客户端提交文本',updatedAt:2}},()=> 'next');
+ assert.match(merged.state.profile!.nickname,/^游客[1-9][0-9]{5}$/);assert(!JSON.stringify(merged.state).includes('旧客户端提交文本'));
+ assert.deepEqual(merged.state.progress,old.progress);
 });

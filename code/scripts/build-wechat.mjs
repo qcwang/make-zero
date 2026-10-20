@@ -9,6 +9,7 @@ for(const [entry,output] of [['entry.ts','game.js'],['worker.ts','workers/hint.j
  await build({entryPoints:[resolve(out,'src',entry)],outfile:resolve(out,output),bundle:true,format:'iife',platform:'neutral',target:'es2018',minify:true,legalComments:'none',logLevel:'warning'});
 }
 await build({entryPoints:[resolve(out,'cloud-src/index.ts')],outfile:resolve(out,'cloudfunctions/zeroSave/index.js'),bundle:true,platform:'node',format:'cjs',target:'node16',external:['wx-server-sdk'],minify:false,logLevel:'warning'});
+await build({entryPoints:[resolve(out,'cloud-src/cleanup-entry.ts')],outfile:resolve(out,'cloudfunctions/zeroUgcCleanup/index.js'),bundle:true,platform:'node',format:'cjs',target:'node16',external:['wx-server-sdk'],minify:false,logLevel:'warning'});
 await copyFile(resolve(root,'assets/scenery-v2.png'),resolve(out,'assets/scenery.png'));
 const homeArt=['achievement-check','achievement-star','cloud-menu','home-play','home-levels','sync-check','sync-upload','sync-offline'];
 for(const name of homeArt)await copyFile(resolve(root,`assets/wechat/${name}.png`),resolve(out,`assets/${name}.png`));

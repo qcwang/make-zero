@@ -1,7 +1,7 @@
 import {adjacent,type Move,type SolveResult} from '../../../packages/core/index';
 import {levelRevision} from '../../../packages/core/catalog';
 import {actionFor,actionDescription,positionKey} from '../../../packages/core/adventure';
-import {LocalStore,levels,type Score} from './store';
+import {LocalStore,levels,systemNickname,type Score} from './store';
 import {CloudSync,wxTransport} from './cloud';
 import {Hints} from './hints';
 import {Audio} from './audio';
@@ -59,16 +59,7 @@ export class ZeroGame {
     void this.checkNetwork();
     this.invalidate();if(this.store.notice)this.toast(this.store.notice);else this.welcome(firstVisit);
   }
-  private welcome(first:boolean){if(!this.store.locked&&this.store.data.profile)this.toast(`${first?'欢迎':'欢迎回来，'}${this.store.data.profile.nickname}`);}
-  private editNickname(){
-    if(this.editingNickname||this.cloud.accountLocked)return;
-    this.editingNickname=true;const data=this.store.data;
-    const fail=()=>{this.editingNickname=false;this.toast('暂时无法打开输入框，请稍后再试');};
-    try{wx.showModal({title:'修改昵称',editable:true,content:data.profile?.nickname??'',placeholderText:'输入 1～12 个字符',confirmText:'保存',success:async(r:any)=>{
-      if(!r.confirm||data!==this.store.data||this.cloud.accountLocked){this.editingNickname=false;return;}
-      try{this.toast('正在校验昵称…');await this.cloud.rename(r.content);this.toast(this.store.saveFailed?'昵称暂未保存，请腾出设备空间后重试':'昵称已修改');}catch(e){this.toast((e as Error).message);}finally{this.editingNickname=false;}this.invalidate();
-    },fail});}catch{fail();}
-  }
+  private welcome(first:boolean){if(!this.store.locked&&this.store.data.profile)this.toast(`${first?'欢迎':'欢迎回来，'}${systemNickname(this.store.data.profile.nickname)}`);}
   private exitGame(){
     if(this.exitRequested)return;this.exitRequested=true;this.cloud.pause();this.cancelAnalysis();this.audio.stop();
     const fail=()=>{this.exitRequested=false;this.accountResult='delete';this.modal='account-result';this.toast('账号已注销，请点击退出游戏');this.invalidate();};
@@ -461,9 +452,8 @@ export class ZeroGame {
     text(c,titles[this.modal as Exclude<Modal,''>],195,y+38,21,colors.ink,750);
     icon(c,'close',337,y+35,colors.muted);this.buttons.push({id:'close-modal',x:308,y:y+6,w:58,h:58,disabled:this.cloud.operationBusy,fn:()=>{if(this.cloud.operationBusy)return;this.modal=['reset-all','delete-account'].includes(this.modal)?'settings':'';this.invalidate();}});
     if(this.modal==='settings'){
-      panel(c,45,y+70,300,48,'#eaf2fa',14);text(c,'昵称',58,y+94,13,colors.muted,500,'left');
-      text(c,this.store.data.profile?.nickname??'账号已注销',100,y+94,13,colors.ink,600,'left');text(c,'修改',318,y+94,12,'#237e69',600,'right');
-      this.buttons.push({id:'nickname',x:45,y:y+66,w:290,h:58,disabled:this.cloud.accountLocked,fn:()=>this.editNickname()});
+      panel(c,45,y+70,300,48,'#eaf2fa',14);text(c,'编号',58,y+94,13,colors.muted,500,'left');
+      text(c,this.store.data.profile?systemNickname(this.store.data.profile.nickname):'账号已注销',100,y+94,13,colors.ink,600,'left');
       const entries:[keyof typeof this.store.data.settings,string][]=[['sound','游戏音效'],['vibration','轻触震动'],['motion','归零动画']];
       entries.forEach(([key,label],i)=>{const yy=y+128+i*55;text(c,label,53,yy+20,16,colors.ink,600,'left');const on=this.store.data.settings[key];panel(c,269,yy+3,63,34,on?colors.green:'#d2deeb',17);panel(c,on?300:273,yy+7,24,26,'#ffffff',13);this.buttons.push({id:key,x:45,y:yy-3,w:290,h:46,disabled:this.cloud.accountLocked,fn:()=>{if(this.cloud.accountLocked)return;this.store.setting(key);if(key==='sound'&&!this.store.data.settings.sound)this.audio.stop();this.invalidate();}});});
       this.button('rules','查看游戏规则',50,y+294,290,58,()=>{this.modal='rules';this.invalidate();},{secondary:true});

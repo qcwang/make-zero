@@ -35703,6 +35703,25 @@ function replayLevel(l, moves) {
 var mechanics = ["stone", "ice", "magnet", "portal", "gate", "arrow", "bridge"];
 
 // apps/wechat/src/store.ts
+function systemNickname(seed) {
+  const value = typeof seed === "string" ? seed : "";
+  if (/^游客[1-9][0-9]{5}$/.test(value)) return value;
+  let hash = 2166136261;
+  for (const char of value) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;
+  return `\u6E38\u5BA2${1e5 + hash % 9e5}`;
+}
+function sanitizeNicknames(value) {
+  if (Array.isArray(value)) return value.map((item) => sanitizeNicknames(item));
+  if (typeof value === "string" && /^[\s]*[\[{]/.test(value)) {
+    try {
+      return JSON.stringify(sanitizeNicknames(JSON.parse(value)));
+    } catch {
+      return value;
+    }
+  }
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === "nickname" ? systemNickname(item) : sanitizeNicknames(item)]));
+  return value;
+}
 function nickname(value) {
   if (typeof value !== "string") throw Error("\u8BF7\u8F93\u5165\u6635\u79F0");
   const name = value.trim();
@@ -35738,35 +35757,12 @@ function decodeSave(raw) {
     if (cleared(replayLevel(level, run.moves).board)) throw Error("\u5DF2\u5B8C\u6210\u5BF9\u5C40\u4E0D\u5E94\u7559\u5728\u8FDB\u884C\u4E2D");
   }
   for (const key of ["sound", "vibration", "motion"]) if (typeof data.settings[key] !== "boolean") throw Error("\u8BBE\u7F6E\u8BB0\u5F55\u65E0\u6548");
-  const decoded = clone(data);
+  const decoded = sanitizeNicknames(clone(data));
   if (!validProfile(decoded.profile)) delete decoded.profile;
   return { ...decoded, tutorials: Object.fromEntries(mechanics.filter((k) => {
     var _a2;
     return ["introduced", "learned"].includes((_a2 = data.tutorials) == null ? void 0 : _a2[k]);
   }).map((k) => [k, data.tutorials[k]])) };
-}
-
-// apps/wechat/cloud-src/moderation.ts
-var gameNicknameChecker = (openapi) => (input) => openapi.wxa.game.contentSpam.msgSecCheck(input);
-async function checkNickname(value, openid, call) {
-  var _a, _b;
-  const content = nickname(value);
-  let result;
-  try {
-    result = await call({ openid, scene: 1, version: 2, content });
-  } catch (error) {
-    const code2 = (error == null ? void 0 : error.errCode) ?? (error == null ? void 0 : error.errcode);
-    console.error("nickname moderation failed", typeof code2 === "number" ? code2 : "UNKNOWN");
-    if (code2 === 87014) throw Error("NICKNAME_REJECTED");
-    if (code2 === 750031) throw Error("MODERATION_NOT_SUPPORTED");
-    throw Error(typeof code2 === "number" && Number.isSafeInteger(code2) ? `MODERATION_API_${code2}` : "MODERATION_UNAVAILABLE");
-  }
-  const code = (result == null ? void 0 : result.errCode) ?? (result == null ? void 0 : result.errcode);
-  if (code === 87014) throw Error("NICKNAME_REJECTED");
-  if (code === 750031) throw Error("MODERATION_NOT_SUPPORTED");
-  if (code !== 0) throw Error(typeof code === "number" && Number.isSafeInteger(code) ? `MODERATION_API_${code}` : "MODERATION_UNAVAILABLE");
-  if (((_a = result == null ? void 0 : result.result) == null ? void 0 : _a.suggest) === "risky") throw Error("NICKNAME_REJECTED");
-  if (((_b = result == null ? void 0 : result.result) == null ? void 0 : _b.suggest) !== "pass") throw Error("MODERATION_UNAVAILABLE");
 }
 
 // apps/wechat/cloud-src/service.ts
@@ -35775,6 +35771,8 @@ var COLLECTION = "zero_saves_v1";
 var emptyState = () => ({ version: 1, campaign: CAMPAIGN, progress: {}, verified: {}, runs: {}, updatedAt: 0 });
 function mergeRequest(old, event, now = Date.now()) {
   var _a, _b;
+  old = sanitizeNicknames(old);
+  event = sanitizeNicknames(event);
   if (!event || !["load", "sync"].includes(event.action)) throw Error("INVALID_REQUEST");
   if (event.action === "load") return { state: old, conflicts: [] };
   if (JSON.stringify(event).length > 75e4) throw Error("SAVE_TOO_LARGE");
@@ -35817,6 +35815,8 @@ function mergeRequest(old, event, now = Date.now()) {
 }
 function accountRequest(old, event, newEpoch, now = Date.now()) {
   var _a, _b;
+  old = sanitizeNicknames(old);
+  event = sanitizeNicknames(event);
   if ((event == null ? void 0 : event.protocol) !== 4 || event.campaign !== CAMPAIGN) throw Error("CLIENT_UPDATE_REQUIRED");
   if (!["load", "sync", "reset", "delete", "create"].includes(event.action)) throw Error("INVALID_REQUEST");
   const absent = () => ({ state: emptyState(), conflicts: [], exists: false });
@@ -35863,8 +35863,7 @@ async function main(event) {
   const owner = (0, import_node_crypto.createHash)("sha256").update(`${context.APPID}:${context.OPENID}`).digest("hex");
   if ((event == null ? void 0 : event.action) !== "load" && (event == null ? void 0 : event.owner) !== owner) return { ok: false, code: "ACCOUNT_CHANGED" };
   try {
-    if (event.action === "checkNickname") await checkNickname(event.nickname, context.OPENID, gameNicknameChecker(import_wx_server_sdk.default.openapi));
-    else if (event.action === "sync" && event.profile) await checkNickname(event.profile.nickname, context.OPENID, gameNicknameChecker(import_wx_server_sdk.default.openapi));
+    if (event.action === "checkNickname") return { ok: false, code: "NICKNAME_DISABLED" };
     const response = await db.runTransaction(async (transaction) => {
       const doc = transaction.collection(COLLECTION).doc(owner);
       let old;
@@ -35874,6 +35873,15 @@ async function main(event) {
       } catch (error) {
         if (!/document.*(not exist|not found)|DOCUMENT_NOT_EXIST/i.test(error.errMsg || error.message || "")) throw error;
       }
+      if (old) {
+        const clean = sanitizeNicknames(old);
+        if (clean.profile) clean.profile = { nickname: systemNickname(owner), updatedAt: 0 };
+        if (JSON.stringify(old) !== JSON.stringify(clean)) {
+          const { _id, ...data } = clean;
+          await doc.set({ data });
+        }
+        old = clean;
+      }
       if (old && event.catalogVersion !== CATALOG_VERSION && (Object.entries(old.progress ?? {}).some(([id, s]) => {
         var _a;
         return s.revision !== void 0 && s.revision !== ((_a = originalLevels[Number(id) - 1]) == null ? void 0 : _a.revision);
@@ -35881,7 +35889,7 @@ async function main(event) {
         var _a;
         return r.run && r.run.revision !== ((_a = originalLevels[Number(id) - 1]) == null ? void 0 : _a.revision);
       }))) throw Error("CLIENT_UPDATE_REQUIRED");
-      const result = accountRequest(old, event.action === "checkNickname" ? { ...event, action: "load" } : event, import_node_crypto.randomUUID);
+      const result = accountRequest(old, event.action === "sync" ? { ...event, profile: { nickname: systemNickname(owner), updatedAt: 0 } } : event, import_node_crypto.randomUUID);
       if (result.write) {
         const { _id, ...data } = result.state;
         await doc.set({ data });

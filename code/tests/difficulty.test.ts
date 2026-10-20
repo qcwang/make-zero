@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {levels,originalLevels,scoreFor,levelRevision,betterScore,CATALOG_VERSION} from '../packages/core/catalog';
 import {cleared} from '../packages/core/index';
 import {CAMPAIGN,replayLevel,applyAction,initialPosition} from '../packages/core/adventure';
-import {LocalStore,SAVE_KEY,decodeSave,fresh} from '../apps/wechat/src/store';
+import {LocalStore,systemNickname,SAVE_KEY,decodeSave,fresh} from '../apps/wechat/src/store';
 import {CloudSync,type Transport} from '../apps/wechat/src/cloud';
 import {accountRequest,emptyState,type CloudState} from '../apps/wechat/cloud-src/service';
 import {lessons} from '../scripts/difficulty-design';
@@ -29,7 +29,7 @@ test('升级保留每个旧棋局、成绩、星星、昵称；重开才使用�
  for(const old of originalLevels){
   const disk=memory(),save=fresh();save.progress=Object.fromEntries(originalLevels.slice(0,old.id-1).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));save.current=old.id;save.profile={nickname:'小岛',updatedAt:1};
   const prefix=old.solution!.slice(0,Math.max(0,old.solution!.length-1));save.runs[old.id]={levelId:old.id,revision:old.revision,moves:prefix};disk.set(SAVE_KEY,save);
-  const store=new LocalStore(disk);assert.equal(store.completed,old.id-1);assert.equal(store.totalStars,(old.id-1)*3);assert.equal(store.data.profile!.nickname,'小岛');
+  const store=new LocalStore(disk);assert.equal(store.completed,old.id-1);assert.equal(store.totalStars,(old.id-1)*3);assert.equal(store.data.profile!.nickname,systemNickname('小岛'));
   assert.equal(store.level().revision,old.revision);assert.deepEqual(store.position(),replayLevel(old,prefix));
   const result=store.move(old.solution!.at(-1)!);assert(result.complete);assert.equal(result.score?.stars,3);decodeSave(store.data);
   store.start(old.id,true);assert.equal(store.level().revision,levels[old.id-1].revision);assert.deepEqual(store.board(),levels[old.id-1].board);assert.equal(store.totalStars,old.id*3);
@@ -51,9 +51,9 @@ test('云端兼容离线旧证明及新版证明，升级后跨设备同步不�
  const call:Transport=async request=>{const result=accountRequest(state,request,()=>{throw Error('must preserve epoch');});if(result.write)state=structuredClone(result.state);return {ok:true,protocol:4,catalogVersion:CATALOG_VERSION,owner:'a'.repeat(64),state:result.state,exists:result.exists,conflicts:result.conflicts};};
  const store=new LocalStore(disk),sync=new CloudSync(store,call);let other:CloudSync|undefined;
  try{
-  await sync.sync();assert(sync.fullySynced);assert.deepEqual(state.verified[150],scoreFor(old,old.optimalSteps));assert.equal(state.profile!.nickname,'星河');
+  await sync.sync();assert(sync.fullySynced);assert.deepEqual(state.verified[150],scoreFor(old,old.optimalSteps));assert.equal(state.profile!.nickname,systemNickname('星河'));
   store.start(150,true);for(const move of now.solution!)store.move(move);await sync.sync();assert(sync.fullySynced);assert.deepEqual(state.verified[150],scoreFor(now,now.optimalSteps));assert.equal(state.epoch,'stable');
-  const next=new LocalStore(memory());other=new CloudSync(next,call);await other.sync();assert.equal(next.totalStars,450);assert.equal(next.data.profile!.nickname,'星河');assert.equal(next.data.progress[150].revision,now.revision);
+  const next=new LocalStore(memory());other=new CloudSync(next,call);await other.sync();assert.equal(next.totalStars,450);assert.equal(next.data.profile!.nickname,systemNickname('星河'));assert.equal(next.data.progress[150].revision,now.revision);
   // Delayed old proof is still verifiable, but cannot replace a newer three-star record.
   const late=accountRequest(state,{action:'sync',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'stable',progress:save.progress,proofs:{150:old.solution!}},()=> 'unused');assert.equal(late.state.verified[150].revision,now.revision);
  }finally{sync.pause();other?.pause();}

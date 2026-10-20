@@ -42,23 +42,10 @@ test('小游戏昵称使用资料场景；只允许明确通过的结果',async(
   await assert.rejects(checkNickname('昵称','id',async()=>({errcode:40003})),/MODERATION_API_40003/);
 });
 
-test('校验完成前、敏感内容、断网和账号变化均不修改昵称；通过后持久化',async()=>{
-  const values=new Map();const store=new LocalStore({get:k=>values.get(k),set:(k,v)=>{values.set(k,structuredClone(v));},remove:k=>{values.delete(k);}});
-  store.ensureProfile();const old=store.data.profile!.nickname,owner='a'.repeat(64);
-  let mode='pass',release=()=>{};
-  const call:Transport=async request=>{
-    assert.equal(request.action,'checkNickname');assert.equal(request.nickname,'星河');
-    if(mode==='hold')await new Promise<void>(resolve=>release=resolve);
-    if(mode==='offline')throw Error('network');
-    if(mode==='risky')return {ok:false,code:'NICKNAME_REJECTED'};
-    return {ok:true,protocol:4,catalogVersion:2,owner,exists:true,state:{...emptyState(),epoch:'first'},conflicts:[]};
-  };
-  const sync=new CloudSync(store,call);sync.meta.owner=owner;sync.meta.epoch='first';
-  try{
-    mode='risky';await assert.rejects(sync.rename('星河'),/敏感内容.*无法修改/);assert.equal(store.data.profile!.nickname,old);
-    mode='offline';await assert.rejects(sync.rename('星河'),/校验失败/);assert.equal(store.data.profile!.nickname,old);
-    mode='hold';const pending=sync.rename('星河');assert.equal(store.data.profile!.nickname,old);sync.meta.epoch='second';release();await assert.rejects(pending,/账号状态已变化/);assert.equal(store.data.profile!.nickname,old);
-    sync.meta.epoch='first';mode='pass';await sync.rename(' 星河 ');assert.equal(store.data.profile!.nickname,'星河');
-    assert.equal(new LocalStore({get:k=>values.get(k),set(){},remove(){}}).data.profile!.nickname,'星河');
-  }finally{sync.pause();}
+test('自由改名在客户端被拒绝且不发送请求',async()=>{
+  const store=new LocalStore({get(){},set(){},remove(){}});store.ensureProfile();const before=structuredClone(store.data.profile);
+  let calls=0;const sync=new CloudSync(store,async()=>{calls++;throw Error('must not call');});
+  await assert.rejects(sync.rename('任意用户输入'),/暂不支持自定义昵称/);
+  assert.throws(()=>store.rename('任意用户输入'),/暂不支持自定义昵称/);
+  assert.equal(calls,0);assert.deepEqual(store.data.profile,before);sync.pause();
 });
