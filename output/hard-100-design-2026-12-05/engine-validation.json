@@ -1,0 +1,12 @@
+{
+  "version": "hard-100-proposal-v5",
+  "levels": 100,
+  "comparisonLevels": 98,
+  "states": 3142,
+  "transitions": 31080,
+  "result": "PASS",
+  "checks": [
+    "最优路线在原游戏引擎逐步回放归零",
+    "路线沿途的全部合法操作及其结果与搜索引擎逐一对照一致"
+  ]
+}

@@ -1,0 +1,4 @@
+#define main previous_authoring_main
+#include "../hard-200-design-2026-12-05/solver-v2.cpp"
+#undef main
+int main(){int count;cin>>count;for(int e=0;e<count;e++){Puzzle p;int id,optimal;cin>>id>>p.size>>optimal;p.n=p.size*p.size;for(int i=0;i<p.n;i++){int b;cin>>b;p.start.b[i]=b;}cin>>p.stones>>p.bridges;for(int i=0;i<p.n;i++)cin>>p.portal[i]>>p.arrow[i];int gates;cin>>gates;for(int i=0;i<gates;i++){int a,b;cin>>a>>b;p.gates.push_back({a,b});p.sw[a]=i;p.door[b]=i;}numericCache.clear();Solver solver(p,5000000);if(!solver.solve(optimal)||solver.answer.size()!=optimal){cerr<<"failed "<<id<<endl;return 1;}int wins=greedy(p,128);cout<<"{\"sourceId\":"<<id<<",\"nodes\":"<<solver.nodes<<",\"greedyWins\":"<<wins<<",\"greedyTrials\":128}"<<endl;cerr<<id<<" "<<solver.nodes<<" "<<wins<<"/128"<<endl;}return 0;}

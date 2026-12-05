@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "version": "hard-100-proposal-v5",
+  "levels": 100,
+  "stages": 100,
+  "moves": 1558,
+  "redesigned": 98,
+  "essentialStones": 98,
+  "borderStones": 0,
+  "challengeSteps": [
+    1294,
+    1549
+  ],
+  "greedyWins": 0,
+  "greedyTrials": 12544,
+  "pureMoves": 323,
+  "checks": [
+    "两关引导与v4完全一致",
+    "每关只有一张棋盘",
+    "98个挑战关最优步数不低于v4；所有石块位于内部且逐块移除产生更短解",
+    "全部路线由游戏引擎合法回放归零",
+    "逐步状态和机关效果一致",
+    "所有机关类别参与路线",
+    "空走比例不超过40%且连续最多4步",
+    "来源关号保持且无重复"
+  ]
+}

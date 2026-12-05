@@ -1,0 +1,8 @@
+{
+  "result": "PASS",
+  "smallBoardBfsComparisons": 3000,
+  "previouslyProven5x5Comparisons": 5,
+  "stateKey": "完整数字属性、门状态、塌桥状态",
+  "bound": "数值碰撞下界，加上到达冰晶所需空格搬运的可采纳下界",
+  "checks": ["独立广度优先搜索与深度迭代最短距离一致", "原5×5已证明关卡在新下界下距离不变"]
+}

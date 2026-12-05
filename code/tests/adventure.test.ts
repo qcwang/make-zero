@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import {applyAction,initialPosition,legalActions,replayLevel,solveLevel,positionKey,CAMPAIGN,type Position} from '../packages/core/adventure';
 import {cleared,type Level} from '../packages/core/index';
 import {LocalStore,levels,SAVE_KEY,CONTROL_KEY,fresh,decodeSave} from '../apps/wechat/src/store';
-import {accountRequest,mergeRequest,type CloudState} from '../apps/wechat/cloud-src/service';
-import specs from '../config/adventure-levels.json';
+import {legacyLevels} from '../packages/core/catalog';
 const memory=()=>{const data=new Map<string,any>();return {data,get:(k:string)=>data.get(k),set:(k:string,v:unknown)=>data.set(k,structuredClone(v)),remove:(k:string)=>data.delete(k)};};
 const fixture=(board:number[],extra:Partial<Level>={}):Level=>({id:1,revision:2,rulesVersion:'adventure-v1',rows:3,cols:3,board,title:'test',orderNo:1,optimalSteps:1,twoStarMax:3,...extra});
 
@@ -35,32 +34,29 @@ test('传送双向、一次一跳；出口阻塞整步失败，零结果不检�
  const zero=applyAction(l,blocked,{from:0,to:1});assert.equal(zero.board[1],0);assert.equal(zero.board[7],4);
  blocked.board[1]=3;assert.throws(()=>applyAction(l,blocked,{from:0,to:1}),/出口/);assert.equal(blocked.board[0],2);assert.equal(blocked.board[1],3);
 });
-test('新版 200 关符合逐关尺寸与元素数量，参考路径和每个中途提示均可回放',()=>{
- assert.equal(levels.length,200);
+test('100关参考路径和每个完整机关状态的中途提示均可回放',()=>{
+ assert.equal(levels.length,100);
  for(const [i,l] of levels.entries()){
-  const s=specs[i];assert.equal(l.id,i+1);assert.equal(l.rows,s.size);assert.equal(l.cols,s.size);assert.equal(l.board.filter(Boolean).length,s.count);
-  assert.equal(l.stones?.length,s.stones);assert.equal(l.ice?.length,s.ice);assert.equal(l.magnets?.length,s.magnets);assert.equal(l.portals?.length,s.portals);
-  assert(l.portals!.flat().every(i=>!l.board[i]));assert(l.solution!.length>=s.budget[0]&&l.solution!.length<=s.budget[1]);
+  assert.equal(l.id,i+1);assert.equal(l.solution!.length,l.optimalSteps);assert(l.portals!.flat().every(i=>!l.board[i]));
   let p=initialPosition(l);for(const m of l.solution!){assert(legalActions(l,p).some(a=>a.kind===m.kind&&(a.from===m.from&&a.to===m.to||m.kind==='magnet'&&a.from===m.to&&a.to===m.from)),`level ${l.id}: ${JSON.stringify(m)}`);const hint=solveLevel(l,p);assert.equal(hint.status,'solved');if(hint.status==='solved')assert(cleared(hint.moves.reduce((p,m)=>applyAction(l,p,m),p).board));p=applyAction(l,p,m);}assert(cleared(p.board));
  }
 });
 test('新求解器覆盖机关状态、绕路后的局面、未知预算及真实死局',()=>{
- const l=levels[32],p=applyAction(l,initialPosition(l),{from:0,to:3});
+ const l=legacyLevels[32],p=applyAction(l,initialPosition(l),{from:0,to:3});
  const r=solveLevel(l,p,{useReference:false,maxStates:20000,timeoutMs:1500});assert.equal(r.status,'solved');if(r.status==='solved')assert(cleared(r.moves.reduce((p,m)=>applyAction(l,p,m),p).board));
  assert.equal(solveLevel(l,p,{useReference:false,maxStates:1}).status,'unknown');
  const frozen=fixture([2,0,0,0,0,0,0,0,2],{ice:[0,8]});assert.equal(solveLevel(frozen).status,'unsolvable');
  const trapped=fixture([2,0,2,0,0,0,0,0,0],{stones:[1,3,4,5,6,7,8]});assert.equal(solveLevel(trapped).status,'unsolvable');
  assert.notEqual(positionKey(p),positionKey({...p,kinds:p.kinds.map(()=> 'normal')}));
 });
-test('传送后移动属性随数字走，撤销、重启和云端路径保留远程动作类型',()=>{
- const disk=memory(),store=new LocalStore(disk);for(const l of levels.slice(0,56)){store.start(l.id);for(const m of l.solution!)store.move(m);}
- store.start(57);const l=levels[56],initial=store.position();store.move(l.solution![0]);const after=store.position();assert.equal(after.kinds[14],'magnet');
- const restored=new LocalStore(disk);assert.deepEqual(restored.position(),after);restored.undo();assert.deepEqual(restored.position(),initial);
- restored.move(l.solution![0]);restored.move(l.solution![1]);assert.equal(restored.moves()[1].kind,'magnet');
- const state:CloudState={version:1,campaign:CAMPAIGN,progress:restored.data.progress,verified:{},runs:{},updatedAt:0};
- const remote=mergeRequest(state,{action:'sync',campaign:CAMPAIGN,progress:restored.data.progress,changes:{57:{base:0,token:'magnet-run-57',run:restored.data.runs[57]}}});
- assert.equal(remote.state.runs[57].run?.moves[1].kind,'magnet');assert.deepEqual(replayLevel(l,remote.state.runs[57].run!.moves),restored.position());
+test('磁铁远程动作的属性、撤销及重启完整回放',()=>{
+ const l=levels.find(l=>l.solution!.slice(0,-1).some(m=>m.kind==='magnet'))!,index=l.solution!.findIndex(m=>m.kind==='magnet');
+ const disk=memory(),store=new LocalStore(disk);for(const prev of levels.slice(0,l.id-1)){store.start(prev.id);for(const m of prev.solution!)store.move(m);}
+ store.start(l.id);for(const m of l.solution!.slice(0,index))store.move(m);const before=store.position();store.move(l.solution![index]);const after=store.position();
+ const restored=new LocalStore(disk);assert.deepEqual(restored.position(),after);assert.equal(restored.moves().at(-1)!.kind,'magnet');restored.undo();assert.deepEqual(restored.position(),before);
+ restored.move(l.solution![index]);assert.deepEqual(new LocalStore(disk).position(),after);
 });
+
 test('旧本机成绩完整备份后新版从一关开始；备份失败不得覆盖旧记录',()=>{
  const disk=memory(),legacy:any={...fresh(),current:2,progress:{1:{steps:1,stars:3}},runs:{},settings:{sound:false,motion:true,vibration:false}};delete legacy.campaign;
  disk.set(SAVE_KEY,legacy);disk.set(`${SAVE_KEY}-backup`,legacy);
@@ -71,29 +67,13 @@ test('旧本机成绩完整备份后新版从一关开始；备份失败不得�
  const unreadable=new LocalStore({...failed,get:k=>{if(k.endsWith('-backup'))throw Error('read failed');return failed.get(k);}});
  assert(unreadable.locked);assert.throws(()=>unreadable.start(1));assert.deepEqual(failed.get(SAVE_KEY),legacy);
 });
-test('云端旧关卡归档并换代际；拒绝旧协议或其他战役的写入',()=>{
- const legacy:CloudState={version:1,epoch:'classic',progress:{1:{steps:1,stars:3}},verified:{},runs:{},updatedAt:1};
- const result=accountRequest(legacy,{action:'load',protocol:4,catalogVersion:2,campaign:CAMPAIGN},()=> 'new-campaign');assert(result.write);assert.equal(result.state.campaign,CAMPAIGN);assert.deepEqual(result.state.legacy,legacy);assert.deepEqual(result.state.progress,{});
- assert.throws(()=>accountRequest(result.state,{action:'sync',protocol:2,epoch:'classic'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- assert.throws(()=>accountRequest(result.state,{action:'sync',protocol:4,catalogVersion:2,campaign:'classic',epoch:'new-campaign'},()=>''),/CLIENT_UPDATE_REQUIRED/);
- const stale=accountRequest(result.state,{action:'sync',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',progress:legacy.progress},()=> '');assert.deepEqual(stale.state.progress,{});assert.equal(stale.write,undefined);
-});
 test('升级时主存档损坏仍归档旧备份；新战役备份不混入旧成绩',()=>{
  const disk=memory(),legacy:any={...fresh(),progress:{1:{steps:1,stars:3}}};delete legacy.campaign;
  disk.set(SAVE_KEY,'broken');disk.set(`${SAVE_KEY}-backup`,legacy);const store=new LocalStore(disk);
  assert.equal(store.data.campaign,CAMPAIGN);assert.equal(store.completed,0);assert.deepEqual(disk.get(`${SAVE_KEY}-classic-archive`).backup,legacy);
- store.start(1);store.move({from:0,to:1});assert.equal(new LocalStore(disk).completed,1);
+ store.start(1);for(const m of levels[0].solution!)store.move(m);assert.equal(new LocalStore(disk).completed,1);
 });
 test('旧客户端已确认的重置/注销及未完成本机替换能在升级后继续完成',()=>{
- const legacy:CloudState={version:1,epoch:'classic',progress:{1:{steps:1,stars:3}},verified:{},runs:{},updatedAt:1};
- for(const action of ['reset','delete'] as const){
-  const result=accountRequest(legacy,{action,protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');
-  assert.equal(result.state.campaign,CAMPAIGN);assert.deepEqual(result.state.progress,{});assert.equal(action==='delete'?result.remove:result.write,true);
- }
- const completed={...legacy,progress:{},lastOperation:{action:'reset' as const,token:'pending-classic'}};
- const retried=accountRequest(completed,{action:'reset',protocol:4,catalogVersion:2,campaign:CAMPAIGN,epoch:'classic',operationId:'pending-classic'},()=> 'new');assert.equal(retried.state.campaign,CAMPAIGN);assert.equal(retried.state.lastOperation?.token,'pending-classic');
- const created={...legacy,lastOperation:{action:'create' as const,token:'pending-create'}};
- const restoredCreate=accountRequest(created,{action:'create',protocol:4,catalogVersion:2,campaign:CAMPAIGN,operationId:'pending-create'},()=> 'new');assert.equal(restoredCreate.state.campaign,CAMPAIGN);assert.deepEqual(restoredCreate.state.legacy,created);assert(restoredCreate.write);
  const disk=memory(),oldSave:any=fresh();delete oldSave.campaign;disk.set(CONTROL_KEY,{replacement:{data:oldSave,deleted:false}});
  const restored=new LocalStore(disk);assert(!restored.locked);assert.equal(restored.data.campaign,CAMPAIGN);decodeSave(restored.data);
 });

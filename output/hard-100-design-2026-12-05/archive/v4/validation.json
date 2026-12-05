@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "version": "hard-100-proposal-v4",
+  "levels": 100,
+  "stages": 100,
+  "moves": 1303,
+  "strengthened": 98,
+  "challengeSteps": [
+    1027,
+    1294
+  ],
+  "greedyWins": 0,
+  "greedyTrials": 12544,
+  "pureMoves": 86,
+  "checks": [
+    "两关引导与v3完全一致",
+    "每关只有一张棋盘",
+    "98个挑战关最优步数至少增加2步",
+    "全部路线由游戏引擎合法回放归零",
+    "逐步状态和机关效果一致",
+    "所有机关类别参与路线",
+    "空走比例不超过25%且连续最多2步",
+    "来源关号保持且无重复"
+  ]
+}

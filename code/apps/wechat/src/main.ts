@@ -1,41 +1,40 @@
 import {adjacent,type Move,type SolveResult} from '../../../packages/core/index';
 import {levelRevision} from '../../../packages/core/catalog';
+import {dailyLevel,dailyDateLabel,untilNextDaily} from '../../../packages/core/daily';
 import {actionFor,actionDescription,positionKey} from '../../../packages/core/adventure';
 import {LocalStore,levels,systemNickname,type Score} from './store';
-import {CloudSync,wxTransport} from './cloud';
 import {Hints} from './hints';
+import {isOptimal,targetLabel} from './challenge';
 import {Audio} from './audio';
 import {ShareCover} from './share';
 import {colors,rounded,panel,text,tile,numberTile,terrain,mechanism,groundBadge,star,icon} from './draw';
 
-import {mechanicsFor,lessons,lessonMove,experienced,type Mechanic} from './tutorials';
+import {mechanicsFor,lessons,campaignGuide,isGuidedTutorial,experienced,type Mechanic} from './tutorials';
 
-type Screen='home'|'levels'|'game'|'win'|'finish';
-type Modal=''|'mechanic'|'settings'|'rules'|'restart'|'dead'|'storage'|'account-data'|'reset-all'|'delete-account'|'account-result';
+type Screen='home'|'levels'|'game'|'win'|'finish'|'daily';
+type Modal=''|'challenge'|'mechanic'|'settings'|'rules'|'restart'|'dead'|'storage'|'reset-all';
 type Button={id:string;x:number;y:number;w:number;h:number;fn:()=>void;disabled?:boolean};
 type Point={x:number;y:number};
 export class ZeroGame {
   readonly canvas=wx.createCanvas();readonly ctx=this.canvas.getContext('2d') as CanvasRenderingContext2D;
-  readonly store=new LocalStore({get:key=>wx.getStorageSync(key),set:(key,value)=>wx.setStorageSync(key,value),remove:key=>wx.removeStorageSync(key),keys:()=>wx.getStorageInfoSync().keys});
-  readonly cloud=new CloudSync(this.store,wxTransport(),()=>this.cloudChanged(),id=>this.screen!=='game'||this.store.data.current!==id);
+  readonly store=new LocalStore({get:key=>wx.getStorageSync(key),set:(key,value)=>wx.setStorageSync(key,value),remove:key=>wx.removeStorageSync?wx.removeStorageSync(key):wx.setStorageSync(key,null),keys:()=>wx.getStorageInfoSync?.().keys??[]});
   readonly hints=new Hints();readonly audio=new Audio();
   screen:Screen='home';modal:Modal='';buttons:Button[]=[];scale=1;H=844;top=60;bottom=820;dpr=1;left=0;width=390;height=844;
   boardRect={x:32,y:240,size:326};scroll=0;selected=-1;target=-1;hint:Move|undefined;hintBusy=false;dead=false;hintText='';
   result:Score|undefined;newRecord=false;combo=0;effect:{index:number;time:number;zero:boolean}|undefined;lockUntil=0;
+  private celebrationStart=0;private celebrationDuration=1800;private goalFlashUntil=0;
   private lessonKind:Mechanic='stone';private lessonQueue:Mechanic[]=[];private lessonReview=false;
-  private accountRevision=0;private accountResult:'reset'|'delete'|'create'='reset';
-  private editingNickname=false;private exitRequested=false;
   private background:any;private frame=0;private hidden=false;private analysisTimer:ReturnType<typeof setTimeout>|undefined;
   private homeArt:Record<string,any>={};
-  private networkConnected:boolean|undefined;private networkRevision=0;private homeSyncBusy=false;
   private shareCover=new ShareCover();
   private touch:{id:number;start:Point;point:Point;kind:'board'|'button'|'scroll';button?:Button;dragged:boolean;scrollStart:number}|undefined;
   private toastText='';private toastUntil=0;private toastTimer:ReturnType<typeof setTimeout>|undefined;
+  private dailyTimer:ReturnType<typeof setTimeout>|undefined;
   constructor(){
     const firstVisit=this.store.ensureProfile();
     this.resize();
     this.background=wx.createImage();this.background.onload=()=>this.invalidate();this.background.onerror=()=>this.invalidate();this.background.src='assets/scenery.png';
-    for(const name of ['achievement-check','achievement-star','cloud-menu','home-play','home-levels','sync-check','sync-upload','sync-offline']){
+    for(const name of ['achievement-check','achievement-star','home-play','home-levels','optimal-medal']){
       const asset=wx.createImage();asset.onload=()=>this.invalidate();asset.onerror=()=>this.invalidate();asset.src=`assets/${name}.png`;this.homeArt[name]=asset;
     }
     wx.onTouchStart((e:any)=>{if(e.touches.length!==1){this.cancelTouch();return;}const p=e.changedTouches[0];this.down(p.identifier,p.clientX,p.clientY);});
@@ -43,28 +42,18 @@ export class ZeroGame {
     wx.onTouchEnd((e:any)=>{const p=e.changedTouches.find((t:any)=>t.identifier===this.touch?.id);if(p)this.up(p.identifier,p.clientX,p.clientY);});
     wx.onTouchCancel(()=>this.cancelTouch());
     wx.onWindowResize?.(()=>{this.cancelTouch();this.resize();this.invalidate();});
-    wx.onHide(()=>{this.hidden=true;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.audio.stop();this.store.persist();this.cloud.pause(true);if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
+    wx.onHide(()=>{this.hidden=true;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.cancelDailyRefresh();this.audio.stop();this.celebrationStart=0;this.goalFlashUntil=0;this.store.persist();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
     wx.onShow(()=>{
       const returning=this.hidden;this.hidden=false;
-      const freshEntry=returning&&this.cloud.restartAfterDeletion();
-      if(freshEntry){this.exitRequested=false;this.editingNickname=false;this.store.ensureProfile();this.cloudChanged();}
-      void this.checkNetwork();if(wx.cloud)this.cloud.resume();this.resize();if(this.screen==='game')this.analyze();
-      if(returning&&!this.editingNickname)this.welcome(freshEntry);this.invalidate();
+      this.resize();this.scheduleDailyRefresh();if(this.screen==='game'&&!this.store.locked)this.analyze();
+      if(returning)this.welcome(false);this.invalidate();
     });
     wx.onMemoryWarning?.(()=>{this.cancelAnalysis();this.hintText='提示暂不可用，可以继续解谜';this.invalidate();});
     try{wx.showShareMenu({menus:['shareAppMessage'],fail:()=>{}});wx.onShareAppMessage(()=>this.shareInfo());}catch{}
     try{const manager=wx.getUpdateManager();manager.onUpdateReady(()=>wx.showModal({title:'新版本已准备好',content:'当前进度已保存，是否重新打开？',success:(r:any)=>{if(r.confirm){this.store.persist();if(!this.store.saveFailed)manager.applyUpdate();else this.toast('进度还没保存好，请再试一次');}}}));}catch{}
-    if(wx.cloud)this.cloud.resume();else this.cloud.pause();
-    wx.onNetworkStatusChange?.((r:any)=>{this.networkRevision++;this.networkConnected=!!r.isConnected;this.invalidate();if(r.isConnected&&!this.hidden)this.cloud.resume();});
-    void this.checkNetwork();
     this.invalidate();if(this.store.notice)this.toast(this.store.notice);else this.welcome(firstVisit);
   }
   private welcome(first:boolean){if(!this.store.locked&&this.store.data.profile)this.toast(`${first?'欢迎':'欢迎回来，'}${systemNickname(this.store.data.profile.nickname)}`);}
-  private exitGame(){
-    if(this.exitRequested)return;this.exitRequested=true;this.cloud.pause();this.cancelAnalysis();this.audio.stop();
-    const fail=()=>{this.exitRequested=false;this.accountResult='delete';this.modal='account-result';this.toast('账号已注销，请点击退出游戏');this.invalidate();};
-    try{if(!wx.exitMiniProgram){fail();return;}wx.exitMiniProgram({fail});}catch{fail();}
-  }
   resize(){
     const info=wx.getWindowInfo?wx.getWindowInfo():wx.getSystemInfoSync();
     this.width=info.windowWidth;this.height=info.windowHeight;this.scale=Math.min(info.windowWidth/390,info.windowHeight/740);this.left=(info.windowWidth-390*this.scale)/2;this.H=info.windowHeight/this.scale;this.dpr=Math.min(info.pixelRatio||1,3);
@@ -88,6 +77,7 @@ export class ZeroGame {
     const button=[...this.buttons].reverse().find(b=>this.inside(p,b));
     if(button){if(button.disabled)return;this.touch={id,start:p,point:p,kind:'button',button,dragged:false,scrollStart:this.scroll};this.invalidate();return;}
     if(this.modal)return;
+    if(this.screen==='win'&&this.celebrationStart){this.celebrationStart=0;this.audio.stop();this.invalidate();return;}
     if(this.screen==='levels'&&p.y>this.top+85&&p.y<this.bottom-20){this.touch={id,start:p,point:p,kind:'scroll',dragged:false,scrollStart:this.scroll};return;}
     if(this.screen!=='game'||Date.now()<this.lockUntil||this.dead)return;
     const index=this.cell(p);if(index<0)return;
@@ -116,21 +106,50 @@ export class ZeroGame {
   cancelTouch(){this.touch=undefined;this.selected=-1;this.target=-1;this.invalidate();}
   private cancelAnalysis(){if(this.analysisTimer)clearTimeout(this.analysisTimer);this.analysisTimer=undefined;this.hints.cancel();this.hintBusy=false;}
   private clearPosition(){this.cancelAnalysis();this.hint=undefined;this.hintText='';this.dead=false;this.selected=-1;this.target=-1;}
-  private navigate(screen:Screen){this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;this.effect=undefined;this.lockUntil=0;this.invalidate();}
-  start(id:number,restart=false){if(this.cloud.accountLocked){this.modal='account-data';this.invalidate();return;}try{this.store.start(id,restart);this.navigate('game');this.combo=0;this.openLessons();this.analyze();}catch(e){this.toast((e as Error).message);}}
-  commit(move:Move){
-    if(this.cloud.accountLocked||this.screen!=='game'||this.modal||Date.now()<this.lockUntil||this.dead)return;
+  private cancelDailyRefresh(){if(this.dailyTimer)clearTimeout(this.dailyTimer);this.dailyTimer=undefined;}
+  private scheduleDailyRefresh(){
+    this.cancelDailyRefresh();if(this.hidden||this.screen!=='daily')return;
+    this.dailyTimer=setTimeout(()=>{this.cancelTouch();this.scheduleDailyRefresh();this.invalidate();},untilNextDaily()+20);
+    // Node preview/test processes should not stay alive until midnight.
+    (this.dailyTimer as any).unref?.();
+  }
+  private navigate(screen:Screen){this.celebrationStart=0;this.goalFlashUntil=0;this.audio.stop();this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;if(['home','levels','daily','finish'].includes(screen))this.store.leaveDaily();this.scheduleDailyRefresh();this.effect=undefined;this.lockUntil=0;this.invalidate();}
+  openDaily(){this.navigate('daily');}
+  startDaily(restart=false,date=this.store.today){
+    if(this.store.locked){this.modal='storage';this.invalidate();return;}
+    try{this.store.startDaily(restart,date);this.navigate('game');this.combo=0;this.result=undefined;this.goalFlashUntil=Date.now()+900;this.openLessons();this.analyze();}catch(e){this.toast((e as Error).message);}
+  }
+  private restartGame(){
+    if(!this.store.canRestart&&(!this.store.activeDailyDate||this.store.activeDailyDate===this.store.today))return;
+    if(this.store.activeDailyDate){
+      if(this.store.activeDailyDate!==this.store.today){this.openDaily();this.toast('今日挑战已更新，可以开始新挑战');}
+      else this.startDaily(true);
+    }else this.start(this.store.data.current,true);
+  }
+  start(id:number,restart=false){
+    if(this.store.locked){this.modal='storage';this.invalidate();return;}
     try{
-      const level=this.store.level(),position=this.store.position(),before=position.board,description=actionDescription(level,position,move),result=this.store.move(move);
+      const continuing=!!this.store.data.runs[id];this.store.start(id,restart);this.navigate('game');this.combo=0;this.result=undefined;
+      if(!restart&&!continuing)this.modal='challenge';
+      else{this.goalFlashUntil=restart?Date.now()+900:0;this.openLessons();this.analyze();}
+    }catch(e){this.toast((e as Error).message);}
+  }
+  private beginChallenge(){this.modal='';this.goalFlashUntil=Date.now()+900;this.openLessons();this.analyze();this.invalidate();}
+
+  commit(move:Move){
+    if(this.store.locked||this.screen!=='game'||this.modal||Date.now()<this.lockUntil||this.dead)return;
+    try{
+      const level=this.store.level(),previous=this.store.activeDailyDate?this.store.dailyEntry()?.best:this.store.data.progress[level.id],position=this.store.position(),before=position.board,description=actionDescription(level,position,move),result=this.store.move(move);
+      const optimal=isOptimal(level,result.score);
       const learned=experienced(level,position,move,result.complete).filter(k=>this.store.data.tutorials?.[k]!=='learned');
       for(const k of learned)this.store.tutorial(k,'learned');if(learned.length)this.toast(lessons[learned[0]].success);this.clearPosition();this.combo=result.zero?this.combo+1:0;
-      this.audio.play(result.complete?'win':result.zero?'zero':before[move.to]?'subtract':'move',this.store.data.settings.sound,this.store.data.settings.vibration);
-      if(result.complete){this.result=result.score;this.newRecord=!!result.record;this.screen='win';this.effect=undefined;this.lockUntil=0;}
+      this.audio.play(result.complete?(optimal?'optimal':'win'):result.zero?'zero':before[move.to]?'subtract':'move',this.store.data.settings.sound,this.store.data.settings.vibration);
+      if(result.complete){this.result=result.score;this.newRecord=!!result.record;this.screen='win';this.effect=undefined;this.lockUntil=0;this.celebrationDuration=isOptimal(level,previous)?700:1800;this.celebrationStart=optimal&&this.store.data.settings.motion?Date.now():0;this.toastUntil=0;}
       else{this.effect={index:move.to,time:Date.now(),zero:result.zero};this.lockUntil=Date.now()+(this.store.data.settings.motion?220:0);this.hintText=result.zero?(this.combo>1?`归零 × ${this.combo}，思路很顺！`:'刚刚好，归零！'):description;this.analyze();}
       this.invalidate();
     }catch(e){this.toast((e as Error).message);}
   }
-  undo(){if(this.cloud.accountLocked)return;this.clearPosition();this.effect=undefined;this.lockUntil=0;this.combo=0;this.modal='';this.store.undo();this.analyze();this.invalidate();}
+  undo(){if(this.store.locked||!this.store.canUndo)return;this.clearPosition();this.effect=undefined;this.lockUntil=0;this.combo=0;this.modal='';this.store.undo();this.analyze();this.invalidate();}
   private analyze(requested=false){
     this.cancelAnalysis();if(this.screen!=='game')return;const key=positionKey(this.store.position());
     this.hintBusy=requested;this.analysisTimer=setTimeout(()=>{
@@ -141,36 +160,48 @@ export class ZeroGame {
     },requested?0:180);
   }
   private applyAnalysis(result:SolveResult,requested:boolean){
-    if(result.status==='unsolvable'){this.dead=true;this.hint=undefined;this.hintText='这个局面无法归零，试试撤销';if(!this.modal)this.modal='dead';}
+    if(result.status==='unsolvable'){this.dead=true;this.hint=undefined;this.hintText=this.store.undosRemaining?'这个局面无法归零，试试撤销':'撤销次数已用完，试试重开';if(!this.modal)this.modal='dead';}
     else if(requested){if(result.status==='solved'){this.hint=result.moves[0];this.hintText=this.hint?.kind==='magnet'?'点击两个标记磁铁，隔空归零':'跟着箭头试试，提示不扣星';}else this.hintText='暂时未找到提示，你也可以继续试试';}
   }
-  requestHint(){if(this.hintBusy||this.cloud.accountLocked)return;this.hint=undefined;this.hintText='正在想下一步，你可以继续思考…';this.analyze(true);this.invalidate();}
+  requestHint(){if(this.store.activeDailyDate||!isGuidedTutorial(this.store.level())||this.hintBusy||this.store.locked)return;this.hint=undefined;this.hintText='正在想下一步，你可以继续思考…';this.analyze(true);this.invalidate();}
   toast(message:string){this.toastText=message;this.toastUntil=Date.now()+2800;if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{this.toastText='';this.invalidate();},2850);this.invalidate();}
   private shareInfo(){
-    const level=this.store.data.current,score=this.screen==='win'?this.result:undefined;
-    const imageUrl=this.shareCover.create(this.background,level,score);
-    return {title:score?`归零第${level}关，我用了${score.steps}步。你呢？`:'归零：规则只有减法，难的是你先减谁。',query:`level=${level}`,...(imageUrl?{imageUrl}:{})};
+    const date=this.screen==='daily'?this.store.today:['game','win'].includes(this.screen)?this.store.activeDailyDate:undefined;
+    const level=date?dailyLevel(date).id:this.store.data.current,score=this.screen==='win'?this.result:this.screen==='daily'?this.store.dailyEntry()?.best:undefined;
+    const optimal=!date&&isOptimal(levelRevision(level,score?.revision)??this.store.level(),score);
+    const imageUrl=this.shareCover.create(this.background,level,score,date,optimal);
+    if(date)return {title:score?`${date} 每日挑战，我用${score.steps}步获得${score.stars}星。`:`${date} 每日挑战，一起来归零。`,query:`mode=daily&date=${date}&level=${level}`,...(imageUrl?{imageUrl}:{})};
+    return {title:score?(optimal?`归零第${level}关，${score.steps}步达成最优！你也来挑战。`:`归零第${level}关，我用了${score.steps}步。你呢？`):'归零：规则只有减法，难的是你先减谁。',query:`level=${level}`,...(imageUrl?{imageUrl}:{})};
   }
   private share(){try{wx.shareAppMessage({...this.shareInfo(),fail:()=>this.toast('暂时无法分享，请稍后重试')});}catch{this.toast('暂时无法分享');}}
-  private button(id:string,label:string,x:number,y:number,w:number,h:number,fn:()=>void,options:{secondary?:boolean;disabled?:boolean;symbol?:string;fontSize?:number;fill?:string;labelColor?:string;border?:string;inlineIcon?:string}={}){
+  private button(id:string,label:string,x:number,y:number,w:number,h:number,fn:()=>void,options:{secondary?:boolean;disabled?:boolean;symbol?:string;fontSize?:number;fill?:string;labelColor?:string;border?:string;inlineIcon?:string;subtitle?:string}={}){
     const c=this.ctx,pressed=this.touch?.button?.id===id&&!this.touch.dragged;
     panel(c,x,y+(pressed?2:0),w,h,options.disabled?'#d9e4ef':options.fill||(options.secondary?'rgba(255,255,255,.94)':pressed?'#219d7c':colors.green),16,!options.secondary);
     if(options.border&&!options.disabled){rounded(c,x+.75,y+(pressed?2:0)+.75,w-1.5,h-1.5,15.25);c.strokeStyle=options.border;c.lineWidth=1.5;c.stroke();}
     if(options.inlineIcon){
       const size=options.fontSize||16,ink=options.secondary?colors.ink:'#ffffff';c.font=`700 ${size}px sans-serif`;
-      const width=c.measureText(label)?.width??label.length*size,center=x+w/2,start=center-(width+34)/2;
-      if(options.inlineIcon==='settings')icon(c,'settings',start+12,y+h/2,colors.muted);
-      else{const asset=this.homeArt[options.inlineIcon];if(asset?.width)c.drawImage(asset,start,y+h/2-12,24,24);}
-      text(c,label,start+34,y+h/2,size,ink,700,'left');
+      const width=c.measureText(label)?.width??label.length*size,center=x+w/2,start=center-(width+34)/2,labelY=y+h/2-(options.subtitle?12:0);
+      if(['settings','calendar','share'].includes(options.inlineIcon))icon(c,options.inlineIcon,start+12,labelY,options.inlineIcon==='settings'?colors.muted:ink);
+      else{const asset=this.homeArt[options.inlineIcon];if(asset?.width)c.drawImage(asset,start,labelY-12,24,24);}
+      text(c,label,start+34,labelY,size,ink,700,'left');
+      if(options.subtitle)text(c,options.subtitle,x+w/2,y+h/2+15,Math.max(15,14/this.scale),'#527197',600);
     }else if(options.symbol){icon(c,options.symbol,x+w/2,y+20,options.disabled?'#9baec4':colors.ink);text(c,label,x+w/2,y+45,14,colors.ink,700);}
     else text(c,label,x+w/2,y+h/2,options.fontSize||16,options.disabled?'#95a8be':options.labelColor||(options.secondary?colors.ink:'#ffffff'),700);
     this.buttons.push({id,x,y,w,h,fn,disabled:options.disabled});
   }
   private nav(title:string,back:()=>void){const c=this.ctx;panel(c,22,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'back',43,this.top+20);this.buttons.push({id:'back',x:22,y:this.top,w:44,h:42,fn:back});text(c,title,195,this.top+20,19,colors.ink,750);panel(c,326,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'settings',347,this.top+20);this.buttons.push({id:'settings',x:324,y:this.top,w:44,h:42,fn:()=>{this.cancelTouch();this.modal='settings';this.invalidate();}});}
+  private retrySave(){
+    const wasLocked=this.store.locked;this.store.retrySave();
+    if(!this.store.saveFailed&&!this.store.locked){
+      if(wasLocked){this.store.ensureProfile();this.navigate('home');this.result=undefined;this.newRecord=false;this.combo=0;this.scroll=0;}
+      this.toast(this.store.saveFailed?'请腾出一点设备空间，再试一次':'进度已保存在这台设备上');
+    }else this.toast(this.store.locked?'暂时无法完成，请重新打开游戏再试':'请腾出一点设备空间，再试一次');
+    this.invalidate();
+  }
   private status(y:number){
-    if(!this.store.saveFailed&&this.cloud.status!=='account'&&!this.cloud.conflictIds.length)return;
-    const label=this.store.saveFailed?'进度还没保存好 · 点这里再试':this.cloud.status==='account'?'换了微信账号 · 点这里确认':'有两份不同的棋局 · 点这里选择';
-    text(this.ctx,label,195,y,12,'#ad573b');this.buttons.push({id:'save-status',x:80,y:y-18,w:230,h:36,fn:()=>{if(this.store.saveFailed){this.store.persist();this.toast(this.store.saveFailed?'进度还没保存好，请腾出一点设备空间':'进度已保存');}else{this.modal='storage';this.invalidate();}}});
+    if(!this.store.saveFailed)return;
+    text(this.ctx,'进度还没保存好 · 点这里再试',195,y,12,'#ad573b');
+    this.buttons.push({id:'save-status',x:80,y:y-18,w:230,h:36,fn:()=>{this.modal='storage';this.invalidate();}});
   }
   private drawAchievement(x:number,y:number,value:number,total:number,label:string,gold=false){
     const c=this.ctx,ink=gold?'#765018':colors.ink,muted=gold?'#8b754d':'#527987';
@@ -187,53 +218,21 @@ export class ZeroGame {
     text(c,`/ ${total}`,numberX+numberWidth+4,y+30,13,muted,600,'left');
     text(c,label,numberX,y+51,13,muted,650,'left');c.restore();
   }
-  private checkNetwork():Promise<boolean|undefined>{
-    const revision=++this.networkRevision;
-    return new Promise(resolve=>{
-      if(!wx.getNetworkType){resolve(this.networkConnected);return;}
-      try{wx.getNetworkType({success:(r:any)=>{if(revision===this.networkRevision){this.networkConnected=r.networkType!=='none';this.invalidate();}resolve(this.networkConnected);},fail:()=>resolve(this.networkConnected)});}catch{resolve(this.networkConnected);}
-    });
-  }
-  get homeSyncState():'offline'|'pending'|'synced'{return this.networkConnected===false?'offline':this.cloud.fullySynced?'synced':'pending';}
-  private async retryHomeSave(){
-    if(this.homeSyncBusy||this.homeSyncState==='synced')return;
-    this.homeSyncBusy=true;this.invalidate();
-    try{
-      if(await this.checkNetwork()===false){this.toast('还没连上网络，稍后再试，可以继续玩。');return;}
-      if(this.hidden)return;
-      if(this.store.locked){this.modal='account-data';return;}
-      this.store.persist();
-      if(this.store.saveFailed){this.toast('进度还没保存好，请腾出一点设备空间');return;}
-      await this.cloud.sync(true);
-      if(this.cloud.status==='account'||this.cloud.status==='deleted'||this.cloud.conflictIds.length){this.modal='storage';return;}
-      if(this.cloud.accountLocked){this.modal='account-data';return;}
-      if(this.networkConnected!==false&&this.cloud.fullySynced)this.toast('进度已保存好');
-      else{await this.checkNetwork();this.toast(this.networkConnected===false?'还没连上网络，稍后再试，可以继续玩。':this.cloud.error==='CLIENT_UPDATE_REQUIRED'?this.cloud.errorLabel:'暂时没保存成功，稍后再试，可以继续玩。');}
-    }finally{this.homeSyncBusy=false;this.invalidate();}
-  }
-  private homeSaveButton(y:number){
-    const c=this.ctx,state=this.homeSyncState,busy=this.homeSyncBusy||this.cloud.status==='syncing',x=155,w=80,h=66;
-    const cloud=this.homeArt['cloud-menu'];if(cloud?.width)c.drawImage(cloud,x+15,y+1,50,38);
-    const color=state==='offline'?'#ce5753':state==='pending'?'#d69b24':'#27a878';
-    c.beginPath();c.arc(x+59,y+30,10,0,Math.PI*2);c.fillStyle=color;c.fill();c.strokeStyle='#f8fbff';c.lineWidth=2;c.stroke();
-    const badge=this.homeArt[state==='offline'?'sync-offline':state==='pending'?'sync-upload':'sync-check'];if(badge?.width)c.drawImage(badge,x+53,y+24,12,12);
-    text(c,state==='offline'?'未联网':state==='synced'?'已同步':busy?'保存中…':'待保存',195,y+54,12,colors.muted,600);
-    this.buttons.push({id:'save-status',x,y,w,h,disabled:state==='synced'||busy,fn:()=>{void this.retryHomeSave();}});
-  }
   draw(){
     const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle='#e3eff7';c.fillRect(0,0,this.width,this.height);c.setTransform(this.dpr*this.scale,0,0,this.dpr*this.scale,this.left*this.dpr,0);c.clearRect(0,0,390,this.H);this.buttons=[];
     const gradient=c.createLinearGradient(0,0,0,this.H);gradient.addColorStop(0,'#c9e8ff');gradient.addColorStop(1,'#e8f4e6');c.fillStyle=gradient;c.fillRect(0,0,390,this.H);
     if(this.background?.width){const ratio=Math.max(390/this.background.width,this.H/this.background.height);const w=this.background.width*ratio,h=this.background.height*ratio;c.drawImage(this.background,(390-w)/2,(this.H-h)/2,w,h);}
     c.fillStyle='rgba(242,248,255,.18)';c.fillRect(0,0,390,this.H);
-    if(this.screen==='home')this.drawHome();else if(this.screen==='levels')this.drawLevels();else if(this.screen==='game')this.drawGame();else if(this.screen==='win')this.drawWin();else this.drawFinish();
-    if((this.store.pendingOperation||this.store.control.replacement||this.store.controlError)&&!['reset-all','delete-account'].includes(this.modal))this.modal='account-data';
-    if(this.modal==='account-data'&&!this.cloud.accountLocked)this.modal='settings';
+    if(this.screen==='home')this.drawHome();else if(this.screen==='daily')this.drawDaily();else if(this.screen==='levels')this.drawLevels();else if(this.screen==='game')this.drawGame();else if(this.screen==='win')this.drawWin();else this.drawFinish();
+    if(this.store.locked)this.modal='storage';
     if(this.modal)this.drawModal();
     if(this.toastText&&Date.now()<this.toastUntil){panel(c,25,this.bottom-53,340,43,'rgba(25,61,118,.95)',14);text(c,this.toastText,195,this.bottom-31,13,'#fff');}
   }
   private drawHome(){
     const c=this.ctx,available=this.bottom-this.top,utilityH=Math.max(52,44/this.scale);
-    const y=Math.min(this.top+available*.2,this.bottom-74-16-278-73-utilityH);
+    const dailyH=utilityH;
+    const footerH=this.store.saveFailed?utilityH+14:40;
+    const y=Math.min(this.top+available*.2,this.bottom-footerH-278-28-utilityH*2-dailyH);
     const title='数字归零挑战';c.font='800 44px sans-serif';
     const titleWidth=c.measureText(title)?.width||264;
     text(c,title,195,y,Math.min(44,310/titleWidth*44),colors.ink,800);
@@ -243,11 +242,52 @@ export class ZeroGame {
     this.drawAchievement(40,startY-89,this.store.completed,levels.length,'已过关');
     this.drawAchievement(202,startY-89,this.store.totalStars,levels.length*3,'已收集',true);
     const id=this.store.data.runs[this.store.data.current]?this.store.data.current:this.store.unlocked;
-    this.button('continue',this.store.control.deleted?'重新开始':this.store.completed===levels.length?'再来一局':this.store.completed||this.store.moves().length?`继续 · 第 ${id} 关`:'开始归零',40,startY,310,56,()=>this.start(id),{fontSize:20,fill:'#50b695',inlineIcon:'home-play'});
-    const utilityY=startY+73;
+    this.button('continue',this.store.completed===levels.length?'再来一局':this.store.completed||this.store.moves(this.store.data.current).length?`继续 · 第 ${id} 关`:'开始归零',40,startY,310,utilityH,()=>this.start(id),{fontSize:20,fill:'#50b695',inlineIcon:'home-play'});
+    this.button('daily','每日挑战',40,startY+utilityH+14,310,dailyH,()=>this.openDaily(),{secondary:true,fontSize:17,inlineIcon:'calendar'});
+    const utilityY=startY+utilityH+dailyH+28;
     this.button('levels','选择关卡',40,utilityY,148,utilityH,()=>{this.scroll=Math.floor((this.store.unlocked-1)/4)*92;this.navigate('levels');this.scroll=Math.min(this.scroll,this.maxScroll());},{secondary:true,fontSize:17,inlineIcon:'home-levels'});
     this.button('settings','设置',202,utilityY,148,utilityH,()=>{this.modal='settings';this.invalidate();},{secondary:true,fontSize:17,inlineIcon:'settings'});
-    this.homeSaveButton(this.bottom-74);
+    if(this.store.saveFailed)this.button('save-status','进度还没保存好 · 点击重试',40,this.bottom-utilityH,310,utilityH,()=>{this.modal='storage';this.invalidate();},{secondary:true,fontSize:13,labelColor:'#ad573b'});
+  }
+  private drawDaily(){
+    const c=this.ctx,date=this.store.today,level=dailyLevel(date),entry=this.store.dailyEntry(date),best=entry?.best;
+    this.nav('每日挑战',()=>this.navigate('home'));
+    const available=this.bottom-this.top,y=this.top+Math.max(68,(available-520)/2),buttonH=Math.max(54,44/this.scale);
+    text(c,dailyDateLabel(date),195,y,17,colors.ink,650);
+    text(c,level.title,195,y+56,28,colors.ink,800);
+    if(best){
+      this.drawDailyStars(y+135,best.stars);
+      text(c,'今日已完成',195,y+219,28,colors.ink,800);
+      const check=this.homeArt['achievement-check'];if(check?.width)c.drawImage(check,76,y+205,28,28);
+      panel(c,40,y+253,310,60,'#fff4d3',18);
+      text(c,`${best.steps} 步归零`,195,y+283,32,colors.ink,800);
+      text(c,'今日最佳',195,y+339,15,colors.muted,600);
+    }else{
+      const indices=level.board.map((value,i)=>value?i:-1).filter(i=>i>=0);
+      const magnets=level.magnets??[],a=magnets[magnets.length-1]??indices[0],b=level.ice?.[0]??indices.find(i=>i!==a)!;
+      numberTile(c,level.board[a],level.magnets?.includes(a)?'magnet':level.ice?.includes(a)?'ice':'normal',105,y+91,80);
+      numberTile(c,level.board[b],level.ice?.includes(b)?'ice':level.magnets?.includes(b)?'magnet':'normal',205,y+91,80);
+      panel(c,70,y+201,250,38,'#fff4d3',18);text(c,`${targetLabel(level)} ${level.optimalSteps} 步`,195,y+220,17,colors.ink,700);
+      text(c,'今日未完成',195,y+287,28,colors.ink,800);text(c,'归零后，记录今天的成绩。',195,y+326,15,colors.muted);
+    }
+    const actionY=y+370;
+    this.button('daily-start',entry?.run!==undefined?'继续挑战':best?'再挑战一次':'开始挑战',40,actionY,310,buttonH,()=>this.startDaily(),{fontSize:20,inlineIcon:'home-play'});
+    const pending=this.store.pendingDailyDate;
+    if(this.store.saveFailed)this.button('save-status','进度还没保存好 · 点击重试',40,actionY+buttonH+14,310,buttonH,()=>{this.modal='storage';this.invalidate();},{secondary:true,fontSize:13,labelColor:'#ad573b'});
+    else{
+      if(best)this.button('daily-share','分享成绩',pending?202:40,actionY+buttonH+14,pending?148:310,buttonH,()=>this.share(),{secondary:true,fontSize:17,inlineIcon:'share'});
+      if(pending)this.button('daily-resume',best?'继续往日挑战':'继续往日未完成挑战',40,actionY+buttonH+14,best?148:310,buttonH,()=>{const previous=this.store.pendingDailyDate;if(previous)this.startDaily(false,previous);},{secondary:true,fontSize:15});
+      if(!best&&!pending)text(c,'点选或拖动相邻数字，相减归零',195,actionY+buttonH+39,13,colors.muted);
+      if(best&&actionY+2*buttonH+60<this.bottom)text(c,'明天再来，挑战继续',195,actionY+2*buttonH+45,13,colors.muted);
+    }
+  }
+  private drawDailyStars(y:number,count:number){
+    const asset=this.homeArt['achievement-star'];
+    for(let i=0;i<3;i++){
+      const x=125+i*70,r=i===1?36:30;
+      if(i<count&&asset?.width)this.ctx.drawImage(asset,x-r,y-r,r*2,r*2);
+      else star(this.ctx,x,y,r,i<count);
+    }
   }
   private maxScroll(){return Math.max(0,Math.ceil(levels.length/4)*92-(this.bottom-this.top-127));}
   private drawLevels(){
@@ -255,14 +295,14 @@ export class ZeroGame {
     const y0=this.top+92,end=this.bottom-35;c.save();c.beginPath();c.rect(16,y0,358,end-y0);c.clip();
     for(let i=0;i<levels.length;i++){
       const level=levels[i],x=25+(i%4)*88,y=y0+Math.floor(i/4)*92-this.scroll;if(y+80<y0||y>end)continue;
-      const unlocked=level.id<=this.store.unlocked,score=this.store.data.progress[level.id],current=!score&&level.id===this.store.unlocked;
+      const unlocked=level.id<=this.store.unlocked,score=this.store.data.progress[level.id],optimal=isOptimal(level,score),current=!score&&level.id===this.store.unlocked;
       panel(c,x,y,76,78,current?'#e5faf0':score?'#fffdf7':'rgba(234,241,248,.88)',17,unlocked);
-      rounded(c,x+1,y+1,74,76,16);c.strokeStyle=current?'#29ad86':score?'#ecdcb4':'#dce6ef';c.lineWidth=current?2:1;c.stroke();
+      rounded(c,x+1,y+1,74,76,16);c.strokeStyle=current?'#29ad86':optimal?'#d9a83b':score?'#ecdcb4':'#dce6ef';c.lineWidth=current||optimal?2:1;c.stroke();
       // Every state shares one number baseline, size and weight, including three-digit levels.
       text(c,String(level.id).padStart(2,'0'),x+38,y+28,28,current?'#167558':score?colors.ink:'#8599b1',700);
       if(score){
         panel(c,x+10,y+48,56,22,'#fff3d5',11);
-        for(let n=0;n<3;n++)star(c,x+22+n*16,y+59,6,n<score.stars);
+        if(optimal)text(c,'最优',x+38,y+59,12,'#946314',700);else for(let n=0;n<3;n++)star(c,x+22+n*16,y+59,6,n<score.stars);
       }else if(current){
         panel(c,x+10,y+48,56,22,'#22876b',11);
         text(c,this.store.moves(level.id).length?'继续':'开始',x+33,y+59,11,'#ffffff',600);
@@ -276,10 +316,14 @@ export class ZeroGame {
     text(c,'上下滑动查看 · 通关即可解锁下一关',195,this.bottom-10,12,colors.muted);
   }
   private drawGame(){
-    const c=this.ctx,l=this.store.level(),board=this.store.board(),b=this.boardRect;this.nav(`第 ${String(l.id).padStart(2,'0')} 关`,()=>this.navigate('home'));
-    panel(c,32,this.top+51,326,44,'rgba(255,255,255,.85)',14);
-    const best=this.store.data.progress[l.id],sameBoard=best&&levelRevision(l.id,best.revision)?.revision===l.revision;
-    text(c,`步数 ${this.store.moves().length}`,90,this.top+73,16,colors.ink,700);text(c,`三星 ${l.optimalSteps} 步`,195,this.top+73,14,colors.muted,600);text(c,`${best&&!sameBoard?'旧版':'最佳'} ${best?.steps??'—'}`,298,this.top+73,14,colors.muted,600);
+    const c=this.ctx,l=this.store.level(),board=this.store.board(),b=this.boardRect,date=this.store.activeDailyDate;this.nav(date?'每日挑战':`第 ${String(l.id).padStart(2,'0')} 关`,()=>date?this.openDaily():this.navigate('home'));
+    const best=date?this.store.dailyEntry(date)?.best:this.store.data.progress[l.id],count=this.store.moves().length,over=count>l.optimalSteps;
+    panel(c,32,this.top+51,198,50,'#fff3cf',14);
+    text(c,`${targetLabel(l)} ${l.optimalSteps} 步`,131,this.top+70,20,'#825515',800);
+    text(c,`个人最佳 ${best?.steps??'—'} 步`,131,this.top+89,11,colors.muted);
+    panel(c,238,this.top+51,120,50,over?'#fff0e4':'rgba(255,255,255,.94)',14);
+    text(c,`已走 ${count} 步`,298,this.top+77,20,over?'#ad632b':colors.ink,800);
+    if(this.goalFlashUntil>Date.now()&&this.store.data.settings.motion){rounded(c,32,this.top+51,198,50,14);c.strokeStyle='#d5a337';c.lineWidth=2;c.stroke();this.invalidate();}
     panel(c,b.x,b.y,b.size,b.size,'#f5f8fd',25,true);c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
     const {cols,cell,pitch}=this.grid(),position=this.store.position();
     for(let i=0;i<board.length;i++){
@@ -300,10 +344,11 @@ export class ZeroGame {
         if(sw>=0||gate>=0)groundBadge(c,sw>=0?'switch':'gate',(sw>=0?sw:gate)?'Ⅱ':'Ⅰ',x,y,cell);
         if(portalIndex>=0){panel(c,x+cell-23,y+4,19,19,'#eef0ff',5);text(c,String.fromCharCode(65+portalIndex),x+cell-13,y+14,12,'#5371c8',800);}
       }
-      if(i===this.selected||i===this.target||i===this.hint?.from||i===this.hint?.to){rounded(c,x-2,y-2,cell+4,cell+4,16);c.strokeStyle=i===this.selected?'#ffffff':'#22ac86';c.lineWidth=3;c.stroke();}
+      if(i===this.selected||i===this.target||!date&&isGuidedTutorial(l)&&(i===this.hint?.from||i===this.hint?.to)){rounded(c,x-2,y-2,cell+4,cell+4,16);c.strokeStyle=i===this.selected?'#ffffff':'#22ac86';c.lineWidth=3;c.stroke();}
     }
-    const learning=mechanicsFor(l).find(k=>this.store.data.tutorials?.[k]==='introduced'),guide=learning?lessonMove(l,position):undefined;
-    const hint=this.hint||guide||(this.store.moves().length===0&&l.id<=3?l.solution?.[0]:undefined);
+    // Only the two campaign tutorials expose solution guidance. Mechanics cards stay available.
+    const guide=campaignGuide(l,position,!!date);
+    const hint=date||!isGuidedTutorial(l)?undefined:this.hint||guide;
     if(hint&&(!this.touch?.dragged)){
       const center=(i:number)=>({x:14+cell/2+i%cols*pitch,y:14+cell/2+Math.floor(i/cols)*pitch});
       const a=center(hint.from),z=center(hint.to);
@@ -316,80 +361,98 @@ export class ZeroGame {
     if(this.touch?.kind==='board'&&this.touch.dragged&&this.selected>=0){const x=(this.touch.point.x-b.x)*326/b.size-cell/2,y=(this.touch.point.y-b.y)*326/b.size-cell/2;numberTile(c,board[this.selected],position.kinds[this.selected],x,y,cell);}
     if(this.effect?.zero&&this.store.data.settings.motion){const p=(Date.now()-this.effect.time)/350;if(p<1){const x=14+cell/2+this.effect.index%cols*pitch,y=14+cell/2+Math.floor(this.effect.index/cols)*pitch;c.save();c.globalAlpha=1-p;text(c,'0',x,y,cell*.5,colors.green,800);c.restore();this.invalidate();}}
     c.restore();
-    const y=b.y+b.size;let message=this.dead?this.hintText:learning?(guide?(guide.kind==='magnet'?(this.selected===guide.from?'再点标记 2：同数磁铁隔空归零':'先点标记 1，再点标记 2'):this.store.moves().length===0?lessons[learning].try:actionDescription(l,position,guide)):lessons[learning].rule):this.hintText||l.lesson||'让棋盘上的所有数字归零';
+    const y=b.y+b.size;let message=this.dead?this.hintText:guide?`引导 ${this.store.moves().length+1}：${actionDescription(l,position,guide)}`:this.hintText||l.lesson||'让棋盘上的所有数字归零';
     if(this.selected>=0&&this.target>=0)message=actionDescription(l,position,this.targetAction(this.selected,this.target,!this.touch?.dragged));
+    if(!this.dead&&this.selected<0&&over)message=`已超${l.optimalProven?'最优':'目标'} ${count-l.optimalSteps} 步，仍可继续通关`;
     text(c,message,195,y+30,message.length>24?12:14,this.dead?'#a94f3f':colors.ink,650);
     const kinds=mechanicsFor(l);
-    if(kinds.length){text(c,this.dead?'撤销一步，换个顺序':learning?'跟着标记试试，也可以自己探索':l.title,40,y+57,12,colors.muted,500,'left');this.button('mechanic-help','机关图鉴',262,y+43,96,32,()=>this.openLessons(true),{secondary:true,fontSize:12});}
-    else text(c,this.dead?'撤销或重开，换个顺序试试':`${l.title} · 拖动或点选相邻格`,195,y+54,12,colors.muted);
-    this.button('undo','撤销',32,y+79,100,65,()=>this.undo(),{secondary:true,symbol:'undo',disabled:!this.store.moves().length});
-    this.button('restart','重开',145,y+79,100,65,()=>{if(this.store.moves().length)this.modal='restart';else this.start(l.id,true);this.invalidate();},{secondary:true,symbol:'restart'});
-    this.button('hint',this.hintBusy?'思考中…':'提示',258,y+79,100,65,()=>this.requestHint(),{secondary:true,symbol:'hint',disabled:this.hintBusy||this.dead});
-    text(c,'免费 · 不限次数',82,y+160,10,colors.muted);text(c,'重新想一想',195,y+160,10,colors.muted);text(c,'免费 · 不扣星',308,y+160,10,colors.muted);this.status(y+189);
+    const expired=!!date&&date!==this.store.today;
+    text(c,this.dead?(this.store.canUndo?'撤销一步，换个顺序':expired?'可以挑战今日题':'试试重开，换个顺序'):kinds.length?l.title:`${l.title} · 拖动或点选相邻格`,195,y+54,12,colors.muted);
+    const gap=10,w=(326-gap*2)/3,buttonY=y+79;
+    this.button('mechanic-help','机关图鉴',32,buttonY,w,65,()=>this.openLessons(true),{secondary:true,symbol:'book',disabled:!kinds.length});
+    this.button('undo',`撤销 ${this.store.undosRemaining}/3`,32+w+gap,buttonY,w,65,()=>this.undo(),{secondary:true,symbol:'undo',disabled:!this.store.canUndo});
+    this.button('restart',expired?'今日题':'重开',32+(w+gap)*2,buttonY,w,65,()=>{if(expired||!this.store.moves().length)this.restartGame();else this.modal='restart';this.invalidate();},{secondary:true,symbol:'restart',disabled:!expired&&!this.store.canRestart});
+    this.status(y+189);
   }
+  private drawOptimalWin(l:typeof levels[number],r:Score){
+    const c=this.ctx,h=Math.max(46,44/this.scale),space=this.bottom-this.top,compact=space<650;
+    // Reserve fixed-size touch targets first; scale only the celebratory artwork on short screens.
+    const nextY=this.bottom-h*(compact?2:3)-24-(this.store.saveFailed?h+8:0),contentTop=this.top+(compact?58:80),contentH=nextY-contentTop-16;
+    this.nav(`第 ${String(l.id).padStart(2,'0')} 关`,()=>this.navigate('home'));
+    text(c,'最优解达成！',195,contentTop+19,compact?30:36,colors.ink,800);
+    text(c,'一步不多，刚好归零',195,contentTop+54,17,colors.ink,650);
+    const artSize=Math.min(300,contentH-160),artTop=contentTop+61,asset=this.homeArt['optimal-medal'];
+    const elapsed=this.celebrationStart?Date.now()-this.celebrationStart:Infinity,animated=this.store.data.settings.motion&&elapsed<this.celebrationDuration;
+    const pop=animated?1+Math.sin(Math.min(1,elapsed/420)*Math.PI)*.08:1;
+    if(asset?.width)c.drawImage(asset,195-artSize*pop/2,artTop+(artSize-artSize*pop)/2,artSize*pop,artSize*pop);
+    else this.drawDailyStars(artTop+artSize/2,3);
+    const starsY=artTop+artSize-12;this.drawDailyStarsSmall(starsY);
+    text(c,`${r.steps} 步`,195,starsY+46,compact?38:44,colors.ink,800);
+    text(c,`本关最优 ${l.optimalSteps} 步 · 已达成`,195,starsY+80,16,colors.ink,600);
+    if(animated){
+      const spark=this.homeArt['achievement-star'],t=elapsed/this.celebrationDuration;
+      c.save();c.globalAlpha=Math.max(0,1-t);
+      if(spark?.width)for(let i=0;i<16;i++){
+        const a=i*Math.PI*2/16,radius=38+t*160,x=195+Math.cos(a)*radius,y=artTop+artSize*.52+Math.sin(a)*radius*.65+t*t*32,size=8+i%3*3;
+        c.save();c.translate(x,y);c.rotate(a+t*4);c.drawImage(spark,-size/2,-size/2,size,size);c.restore();
+      }c.restore();this.invalidate();
+    }
+    this.button('next',l.id===levels.length?'查看通关纪念':'挑战下一关',40,nextY,310,Math.max(54,h),()=>l.id===levels.length?this.navigate('finish'):this.start(l.id+1),{fontSize:20});
+    if(compact){
+      this.button('share','分享最优战绩',40,nextY+h+8,170,h,()=>this.share(),{secondary:true,fontSize:15});
+      this.button('replay','再玩一次',222,nextY+h+8,128,h,()=>this.start(l.id,true),{secondary:true,fontSize:15});
+    }else{
+      this.textButton('share','分享最优战绩',nextY+Math.max(54,h)+8,h,()=>this.share(),colors.ink);
+      this.textButton('replay','再玩一次',nextY+h*2+16,h,()=>this.start(l.id,true),colors.muted);
+    }
+    if(this.store.saveFailed)this.button('save-status','进度还没保存好 · 点击重试',40,this.bottom-h,310,h,()=>{this.modal='storage';this.invalidate();},{secondary:true,fontSize:13,labelColor:'#ad573b'});
+  }
+  private textButton(id:string,label:string,y:number,h:number,fn:()=>void,color:string){text(this.ctx,label,195,y+h/2,17,color,650);this.buttons.push({id,x:40,y,w:310,h,fn});}
+  private drawDailyStarsSmall(y:number){const asset=this.homeArt['achievement-star'];for(let i=0;i<3;i++){if(asset?.width)this.ctx.drawImage(asset,128+i*48,y-19,38,38);else star(this.ctx,147+i*48,y,16,true);}}
   private drawWin(){
+    if(this.store.activeDailyDate){this.drawDailyWin();return;}
     const c=this.ctx,r=this.result||this.store.data.progress[this.store.data.current],l=levelRevision(this.store.data.current,r?.revision)??this.store.level(),y=this.top+Math.max(12,(this.bottom-this.top-500)/2);
+    if(isOptimal(l,r)){this.drawOptimalWin(l,r!);return;}
     this.nav('归零成功',()=>this.navigate('home'));panel(c,30,y+60,330,286,'rgba(255,255,255,.94)',26,true);
-    text(c,l.id===100?'百关纪念 · 已走过一半':this.newRecord?'新的最佳纪录！':'每一步，都算数。',195,y+97,19,colors.ink,750);
+    text(c,l.id===levels.length?'百关完成 · 这一程归零了':this.newRecord?'新的最佳纪录！':'顺利归零！',195,y+97,19,colors.ink,750);
     for(let i=0;i<3;i++)star(c,125+i*70,y+158,i===1?30:25,i<(r?.stars||0));
-    text(c,`${r?.steps??0} 步归零`,195,y+221,32,colors.ink,800);text(c,`第 ${l.id} 关  ·  三星目标 ${l.optimalSteps} 步`,195,y+264,14,colors.muted);text(c,l.id===100?'下一章：跟着风向，发现新的路':`历史最佳 ${this.store.data.progress[l.id]?.steps} 步`,195,y+304,13,colors.muted);
+    text(c,`${r?.steps??0} 步归零`,195,y+221,32,colors.ink,800);text(c,`${targetLabel(l)} ${l.optimalSteps} 步`,195,y+264,17,colors.ink,700);
+    text(c,`比${l.optimalProven?'最优':'目标'}多 ${Math.max(0,(r?.steps??0)-l.optimalSteps)} 步，再试一次？`,195,y+304,14,colors.muted);
     this.button('next',l.id===levels.length?'查看通关纪念':'下一关',40,y+367,310,54,()=>l.id===levels.length?this.navigate('finish'):this.start(l.id+1));
-    this.button('replay','再试一次',40,y+435,148,46,()=>this.start(l.id,true),{secondary:true});this.button('share','分享成绩',202,y+435,148,46,()=>this.share(),{secondary:true});this.status(y+510);
+    this.button('replay',`再挑战 ${l.optimalSteps} 步`,40,y+435,148,46,()=>this.start(l.id,true),{secondary:true});this.button('share','分享成绩',202,y+435,148,46,()=>this.share(),{secondary:true});this.status(y+510);
+  }
+  private drawDailyWin(){
+    const c=this.ctx,date=this.store.activeDailyDate!,level=dailyLevel(date),score=this.result??this.store.dailyEntry(date)?.best,best=this.store.dailyEntry(date)?.best;
+    const y=this.top+Math.max(60,(this.bottom-this.top-490)/2),h=Math.max(54,44/this.scale);
+    this.nav('每日挑战',()=>this.openDaily());text(c,dailyDateLabel(date),195,y,16,colors.muted);
+    this.drawDailyStars(y+76,score?.stars??0);
+    text(c,date===this.store.today?'今日挑战完成':'挑战完成',195,y+157,28,colors.ink,800);
+    text(c,`${score?.steps??0} 步归零`,195,y+219,34,colors.ink,800);
+    text(c,`挑战目标 ${level.optimalSteps} 步${score&&score.steps<=level.optimalSteps?' · 已达成':''}`,195,y+263,17,colors.muted,600);text(c,`当日最佳 ${best?.steps??'—'} 步`,195,y+300,15,colors.muted);
+    this.button('daily-home','返回挑战首页',40,y+350,310,h,()=>this.openDaily());
+    this.button('daily-replay',date===this.store.today?'再试一次':'挑战今日题',40,y+364+h,148,h,()=>this.startDaily(true),{secondary:true});
+    if(this.store.saveFailed)this.button('save-status','重试保存',202,y+364+h,148,h,()=>{this.modal='storage';this.invalidate();},{secondary:true,labelColor:'#ad573b'});
+    else this.button('share','分享成绩',202,y+364+h,148,h,()=>this.share(),{secondary:true});
   }
   private drawFinish(){
     const c=this.ctx,y=this.top+Math.max(80,(this.bottom-this.top-410)/2);this.nav('这一程，归零了',()=>this.navigate('home'));
     panel(c,30,y,330,280,'rgba(255,255,255,.94)',26,true);text(c,String(levels.length),195,y+67,76,colors.ink,800);text(c,'关卡全部完成',195,y+133,22,colors.ink,750);for(let i=0;i<3;i++)star(c,155+i*40,y+188,17,true);text(c,`收集了 ${this.store.totalStars} / ${levels.length*3} 颗星`,195,y+234,16,colors.muted);
-    this.button('all-levels','重玩关卡，挑战三星',40,y+307,310,54,()=>{this.scroll=0;this.navigate('levels');});this.button('home','返回首页',40,y+375,310,46,()=>this.navigate('home'),{secondary:true});
+    this.button('all-levels','重玩关卡，挑战最优',40,y+307,310,54,()=>{this.scroll=0;this.navigate('levels');});this.button('home','返回首页',40,y+375,310,46,()=>this.navigate('home'),{secondary:true});
   }
-  private cloudChanged(){
-    if(this.accountRevision!==this.cloud.revision){
-      this.accountRevision=this.cloud.revision;this.navigate('home');this.audio.stop();this.result=undefined;this.newRecord=false;this.combo=0;this.scroll=0;
-    }
-    if(this.cloud.notice){const notice=this.cloud.notice;this.cloud.notice='';this.toast(notice);if(notice==='游戏账号已注销')this.exitGame();}
-    this.store.ensureProfile();
-    this.invalidate();
-  }
-  private async accountAction(action:'reset'|'delete'|'create'){
-    if(this.cloud.operationBusy)return;
-    if(action==='reset'&&this.modal!=='reset-all'||action==='delete'&&this.modal!=='delete-account')return;
+  private resetProgress(){
+    if(this.modal!=='reset-all'||this.store.locked)return;
     this.cancelTouch();this.cancelAnalysis();this.audio.stop();
-    try{await this.cloud.manage(action);this.accountResult=action;
-      if(action!=='delete'){this.navigate('home');if(action==='create')this.modal='account-result';}
-    }
-    catch{if(this.store.pendingOperation||this.store.control.replacement)this.modal='account-data';else if(this.cloud.status==='account')this.modal='storage';else this.toast(this.cloud.errorLabel);}
+    try{this.store.reset();this.navigate('home');this.result=undefined;this.newRecord=false;this.combo=0;this.scroll=0;this.toast('全部进度已重置');}
+    catch{this.modal='storage';this.toast('本机重置尚未完成，请重试保存');}
     this.invalidate();
   }
-  private drawAccountModal(y:number){
-    const c=this.ctx,busy=this.cloud.operationBusy;
-    if(this.modal==='account-result'){
-      const removed=this.accountResult==='delete';
-      text(c,removed?'游戏账号和所有游戏记录已删除。':this.accountResult==='reset'?'已回到第 1 关，全部成绩已清空。':'以后会自动联网保存你的进度。',195,y+94,13,colors.muted);
-      text(c,removed?'微信账号不受影响。':this.accountResult==='reset'?'游戏账号和偏好设置已保留。':'换设备时，用同一个微信账号继续玩。',195,y+122,13,colors.muted);
-      this.button('account-done',removed?'退出游戏':'返回首页',50,y+162,290,58,()=>removed?this.exitGame():this.navigate('home'));
-      return;
-    }
-    if(this.modal==='account-data'){
-      if(this.store.pendingOperation||this.store.control.replacement||this.store.controlError||busy){
-        text(c,busy?'正在处理…':'操作结果待确认',195,y+92,18,colors.ink,700);
-        ['游戏已暂停，联网后继续确认。','请勿清除缓存或卸载游戏。'].forEach((line,i)=>text(c,line,195,y+132+i*28,13,colors.muted));
-        if(this.cloud.error)text(c,this.cloud.errorLabel,195,y+206,12,'#a9453d');
-        this.button('retry-account',busy?'处理中…':'重试',50,y+240,290,58,()=>{void this.cloud.retryOperation();},{disabled:busy||this.store.controlError});
-        return;
-      }
-      text(c,'游戏账号已注销',195,y+92,19,colors.ink,700);
-      ['重新开始将创建新账号。','原有进度和成绩不会恢复。'].forEach((line,i)=>text(c,line,195,y+132+i*28,13,colors.muted));
-      if(this.cloud.error)text(c,this.cloud.errorLabel,195,y+206,12,'#a9453d');
-      this.button('create-account','重新开始',50,y+240,290,58,()=>{void this.accountAction('create');});return;
-    }
-    const deleting=this.modal==='delete-account';
-    panel(c,45,y+76,300,54,deleting?'#fff0ed':'#edf4fa',16);
+  private drawResetModal(y:number){
+    const c=this.ctx;panel(c,45,y+76,300,54,'#edf4fa',16);
     text(c,`已通关 ${this.store.completed} 关 · ${this.store.totalStars} 颗星`,195,y+103,17,colors.ink,700);
-    const lines=deleting?['删除游戏账号及保存的全部游戏记录。','微信账号不受影响。']:['清空所有关卡进度、成绩和当前棋局。','回到第 1 关，保留游戏账号和偏好设置。'];
-    lines.forEach((line,i)=>text(c,line,195,y+161+i*28,13,colors.muted));
+    ['清空主线、每日挑战成绩及棋局、教学记录。','回到第 1 关，保留音效、震动等设置。'].forEach((line,i)=>text(c,line,195,y+161+i*28,13,colors.muted));
     text(c,'此操作无法恢复',195,y+228,14,'#a9453d',700);
-    if(this.cloud.error)text(c,this.cloud.errorLabel,195,y+264,12,'#a9453d');
-    this.button('cancel-account','取消',45,y+290,142,58,()=>{if(!busy){this.modal='settings';this.cloud.error='';this.invalidate();}},{secondary:true,border:'#c9d8e8',disabled:busy});
-    this.button('confirm-account',busy?'处理中…':deleting?'确认注销':'确认重置',203,y+290,142,58,()=>{void this.accountAction(deleting?'delete':'reset');},{fill:deleting?'#b64742':'#306aa1',disabled:busy});
+    this.button('cancel-reset','取消',45,y+290,142,58,()=>{this.modal='settings';this.invalidate();},{secondary:true,border:'#c9d8e8'});
+    this.button('confirm-reset','确认重置',203,y+290,142,58,()=>this.resetProgress(),{fill:'#306aa1'});
   }
   private openLessons(review=false){
     this.cancelTouch();this.lessonReview=review;
@@ -443,67 +506,54 @@ export class ZeroGame {
     else text(c,'下一步：在棋盘上亲手试一次',195,y+339,12,l.accent,600);
     this.button('try-mechanic',this.lessonReview?'回到棋盘':this.lessonQueue.length>1?'认识下一个机关':'去棋盘试试',50,y+374,290,46,()=>this.closeLesson(),{fill:l.accent});
   }
+  private drawChallenge(){
+    const c=this.ctx,l=this.store.level(),height=352,y=Math.max(this.top,(this.top+this.bottom-height)/2);
+    panel(c,25,y,340,height,'#fffdf7',28,true);
+    text(c,`第 ${String(l.id).padStart(2,'0')} 关`,195,y+37,17,colors.muted,650);
+    text(c,targetLabel(l),195,y+82,22,'#825515',750);
+    text(c,`${l.optimalSteps} 步`,195,y+141,62,colors.ink,800);
+    text(c,'你能一步不多地归零吗？',195,y+201,17,colors.ink,650);
+    this.button('begin-challenge',`挑战 ${l.optimalSteps} 步`,50,y+238,290,58,()=>this.beginChallenge(),{fontSize:20});
+    this.textButton('exit-challenge','稍后挑战',y+302,44,()=>this.navigate('home'),colors.muted);
+  }
   private drawModal(){
     const c=this.ctx;this.buttons=[];c.fillStyle='rgba(24,47,83,.36)';c.fillRect(0,0,390,this.H);
     if(this.modal==='mechanic'){this.drawLesson();return;}
-    const tall=['reset-all','delete-account'].includes(this.modal)?372:this.modal==='account-data'?322:this.modal==='rules'?445:this.modal==='settings'?520:this.modal==='storage'?285:this.modal==='account-result'?244:290;const y=Math.max(this.top,(this.H-tall)/2);
+    if(this.modal==='challenge'){this.drawChallenge();return;}
+    const tall=this.modal==='reset-all'?372:this.modal==='rules'?445:this.modal==='settings'?470:this.modal==='storage'?300:290;const y=Math.max(this.top,(this.H-tall)/2);
     panel(c,25,y,340,tall,'#f8fbff',26,true);
-    const titles:Record<Exclude<Modal,''>,string>={mechanic:'新机关',settings:'设置',rules:'怎样归零',restart:'重新开始本关？',dead:'这个局面无法归零',storage:'游戏进度','account-data':'游戏账号','reset-all':'重置全部进度？','delete-account':'注销游戏账号？','account-result':this.accountResult==='delete'?'游戏账号已注销':this.accountResult==='reset'?'全部进度已重置':'已开启联网保存'};
+    const titles:Record<Exclude<Modal,''>,string>={challenge:'本关目标',mechanic:'新机关',settings:'设置',rules:'怎样归零',restart:'重新开始本关？',dead:'这个局面无法归零',storage:'本机存档','reset-all':'重置全部进度？'};
     text(c,titles[this.modal as Exclude<Modal,''>],195,y+38,21,colors.ink,750);
-    icon(c,'close',337,y+35,colors.muted);this.buttons.push({id:'close-modal',x:308,y:y+6,w:58,h:58,disabled:this.cloud.operationBusy,fn:()=>{if(this.cloud.operationBusy)return;this.modal=['reset-all','delete-account'].includes(this.modal)?'settings':'';this.invalidate();}});
+    icon(c,'close',337,y+35,colors.muted);this.buttons.push({id:'close-modal',x:308,y:y+6,w:58,h:58,fn:()=>{this.modal=this.modal==='reset-all'?'settings':'';this.invalidate();}});
     if(this.modal==='settings'){
-      panel(c,45,y+70,300,48,'#eaf2fa',14);text(c,'编号',58,y+94,13,colors.muted,500,'left');
-      text(c,this.store.data.profile?systemNickname(this.store.data.profile.nickname):'账号已注销',100,y+94,13,colors.ink,600,'left');
+      panel(c,45,y+70,300,48,'#eaf2fa',14);text(c,'本机编号',58,y+94,13,colors.muted,500,'left');
+      text(c,this.store.data.profile?systemNickname(this.store.data.profile.nickname):'游客',132,y+94,13,colors.ink,600,'left');
       const entries:[keyof typeof this.store.data.settings,string][]=[['sound','游戏音效'],['vibration','轻触震动'],['motion','归零动画']];
-      entries.forEach(([key,label],i)=>{const yy=y+128+i*55;text(c,label,53,yy+20,16,colors.ink,600,'left');const on=this.store.data.settings[key];panel(c,269,yy+3,63,34,on?colors.green:'#d2deeb',17);panel(c,on?300:273,yy+7,24,26,'#ffffff',13);this.buttons.push({id:key,x:45,y:yy-3,w:290,h:46,disabled:this.cloud.accountLocked,fn:()=>{if(this.cloud.accountLocked)return;this.store.setting(key);if(key==='sound'&&!this.store.data.settings.sound)this.audio.stop();this.invalidate();}});});
+      entries.forEach(([key,label],i)=>{const yy=y+128+i*55;text(c,label,53,yy+20,16,colors.ink,600,'left');const on=this.store.data.settings[key];panel(c,269,yy+3,63,34,on?colors.green:'#d2deeb',17);panel(c,on?300:273,yy+7,24,26,'#ffffff',13);this.buttons.push({id:key,x:45,y:yy-3,w:290,h:46,fn:()=>{this.store.setting(key);if(key==='sound'&&!this.store.data.settings.sound)this.audio.stop();this.invalidate();}});});
       this.button('rules','查看游戏规则',50,y+294,290,58,()=>{this.modal='rules';this.invalidate();},{secondary:true});
-      const open=(modal:Modal)=>{this.cloud.error='';this.modal=this.cloud.status==='account'?'storage':modal;this.invalidate();};
-      if(this.store.control.deleted){
-        text(c,'游戏账号已注销',195,y+398,14,colors.muted);
-        this.button('create-account','重新开始',50,y+438,290,58,()=>{this.modal='account-data';this.invalidate();});
-      }else{
-        const disabled=!this.cloud.canManage&&this.cloud.status!=='account';
-        this.button('reset-all','重置全部进度',50,y+368,290,58,()=>open('reset-all'),{fill:'#306aa1',disabled});
-        this.button('delete-account','注销游戏账号',50,y+438,290,58,()=>open('delete-account'),{secondary:true,fill:'#fff3f1',labelColor:'#a9453d',border:'#d69a94',disabled});
-      }
-    }else if(['account-data','reset-all','delete-account','account-result'].includes(this.modal)){
-      this.drawAccountModal(y);
+      this.button('reset-all','重置全部进度',50,y+368,290,58,()=>{this.modal='reset-all';this.invalidate();},{fill:'#306aa1'});
+      text(c,'单机游戏 · 进度仅保存在当前设备',195,y+448,12,colors.muted);
+    }else if(this.modal==='reset-all'){
+      this.drawResetModal(y);
     }else if(this.modal==='rules'){
-      const lines=['清空全部数字通关，机关不用消除。','相邻相遇取差，同数归零；结果留在目标。','非零结果继承目标数字属性。','石块挡路；冰块不能动，相减后仍冻结。','同数磁铁可点选配对，隔空归零。','同字母传送；有余数时出口必须空。','开关上留下数字，同标记门永久打开。','单向格任意进入，只能沿箭头离开。','薄桥变空就塌，非零相减仍保留桥。','每次操作计一步，撤销恢复全部机关。','免费提示不扣星；通关即可解锁下一关。'];
+      const lines=['清空全部数字通关，机关不用消除。','相邻相遇取差，同数归零；结果留在目标。','非零结果继承目标数字属性。','石块挡路；冰块不能动，相减后仍冻结。','同数磁铁可点选配对，隔空归零。','同字母传送；有余数时出口必须空。','开关上留下数字，同标记门永久打开。','单向格任意进入，只能沿箭头离开。','薄桥变空就塌，非零相减仍保留桥。','每局可撤销3次，重开不限次数。','通关即可解锁下一关。'];
       lines.forEach((line,i)=>text(c,line,48,y+80+i*25,13,colors.ink,500,'left'));this.button('understood','明白了',50,y+373,290,46,()=>{this.modal='';this.invalidate();});
     }else if(this.modal==='storage'){
-      const conflict=this.cloud.conflictIds[0];
-      if(this.store.saveFailed){
-        text(c,'这次进度还没保存好。',195,y+90,15,colors.ink,700);
-        text(c,'请腾出一点设备空间，再试一次。',195,y+122,13,colors.muted);
-        this.button('retry-save','再试一次',50,y+205,290,44,()=>{this.store.persist();if(!this.store.saveFailed)void this.cloud.sync(true);this.invalidate();});
-      }else if(this.store.control.deleted){
-        text(c,'游戏账号已注销，原来的进度已删除。',195,y+90,13,colors.muted);
-        text(c,'退出后重新进入，即可从头开始。',195,y+119,13,colors.muted);
-        this.button('exit-deleted','退出游戏',50,y+205,290,44,()=>this.exitGame());
-      }else if(this.cloud.status==='account'){
-        text(c,'现在用的微信账号和上次不一样。',195,y+88,13,colors.muted);
-        text(c,'上个账号的进度会留在这台设备上。',195,y+115,13,colors.muted);
-        this.button('switch-account','使用当前微信账号',50,y+205,290,44,()=>{try{this.cloud.switchAccount((owner,data)=>wx.setStorageSync(`zero-account-${owner}`,data));this.navigate('home');}catch{this.toast('进度还没保存好，暂时不能换账号');}});
-      }else if(conflict){
-        const remote=this.store.data.cloud!.conflicts[conflict].run;
-        text(c,`第 ${conflict} 关在另一台设备上也有变化`,195,y+79,14,colors.ink);
-        text(c,`这里 ${this.store.data.runs[conflict]?.moves.length??0} 步 · 另一台设备 ${remote?remote.moves.length+' 步':'已结束'}`,195,y+108,13,colors.muted);
-        text(c,'最好成绩会保留，选一份棋局继续玩。',195,y+135,13,colors.muted);
-        this.button('keep-local','继续这里的棋局',50,y+166,290,42,()=>{this.cloud.resolve(conflict,'local');this.modal='';this.invalidate();});
-        this.button('keep-cloud','继续另一台设备的棋局',50,y+220,290,42,()=>{this.cloud.resolve(conflict,'cloud');this.navigate('home');},{secondary:true});
+      if(this.store.saveFailed||this.store.locked){
+        text(c,this.store.locked?'本机存档暂未处理完。':'这次进度还没保存好。',195,y+90,15,colors.ink,700);
+        text(c,this.store.locked?'请先重试，仍失败可重新打开游戏。':'请腾出一点设备空间，再试一次。',195,y+122,13,colors.muted);
+        text(c,'请勿清理游戏数据，以免丢失进度。',195,y+154,13,colors.muted);
+        this.button('retry-save','再试一次',50,y+225,290,58,()=>this.retrySave());
       }else{
-        const syncing=this.cloud.status==='syncing',failed=this.cloud.status==='offline';
-        const updateRequired=!syncing&&this.cloud.error==='CLIENT_UPDATE_REQUIRED';
-        const detail=syncing?'进度也保存在这台设备上，可以继续玩。':updateRequired?this.cloud.errorLabel:failed?'暂时不能联网保存，稍后会自动再试。':'换设备时，用同一个微信账号继续玩。';
-        const help=failed?'你可以继续在这台设备上玩。':'平时会自动保存，不用每次都点按钮。';
-        [this.cloud.label,detail,help].forEach((line,i)=>text(c,line,195,y+85+i*29,13,colors.muted));
-        this.button('save-now',syncing?'正在保存…':failed?'再试一次':'保存一下',50,y+215,290,44,()=>{this.store.persist();if(!this.store.saveFailed)void this.cloud.sync(true);this.invalidate();},{disabled:syncing});
+        ['进度已保存在这台设备上','每一步都会自动保存，无需联网。','换设备或清理游戏数据后，','无法自动恢复原来的进度。'].forEach((line,i)=>text(c,line,195,y+85+i*29,13,colors.muted));
+        this.button('save-done','知道了',50,y+225,290,58,()=>{this.modal='';this.invalidate();});
       }
     }else{
-      const dead=this.modal==='dead';text(c,dead?'当前剩余数字已经无法全部消除。':`将清空本关的 ${this.store.moves().length} 步操作。`,195,y+90,14,colors.muted);text(c,dead?'撤销一步，换个顺序再试试。':'历史最佳成绩会保留。',195,y+119,14,colors.muted);
-      this.button('confirm-primary',dead?'撤销上一步':'重新开始',50,y+157,290,46,()=>dead?this.undo():this.start(this.store.data.current,true),{disabled:dead&&!this.store.moves().length});
-      this.button('confirm-secondary',dead?'重开本关':'继续思考',50,y+215,290,44,()=>{if(dead)this.start(this.store.data.current,true);else{this.modal='';this.invalidate();}},{secondary:true});
+      const dead=this.modal==='dead',expired=!!this.store.activeDailyDate&&this.store.activeDailyDate!==this.store.today;
+      text(c,dead?'当前剩余数字已经无法全部消除。':`将清空本关的 ${this.store.moves().length} 步操作。`,195,y+90,14,colors.muted);
+      text(c,dead?(this.store.canUndo?'撤销一步，换个顺序再试试。':expired?'可以开始今日的新挑战。':'可以重开本关，再试一次。'):'重开不限次数，历史最佳成绩会保留。',195,y+119,13,colors.muted);
+      this.button('confirm-primary',dead?`撤销上一步（${this.store.undosRemaining}/3）`:'确认重开',50,y+157,290,46,()=>dead?this.undo():this.restartGame(),{disabled:dead?!this.store.canUndo:!this.store.canRestart});
+      this.button('confirm-secondary',dead?(expired?'挑战今日题':'重开本关'):'继续思考',50,y+215,290,44,()=>{if(dead)this.restartGame();else{this.modal='';this.invalidate();}},{secondary:true,disabled:dead&&!expired&&!this.store.canRestart});
     }
   }
 }

@@ -19,7 +19,6 @@
   },
   "include": [
     "apps/wechat/src",
-    "apps/wechat/cloud-src",
     "packages/core",
     "scripts",
     "tests"

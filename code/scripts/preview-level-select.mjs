@@ -11,7 +11,7 @@ globalThis.wx={getWindowInfo:()=>viewport,getMenuButtonBoundingClientRect:()=>({
 globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
 const {ZeroGame}=await import('../apps/wechat/src/main.ts');
 const {levels}=await import('../apps/wechat/src/store.ts');
-const game=new ZeroGame();game.cloud.pause();game.background=await loadImage(resolve('apps/wechat/assets/scenery.png'));
+const game=new ZeroGame();game.background=await loadImage(resolve('apps/wechat/assets/scenery.png'));
 game.screen='levels';game.store.data.settings={sound:false,motion:false,vibration:false};
 const capture=async(name,completed,scroll)=>{
  game.store.data.progress=Object.fromEntries(levels.slice(0,completed).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:l.id%3+1}]));
@@ -19,12 +19,12 @@ const capture=async(name,completed,scroll)=>{
  await writeFile(resolve(output,`${name}.png`),game.canvas.toBuffer('image/png'));
 };
 await capture('first-levels',1,0);
-await capture('three-digit-levels',101,24*92);
+await capture('three-digit-levels',99,game.maxScroll());
 viewport={windowWidth:320,windowHeight:568,pixelRatio:2,safeArea:{top:49,bottom:568}};game.resize();
 await capture('small-first-levels',1,0);
-await capture('small-completed-200',200,game.maxScroll());
+await capture('small-completed-100',100,game.maxScroll());
 const sheet=createCanvas(390*2+320*2+16*3,844),c=sheet.getContext('2d');c.fillStyle='#edf3f7';c.fillRect(0,0,sheet.width,sheet.height);
-let x=0;for(const [name,w,h] of [['first-levels',390,844],['three-digit-levels',390,844],['small-first-levels',320,568],['small-completed-200',320,568]]){
+let x=0;for(const [name,w,h] of [['first-levels',390,844],['three-digit-levels',390,844],['small-first-levels',320,568],['small-completed-100',320,568]]){
  c.drawImage(await loadImage(resolve(output,`${name}.png`)),x,0,w,h);x+=w+16;
 }
 await writeFile(resolve(output,'overview.png'),sheet.toBuffer('image/png'));console.log(output);

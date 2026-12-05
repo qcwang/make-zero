@@ -1,8 +1,8 @@
-export type Sound='move'|'subtract'|'zero'|'win';
+export type Sound='move'|'subtract'|'zero'|'win'|'optimal';
 export class Audio {
   private pool=new Map<Sound,any>();
   play(kind:Sound,sound:boolean,vibration:boolean){
-    if(vibration)try{wx.vibrateShort({type:kind==='zero'?'medium':'light',fail:()=>{}});}catch{}
+    if(vibration)try{wx.vibrateShort({type:kind==='optimal'?'heavy':kind==='zero'?'medium':'light',fail:()=>{}});}catch{}
     if(!sound)return;
     try{
       let audio=this.pool.get(kind);

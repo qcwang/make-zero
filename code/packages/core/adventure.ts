@@ -1,7 +1,8 @@
 import {adjacent,cleared,validBoard,type Board,type Level,type Move,type SolveResult} from './index';
 
-// Stable campaign identity: 61–200 extend the same save, without resetting the first 60.
-export const CAMPAIGN='adventure-60-v1';
+// The redesigned 100 boards are a separate campaign; old paths must never be remapped.
+export const LEGACY_CAMPAIGN='adventure-60-v1';
+export const CAMPAIGN='adventure-100-v1';
 export const ADVENTURE_RULES='adventure-v1';
 export type TileKind='normal'|'ice'|'magnet';
 export type Position={board:Board;kinds:TileKind[];openGates?:number[];collapsedBridges?:number[]};

@@ -1,3 +1,4 @@
+import {CAMPAIGN_REVISION} from '../../../packages/core/catalog';
 import type {Level,Move} from '../../../packages/core/index';
 import {initialPosition,applyAction,positionKey,type Position} from '../../../packages/core/adventure';
 export type Mechanic='stone'|'ice'|'magnet'|'portal'|'gate'|'arrow'|'bridge';
@@ -30,3 +31,6 @@ export function experienced(level:Level,before:Position,move:Move,complete:boole
  if(move.kind!=='magnet'&&level.portals?.some(pair=>pair.includes(move.to))&&before.board[move.from]!==before.board[move.to])result.push('portal');
  return result;
 }
+
+export function isGuidedTutorial(level:Level){return level.revision===CAMPAIGN_REVISION&&level.id<=2;}
+export function campaignGuide(level:Level,position:Position,daily=false){return !daily&&isGuidedTutorial(level)?lessonMove(level,position):undefined;}

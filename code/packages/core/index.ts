@@ -1,3 +1,4 @@
+export const UNDO_LIMIT = 3;
 export const RULES_VERSION = 'normal-v1';
 export type Board = number[];
 export type Move = { from: number; to: number; kind?: 'magnet' };

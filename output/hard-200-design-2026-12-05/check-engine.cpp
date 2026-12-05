@@ -1,0 +1,4 @@
+#define main authoring_main
+#include "solver-v2.cpp"
+#undef main
+int main(){int count;cin>>count;for(int entry=0;entry<count;entry++){Puzzle p;int id;cin>>id>>p.size;p.n=p.size*p.size;for(int i=0;i<p.n;i++){int b;cin>>b;p.start.b[i]=b;}cin>>p.stones>>p.bridges;for(int i=0;i<p.n;i++)cin>>p.portal[i]>>p.arrow[i];int gates;cin>>gates;for(int i=0;i<gates;i++){int a,b;cin>>a>>b;p.gates.push_back({a,b});p.sw[a]=i;p.door[b]=i;}int length;cin>>length;State s=p.start;for(int step=0;step<=length;step++){auto opts=actions(p,s);for(auto &[m,z]:opts){cout<<id<<"|"<<step<<"|"<<m.f<<","<<m.t<<","<<m.remote<<":";for(int i=0;i<p.n;i++)cout<<(i?",":"")<<int(z.b[i]);cout<<"/"<<z.open<<"/"<<z.fallen<<endl;}if(step<length){int f,t,r;cin>>f>>t>>r;auto it=find_if(opts.begin(),opts.end(),[&](auto&x){return x.first.f==f&&x.first.t==t&&x.first.remote==bool(r);});if(it==opts.end())return 2;s=it->second;}}}return 0;}

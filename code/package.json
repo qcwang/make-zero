@@ -8,10 +8,10 @@
     "build:wechat": "npm run typecheck && node scripts/build-wechat.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/wechat-cloud.test.ts tests/wechat-account.test.ts",
+    "test:wechat": "node --import tsx --test tests/wechat.test.ts tests/offline.test.ts tests/profile.test.ts tests/daily.test.ts tests/campaign-migration.test.ts tests/adventure-ui.test.ts tests/undo.test.ts tests/optimal-challenge.test.ts tests/restart.test.ts",
     "levels:verify": "node --import tsx scripts/verify-levels.ts",
-    "levels:build": "node --import tsx scripts/build-adventure-levels.ts",
-    "levels:audit": "node --import tsx scripts/audit-difficulty.ts"
+    "levels:build": "node --import tsx scripts/import-campaign-100.ts",
+    "levels:audit": "node --import tsx scripts/verify-levels.ts"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
@@ -22,5 +22,5 @@
   "engines": {
     "node": ">=22"
   },
-  "description": "数字归零挑战 · 微信原生小游戏与云存档"
+  "description": "数字归零挑战 · 微信单机小游戏与本机存档"
 }

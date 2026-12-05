@@ -115,8 +115,13 @@ export function icon(c:Context,kind:string,x:number,y:number,color=colors.ink){
  if(kind==='back'){c.moveTo(4,-7);c.lineTo(-3,0);c.lineTo(4,7);}
  else if(kind==='undo'){c.moveTo(-8,-5);c.lineTo(-8,2);c.lineTo(-1,2);c.moveTo(-8,2);c.bezierCurveTo(-1,-11,12,-5,8,5);c.quadraticCurveTo(5,11,-1,8);}
  else if(kind==='restart'){c.arc(0,0,8,-.7,Math.PI*1.65);c.moveTo(3,-10);c.lineTo(7,-7);c.lineTo(8,-12);}
+ // Lucide book-open silhouette in the existing native icon renderer.
+ else if(kind==='book'){c.moveTo(0,-7);c.quadraticCurveTo(-5,-11,-11,-8);c.lineTo(-11,9);c.quadraticCurveTo(-5,6,0,10);c.quadraticCurveTo(5,6,11,9);c.lineTo(11,-8);c.quadraticCurveTo(5,-11,0,-7);c.lineTo(0,10);}
  else if(kind==='hint'){c.arc(0,-3,7,0,Math.PI*2);c.moveTo(-4,5);c.lineTo(-4,9);c.lineTo(4,9);c.lineTo(4,5);c.moveTo(-2,13);c.lineTo(2,13);}
  else if(kind==='close'){c.moveTo(-6,-6);c.lineTo(6,6);c.moveTo(-6,6);c.lineTo(6,-6);}
+ // Lucide calendar-check / share paths, rendered in the existing native icon system.
+ else if(kind==='calendar'){rounded(c,-9,-8,18,18,2);c.moveTo(-4,-11);c.lineTo(-4,-5);c.moveTo(4,-11);c.lineTo(4,-5);c.moveTo(-9,-2);c.lineTo(9,-2);c.moveTo(-3,4);c.lineTo(-1,6);c.lineTo(3,2);}
+ else if(kind==='share'){c.moveTo(0,3);c.lineTo(0,-10);c.moveTo(-4,-6);c.lineTo(0,-10);c.lineTo(4,-6);c.moveTo(-5,-1);c.lineTo(-9,-1);c.lineTo(-9,10);c.lineTo(9,10);c.lineTo(9,-1);c.lineTo(5,-1);}
  else if(kind==='lock'){
    // rounded starts a new path, so draw the body before adding the shackle.
    rounded(c,-8,-1,16,13,3);c.moveTo(-5,-1);c.lineTo(-5,-5);c.bezierCurveTo(-5,-12,5,-12,5,-5);c.lineTo(5,-1);

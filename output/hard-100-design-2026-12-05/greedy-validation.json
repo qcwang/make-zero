@@ -1,0 +1,620 @@
+{
+  "result": "PASS",
+  "version": "hard-100-proposal-v5",
+  "designSha256": "69c0576876b12cc1c42a8556576bb5bf25e3f53e80e7fc5a3f67cfcccdb53e16",
+  "challengeLevels": 98,
+  "trialsPerLevel": 128,
+  "selection": {
+    "seed": 81371,
+    "wins": 0,
+    "trials": 12544
+  },
+  "holdout": {
+    "seed": 194901,
+    "wins": 9,
+    "trials": 12544
+  },
+  "note": "留出种子未参与候选筛选；贪心通过次数不等同于真人通关率。",
+  "levels": [
+    {
+      "id": 1,
+      "selectionWins": 67,
+      "holdoutWins": 56,
+      "trials": 128
+    },
+    {
+      "id": 2,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 3,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 4,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 5,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 6,
+      "selectionWins": 0,
+      "holdoutWins": 1,
+      "trials": 128
+    },
+    {
+      "id": 7,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 8,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 9,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 10,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 11,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 12,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 13,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 14,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 15,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 16,
+      "selectionWins": 0,
+      "holdoutWins": 1,
+      "trials": 128
+    },
+    {
+      "id": 17,
+      "selectionWins": 0,
+      "holdoutWins": 2,
+      "trials": 128
+    },
+    {
+      "id": 18,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 19,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 20,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 21,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 22,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 23,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 24,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 25,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 26,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 27,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 28,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 29,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 30,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 31,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 32,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 33,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 34,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 35,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 36,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 37,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 38,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 39,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 40,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 41,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 42,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 43,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 44,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 45,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 46,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 47,
+      "selectionWins": 0,
+      "holdoutWins": 1,
+      "trials": 128
+    },
+    {
+      "id": 48,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 49,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 50,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 51,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 52,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 53,
+      "selectionWins": 0,
+      "holdoutWins": 1,
+      "trials": 128
+    },
+    {
+      "id": 54,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 55,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 56,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 57,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 58,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 59,
+      "selectionWins": 0,
+      "holdoutWins": 2,
+      "trials": 128
+    },
+    {
+      "id": 60,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 61,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 62,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 63,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 64,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 65,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 66,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 67,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 68,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 69,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 70,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 71,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 72,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 73,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 74,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 75,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 76,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 77,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 78,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 79,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 80,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 81,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 82,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 83,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 84,
+      "selectionWins": 0,
+      "holdoutWins": 1,
+      "trials": 128
+    },
+    {
+      "id": 85,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 86,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 87,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 88,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 89,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 90,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 91,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 92,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 93,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 94,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 95,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 96,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 97,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 98,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 99,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    },
+    {
+      "id": 100,
+      "selectionWins": 0,
+      "holdoutWins": 0,
+      "trials": 128
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "description": "归零 · 200关数字策略解谜",
+  "description": "归零 · 100关单机数字策略解谜",
   "setting": {
     "urlCheck": true,
     "es6": true,
@@ -62,25 +62,12 @@
         "value": "README.md"
       },
       {
-        "type": "folder",
-        "value": "cloud-src"
-      },
-      {
-        "type": "folder",
-        "value": "cloudfunctions"
-      },
-      {
         "type": "file",
         "value": "CLOUD.md"
-      },
-      {
-        "type": "folder",
-        "value": ".cloudbase"
       }
     ],
     "include": []
   },
   "isGameTourist": false,
-  "editorSetting": {},
-  "cloudfunctionRoot": "cloudfunctions/"
+  "editorSetting": {}
 }
