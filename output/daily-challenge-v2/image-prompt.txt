@@ -1,0 +1,29 @@
+Use case: ui-mockup.
+Create one high-resolution product design board containing FOUR screens of ONE coherent updated Daily Challenge feature for the Chinese WeChat puzzle game 数字归零挑战. This is a revision of an existing four-screen proposal, not alternative concepts. The product is now strictly offline and local-only. Reference images are CURRENT source UI: image 1 homepage, image 2 gameplay with EXACTLY two bottom action buttons, image 3 settings confirming local-only storage. Preserve their visual system.
+
+Canvas: landscape roughly 3072 x 1792, four equally sized mobile app content frames of logical 390 x 844 proportions side-by-side, modest gutters, neutral pale-blue presentation ground. No phones, device bezels, OS chrome, time/battery status bars, browser controls, perspective, device shadows or huge title banner. Label above each frame, outside app content: 首页入口 / 每日挑战 / 挑战中 / 挑战完成. Design clear production-quality Chinese UI with strong hierarchy, 14-16px logical body text and generous whitespace. Avoid clutter and nested cards. Same lush soft green hills and trees, sky blue background and large flowing white central surface as references; navy #193D76 typography; mint #50B695 primary CTA; pale gold only for daily feature; pastel glossy number tiles. Use real designed outline icons and source-style illustrations, no emoji.
+
+CRITICAL new product constraints: There are NO cloud accounts, cloud synchronization, cloud icon, network state, server, rankings, cross-device records, login, avatar, hint button, or hint helper text. Do not draw or mention 已同步 / 离线 / 联网获取 / 提示 / 免费不扣星 anywhere. Gameplay action row is EXACTLY two equal-width buttons 撤销 and 重开, as current screenshot. No small explanatory text under those two buttons. Normal successful local saving is silent: no save status on homepage or game. Mechanism guide 机关图鉴 remains because it explains mechanics, not solution hints. This feature is 30 included hard levels repeating every 30 days, one per day, based on device clock interpreted at UTC+8 midnight. Do not expose technical implementation jargon in main user flow.
+
+Mock date is current 2026-12-03, Thursday. Mock cycle began 2026-11-26, so 第 8 / 30 天. Level 188 冰磁轮舞, source 5x5 board, 3-star target 16 steps. Example past completion: days 1,2,3,5,6,7 completed, day4 missed, today day8 not yet started. Before today 6/30, after today's success 7/30. These are design mock values, not actual user progress.
+
+Screen 首页入口:
+Maintain original homepage composition but compress title and 5 − 2 = 3 motif vertically enough to insert a prominent daily module. Top landscape around 110 logical px. Title 数字归零挑战 at ~30px and tagline 规则只有减法，难的是你先减谁。. Colorful number motif. Two compact existing progress cards: 46 / 200 已过关 and 121 / 600 已收集. Main mint button 继续 · 第 47 关. Below a 76px-high pale golden rounded daily row with small outlined calendar icon; bold 每日挑战; short subline 每天一道精选难题; right status 今日未挑战 and chevron. Then secondary buttons 选择关卡 and 设置. Bottom calm empty background, absolutely no cloud or saved indicator. Home content fits natural 390x844 view with comfortable safe top area.
+
+Screen 每日挑战:
+Top nav back, centered 每日挑战, right text 规则. Date 12月3日 · 周四 then 第 1 轮 · 第 8 / 30 天. Title 冰磁轮舞 large navy, small 原第 188 关 · 高难精选. A restrained source-style motif of two colorful magnetic/ice number blocks (not an entire duplicated board) provides visual identity. Compact line 三星目标 16 步. Large mint primary 开始挑战. Muted text 每日 00:00 更新 · 不限尝试次数.
+Below strong section header 本轮足迹 with 6 / 30 已完成. EXACTLY six columns by five rows, showing all indices 1 through 30 in row-major order. Each cell around 44 logical px wide so comfortable. Days1,2,3,5,6,7 green marked check with small day number; day4 neutral with dash and small 4; day8 gold outlined current circle with 8; 9–30 muted future numbers. Small legend 完成 / 错过 / 今天 with distinct corresponding marks. Avoid monthly calendar weekdays. This is a 30 day cycle. Keep comfortably fitted with no overlap or clipped cells.
+
+Screen 挑战中:
+Top nav back at left, title 每日挑战, small subordinate 第 8 / 30 天, gear settings at right. Small title 冰磁轮舞 · 原第 188 关. Status strip 步数 0 / 三星 16 步 / 今日最佳 —. Large exact 5x5 board below, all cells square consistent source rounded tiles. No UI fake time or progress bar.
+Exact source board rows:
+row1 magnet4, ordinary3, ordinary9, ordinary2, ice6
+row2 ordinary7, ordinary2 on right-arrow ground, empty, ordinary8, magnet9
+row3 stone, stone, magnet1, ordinary2, ordinary1
+row4 stone, stone, ordinary4, magnet7 on right-arrow ground, empty
+row5 stone, stone, empty, empty, ice3.
+Show stones with clear grey mossy rocks (not empty cells), ice as crystalline frozen blue tiles, magnet numbers with red-blue horseshoe illustration surrounding number, arrows as visible small right direction glyph. Preserve clear number readability. Beneath board short instruction 让棋盘上的所有数字归零 and small 机关图鉴 button. Bottom exact two equal-width white rounded controls with navy undo/restart icons and labels 撤销 / 重开. Undo disabled muted at 0 steps. No third button and no explanatory text under controls. Generous bottom whitespace.
+
+Screen 挑战完成:
+Navigation back and title 每日挑战. Soft hills at top. Three large golden stars as main celebration, restrained sparkles; no large invented trophy. Strong title 今日挑战完成. Large 16 步归零. Secondary 冰磁轮舞 · 原第 188 关 and 今日最佳 16 步. A simple small line 本轮已完成 7 / 30 天 with check. Primary mint 返回挑战首页. Two secondary controls 再试一次 / 分享成绩. Quiet footer 明天 00:00，新挑战见. No 下一关, no coin rewards, no claims about other players, no cloud or success-save banner.
+The result must look like a refined continuation of the actual native game, not a generic dashboard. Keep Chinese text exact and legible. Do not add marketing copy or technical labels.

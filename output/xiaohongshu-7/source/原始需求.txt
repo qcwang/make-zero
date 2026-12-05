@@ -1,0 +1,1 @@
+[$handraw-skill](/Users/wangqingchen/.codex/skills/handraw-style/skills/handdraw-style-prompter/SKILL.md) 我想做一个的推广方案，在小红书和抖音平台，发布7个图文，参考图片的风格，帮我生成7期的执行方案、文案内容及相关图片素材。
