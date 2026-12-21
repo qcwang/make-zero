@@ -1,8 +1,10 @@
 import {adjacent,type Move,type SolveResult} from '../../../packages/core/index';
 import {levelRevision} from '../../../packages/core/catalog';
 import {dailyLevel,dailyDateLabel,untilNextDaily} from '../../../packages/core/daily';
-import {actionFor,actionDescription,positionKey} from '../../../packages/core/adventure';
+import {actionFor,actionDescription,positionKey,type Position} from '../../../packages/core/adventure';
 import {LocalStore,levels,systemNickname,type Score} from './store';
+import {Walkthrough} from './walkthrough';
+import {drawGuideMove} from './guide-draw';
 import {Hints} from './hints';
 import {isOptimal,targetLabel} from './challenge';
 import {Audio} from './audio';
@@ -11,7 +13,7 @@ import {colors,rounded,panel,text,tile,numberTile,terrain,mechanism,groundBadge,
 
 import {mechanicsFor,lessons,campaignGuide,isGuidedTutorial,experienced,type Mechanic} from './tutorials';
 
-type Screen='home'|'levels'|'game'|'win'|'finish'|'daily';
+type Screen='home'|'levels'|'game'|'guide'|'win'|'finish'|'daily';
 type Modal=''|'challenge'|'mechanic'|'settings'|'rules'|'restart'|'dead'|'storage'|'reset-all';
 type Button={id:string;x:number;y:number;w:number;h:number;fn:()=>void;disabled?:boolean};
 type Point={x:number;y:number};
@@ -22,6 +24,8 @@ export class ZeroGame {
   screen:Screen='home';modal:Modal='';buttons:Button[]=[];scale=1;H=844;top=60;bottom=820;dpr=1;left=0;width=390;height=844;
   boardRect={x:32,y:240,size:326};scroll=0;selected=-1;target=-1;hint:Move|undefined;hintBusy=false;dead=false;hintText='';
   result:Score|undefined;newRecord=false;combo=0;effect:{index:number;time:number;zero:boolean}|undefined;lockUntil=0;
+  private guide?:Walkthrough;
+  private guideTimer?:ReturnType<typeof setTimeout>;
   private celebrationStart=0;private celebrationDuration=1800;private goalFlashUntil=0;
   private lessonKind:Mechanic='stone';private lessonQueue:Mechanic[]=[];private lessonReview=false;
   private background:any;private frame=0;private hidden=false;private analysisTimer:ReturnType<typeof setTimeout>|undefined;
@@ -42,11 +46,11 @@ export class ZeroGame {
     wx.onTouchEnd((e:any)=>{const p=e.changedTouches.find((t:any)=>t.identifier===this.touch?.id);if(p)this.up(p.identifier,p.clientX,p.clientY);});
     wx.onTouchCancel(()=>this.cancelTouch());
     wx.onWindowResize?.(()=>{this.cancelTouch();this.resize();this.invalidate();});
-    wx.onHide(()=>{this.hidden=true;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.cancelDailyRefresh();this.audio.stop();this.celebrationStart=0;this.goalFlashUntil=0;this.store.persist();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
+    wx.onHide(()=>{this.hidden=true;this.stopGuideTimer();if(this.guide)this.guide.playing=false;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.cancelDailyRefresh();this.audio.stop();this.celebrationStart=0;this.goalFlashUntil=0;this.store.persist();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
     wx.onShow(()=>{
       const returning=this.hidden;this.hidden=false;
       this.resize();this.scheduleDailyRefresh();if(this.screen==='game'&&!this.store.locked)this.analyze();
-      if(returning)this.welcome(false);this.invalidate();
+      if(returning&&!this.guide)this.welcome(false);this.invalidate();
     });
     wx.onMemoryWarning?.(()=>{this.cancelAnalysis();this.hintText='提示暂不可用，可以继续解谜';this.invalidate();});
     try{wx.showShareMenu({menus:['shareAppMessage'],fail:()=>{}});wx.onShareAppMessage(()=>this.shareInfo());}catch{}
@@ -113,7 +117,7 @@ export class ZeroGame {
     // Node preview/test processes should not stay alive until midnight.
     (this.dailyTimer as any).unref?.();
   }
-  private navigate(screen:Screen){this.celebrationStart=0;this.goalFlashUntil=0;this.audio.stop();this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;if(['home','levels','daily','finish'].includes(screen))this.store.leaveDaily();this.scheduleDailyRefresh();this.effect=undefined;this.lockUntil=0;this.invalidate();}
+  private navigate(screen:Screen){this.stopGuideTimer();this.guide=undefined;this.celebrationStart=0;this.goalFlashUntil=0;this.audio.stop();this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;if(['home','levels','daily','finish'].includes(screen))this.store.leaveDaily();this.scheduleDailyRefresh();this.effect=undefined;this.lockUntil=0;this.invalidate();}
   openDaily(){this.navigate('daily');}
   startDaily(restart=false,date=this.store.today){
     if(this.store.locked){this.modal='storage';this.invalidate();return;}
@@ -166,7 +170,7 @@ export class ZeroGame {
   requestHint(){if(this.store.activeDailyDate||!isGuidedTutorial(this.store.level())||this.hintBusy||this.store.locked)return;this.hint=undefined;this.hintText='正在想下一步，你可以继续思考…';this.analyze(true);this.invalidate();}
   toast(message:string){this.toastText=message;this.toastUntil=Date.now()+2800;if(this.toastTimer)clearTimeout(this.toastTimer);this.toastTimer=setTimeout(()=>{this.toastText='';this.invalidate();},2850);this.invalidate();}
   private shareInfo(){
-    const date=this.screen==='daily'?this.store.today:['game','win'].includes(this.screen)?this.store.activeDailyDate:undefined;
+    const date=this.screen==='daily'?this.store.today:['game','guide','win'].includes(this.screen)?this.store.activeDailyDate:undefined;
     const level=date?dailyLevel(date).id:this.store.data.current,score=this.screen==='win'?this.result:this.screen==='daily'?this.store.dailyEntry()?.best:undefined;
     const optimal=!date&&isOptimal(levelRevision(level,score?.revision)??this.store.level(),score);
     const imageUrl=this.shareCover.create(this.background,level,score,date,optimal);
@@ -181,15 +185,26 @@ export class ZeroGame {
     if(options.inlineIcon){
       const size=options.fontSize||16,ink=options.secondary?colors.ink:'#ffffff';c.font=`700 ${size}px sans-serif`;
       const width=c.measureText(label)?.width??label.length*size,center=x+w/2,start=center-(width+34)/2,labelY=y+h/2-(options.subtitle?12:0);
-      if(['settings','calendar','share'].includes(options.inlineIcon))icon(c,options.inlineIcon,start+12,labelY,options.inlineIcon==='settings'?colors.muted:ink);
+      if(['settings','calendar','share','play','pause','restart'].includes(options.inlineIcon))icon(c,options.inlineIcon,start+12,labelY,options.inlineIcon==='settings'?colors.muted:ink);
       else{const asset=this.homeArt[options.inlineIcon];if(asset?.width)c.drawImage(asset,start,labelY-12,24,24);}
       text(c,label,start+34,labelY,size,ink,700,'left');
       if(options.subtitle)text(c,options.subtitle,x+w/2,y+h/2+15,Math.max(15,14/this.scale),'#527197',600);
-    }else if(options.symbol){icon(c,options.symbol,x+w/2,y+20,options.disabled?'#9baec4':colors.ink);text(c,label,x+w/2,y+45,14,colors.ink,700);}
+    }else if(options.symbol){icon(c,options.symbol,x+w/2,y+20,options.disabled?'#9baec4':options.labelColor||colors.ink);text(c,label,x+w/2,y+45,14,options.labelColor||colors.ink,700);}
     else text(c,label,x+w/2,y+h/2,options.fontSize||16,options.disabled?'#95a8be':options.labelColor||(options.secondary?colors.ink:'#ffffff'),700);
     this.buttons.push({id,x,y,w,h,fn,disabled:options.disabled});
   }
-  private nav(title:string,back:()=>void){const c=this.ctx;panel(c,22,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'back',43,this.top+20);this.buttons.push({id:'back',x:22,y:this.top,w:44,h:42,fn:back});text(c,title,195,this.top+20,19,colors.ink,750);panel(c,326,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'settings',347,this.top+20);this.buttons.push({id:'settings',x:324,y:this.top,w:44,h:42,fn:()=>{this.cancelTouch();this.modal='settings';this.invalidate();}});}
+  private nav(title:string,back:()=>void,guide?:Walkthrough){
+    const c=this.ctx,hit=guide?Math.max(44,44/this.scale):42;
+    panel(c,22,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'back',43,this.top+20);
+    this.buttons.push({id:'back',x:guide?43-hit/2:22,y:guide?this.top+20-hit/2:this.top,w:Math.max(44,hit),h:hit,fn:back});
+    text(c,title,195,this.top+20,19,colors.ink,750);
+    if(guide){
+      panel(c,310,this.top,58,40,'rgba(255,255,255,.94)',14);
+      text(c,guide.speed+'×',339,this.top+20,16,colors.ink,700);
+      this.buttons.push({id:'guide-speed',x:310,y:this.top+20-hit/2,w:58,h:hit,fn:()=>guide.cycleSpeed()});
+      return;
+    }
+    panel(c,326,this.top,42,40,'rgba(255,255,255,.84)',14);icon(c,'settings',347,this.top+20);this.buttons.push({id:'settings',x:324,y:this.top,w:44,h:42,fn:()=>{this.cancelTouch();this.modal='settings';this.invalidate();}});}
   private retrySave(){
     const wasLocked=this.store.locked;this.store.retrySave();
     if(!this.store.saveFailed&&!this.store.locked){
@@ -223,7 +238,7 @@ export class ZeroGame {
     const gradient=c.createLinearGradient(0,0,0,this.H);gradient.addColorStop(0,'#c9e8ff');gradient.addColorStop(1,'#e8f4e6');c.fillStyle=gradient;c.fillRect(0,0,390,this.H);
     if(this.background?.width){const ratio=Math.max(390/this.background.width,this.H/this.background.height);const w=this.background.width*ratio,h=this.background.height*ratio;c.drawImage(this.background,(390-w)/2,(this.H-h)/2,w,h);}
     c.fillStyle='rgba(242,248,255,.18)';c.fillRect(0,0,390,this.H);
-    if(this.screen==='home')this.drawHome();else if(this.screen==='daily')this.drawDaily();else if(this.screen==='levels')this.drawLevels();else if(this.screen==='game')this.drawGame();else if(this.screen==='win')this.drawWin();else this.drawFinish();
+    if(this.screen==='home')this.drawHome();else if(this.screen==='daily')this.drawDaily();else if(this.screen==='levels')this.drawLevels();else if(this.screen==='game')this.drawGame();else if(this.screen==='guide'&&this.guide)this.drawGuide(this.guide);else if(this.screen==='win')this.drawWin();else this.drawFinish();
     if(this.store.locked)this.modal='storage';
     if(this.modal)this.drawModal();
     if(this.toastText&&Date.now()<this.toastUntil){panel(c,25,this.bottom-53,340,43,'rgba(25,61,118,.95)',14);text(c,this.toastText,195,this.bottom-31,13,'#fff');}
@@ -315,17 +330,12 @@ export class ZeroGame {
     }c.restore();
     text(c,'上下滑动查看 · 通关即可解锁下一关',195,this.bottom-10,12,colors.muted);
   }
-  private drawGame(){
-    const c=this.ctx,l=this.store.level(),board=this.store.board(),b=this.boardRect,date=this.store.activeDailyDate;this.nav(date?'每日挑战':`第 ${String(l.id).padStart(2,'0')} 关`,()=>date?this.openDaily():this.navigate('home'));
-    const best=date?this.store.dailyEntry(date)?.best:this.store.data.progress[l.id],count=this.store.moves().length,over=count>l.optimalSteps;
-    panel(c,32,this.top+51,198,50,'#fff3cf',14);
-    text(c,`${targetLabel(l)} ${l.optimalSteps} 步`,131,this.top+70,20,'#825515',800);
-    text(c,`个人最佳 ${best?.steps??'—'} 步`,131,this.top+89,11,colors.muted);
-    panel(c,238,this.top+51,120,50,over?'#fff0e4':'rgba(255,255,255,.94)',14);
-    text(c,`已走 ${count} 步`,298,this.top+77,20,over?'#ad632b':colors.ink,800);
-    if(this.goalFlashUntil>Date.now()&&this.store.data.settings.motion){rounded(c,32,this.top+51,198,50,14);c.strokeStyle='#d5a337';c.lineWidth=2;c.stroke();this.invalidate();}
+  private drawBoard(position:Position,guide?:Walkthrough){
+    const c=this.ctx,l=this.store.level(),board=position.board,b=this.boardRect,date=this.store.activeDailyDate;
+    const step=guide?.current,motion=this.store.data.settings.motion,travel=guide?.travel??0;
+    const sliding=step&&step.move.kind!=='magnet'&&motion&&travel>0&&travel<1;
     panel(c,b.x,b.y,b.size,b.size,'#f5f8fd',25,true);c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
-    const {cols,cell,pitch}=this.grid(),position=this.store.position();
+    const {cols,cell,pitch}=this.grid();
     for(let i=0;i<board.length;i++){
       const x=14+i%cols*pitch,y=14+Math.floor(i/cols)*pitch;
       panel(c,x,y,cell,cell,'#dce6f2',Math.min(20,cell*.2));
@@ -336,17 +346,35 @@ export class ZeroGame {
       if(sw>=0)mechanism(c,'switch',sw?'Ⅱ':'Ⅰ',!!position.openGates?.includes(sw),x,y,cell);
       if(arrow)mechanism(c,'arrow',arrow.direction,false,x,y,cell);
       if(bridge)mechanism(c,'bridge','',!!position.collapsedBridges?.includes(i),x,y,cell);
-      if(this.canTarget(this.selected,i)){rounded(c,x+1,y+1,cell-2,cell-2,14);c.setLineDash([5,5]);c.lineWidth=2;c.strokeStyle='#73a9d5';c.stroke();c.setLineDash([]);}
-      if(board[i]&&!(this.touch?.kind==='board'&&this.touch.dragged&&i===this.selected)){
+      if(!guide&&this.canTarget(this.selected,i)){rounded(c,x+1,y+1,cell-2,cell-2,14);c.setLineDash([5,5]);c.lineWidth=2;c.strokeStyle='#73a9d5';c.stroke();c.setLineDash([]);}
+      if(board[i]&&!(sliding&&i===step?.move.from)&&!(this.touch?.kind==='board'&&this.touch.dragged&&i===this.selected)){
         numberTile(c,board[i],position.kinds[i],x,y,cell);
         if(arrow)groundBadge(c,'arrow',arrow.direction,x,y,cell);
         if(bridge)groundBadge(c,'bridge','',x,y,cell);
         if(sw>=0||gate>=0)groundBadge(c,sw>=0?'switch':'gate',(sw>=0?sw:gate)?'Ⅱ':'Ⅰ',x,y,cell);
         if(portalIndex>=0){panel(c,x+cell-23,y+4,19,19,'#eef0ff',5);text(c,String.fromCharCode(65+portalIndex),x+cell-13,y+14,12,'#5371c8',800);}
       }
-      if(i===this.selected||i===this.target||!date&&isGuidedTutorial(l)&&(i===this.hint?.from||i===this.hint?.to)){rounded(c,x-2,y-2,cell+4,cell+4,16);c.strokeStyle=i===this.selected?'#ffffff':'#22ac86';c.lineWidth=3;c.stroke();}
+      if(step&&i!==step.move.from&&i!==step.move.to&&i!==step.landing){
+        panel(c,x-1,y-1,cell+2,cell+2,'rgba(245,248,253,.54)',cell*.2);
+      }
+      if(!guide&&(i===this.selected||i===this.target||!date&&isGuidedTutorial(l)&&(i===this.hint?.from||i===this.hint?.to))){rounded(c,x-2,y-2,cell+4,cell+4,16);c.strokeStyle=i===this.selected?'#ffffff':'#22ac86';c.lineWidth=3;c.stroke();}
     }
-    // Only the two campaign tutorials expose solution guidance. Mechanics cards stay available.
+    if(step)drawGuideMove(c,step,travel,motion,cols,cell,pitch);
+    c.restore();
+  }
+  private drawGame(){
+    const c=this.ctx,l=this.store.level(),position=this.store.position(),board=position.board,b=this.boardRect,date=this.store.activeDailyDate;this.nav(date?'每日挑战':`第 ${String(l.id).padStart(2,'0')} 关`,()=>date?this.openDaily():this.navigate('home'));
+    const best=date?this.store.dailyEntry(date)?.best:this.store.data.progress[l.id],count=this.store.moves().length,over=count>l.optimalSteps;
+    panel(c,32,this.top+51,198,50,'#fff3cf',14);
+    text(c,`${targetLabel(l)} ${l.optimalSteps} 步`,131,this.top+70,20,'#825515',800);
+    text(c,`个人最佳 ${best?.steps??'—'} 步`,131,this.top+89,11,colors.muted);
+    panel(c,238,this.top+51,120,50,over?'#fff0e4':'rgba(255,255,255,.94)',14);
+    text(c,`已走 ${count} 步`,298,this.top+77,20,over?'#ad632b':colors.ink,800);
+    if(this.goalFlashUntil>Date.now()&&this.store.data.settings.motion){rounded(c,32,this.top+51,198,50,14);c.strokeStyle='#d5a337';c.lineWidth=2;c.stroke();this.invalidate();}
+    const {cols,cell,pitch}=this.grid();
+    this.drawBoard(position);
+    c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
+    // Only the first two campaign levels show automatic hints on the live board.
     const guide=campaignGuide(l,position,!!date);
     const hint=date||!isGuidedTutorial(l)?undefined:this.hint||guide;
     if(hint&&(!this.touch?.dragged)){
@@ -368,11 +396,56 @@ export class ZeroGame {
     const kinds=mechanicsFor(l);
     const expired=!!date&&date!==this.store.today;
     text(c,this.dead?(this.store.canUndo?'撤销一步，换个顺序':expired?'可以挑战今日题':'试试重开，换个顺序'):kinds.length?l.title:`${l.title} · 拖动或点选相邻格`,195,y+54,12,colors.muted);
-    const gap=10,w=(326-gap*2)/3,buttonY=y+79;
+    const gap=8,w=(326-gap*3)/4,buttonY=y+79;
     this.button('mechanic-help','机关图鉴',32,buttonY,w,65,()=>this.openLessons(true),{secondary:true,symbol:'book',disabled:!kinds.length});
-    this.button('undo',`撤销 ${this.store.undosRemaining}/3`,32+w+gap,buttonY,w,65,()=>this.undo(),{secondary:true,symbol:'undo',disabled:!this.store.canUndo});
-    this.button('restart',expired?'今日题':'重开',32+(w+gap)*2,buttonY,w,65,()=>{if(expired||!this.store.moves().length)this.restartGame();else this.modal='restart';this.invalidate();},{secondary:true,symbol:'restart',disabled:!expired&&!this.store.canRestart});
+    this.button('guide','攻略',32+w+gap,buttonY,w,65,()=>this.openGuide(),{secondary:true,symbol:'guide',fill:'#ddf8ed',border:'#91ddc4',labelColor:'#12745e'});
+    this.button('undo',`撤销 ${this.store.undosRemaining}/3`,32+(w+gap)*2,buttonY,w,65,()=>this.undo(),{secondary:true,symbol:'undo',disabled:!this.store.canUndo});
+    this.button('restart',expired?'今日题':'重开',32+(w+gap)*3,buttonY,w,65,()=>{if(expired||!this.store.moves().length)this.restartGame();else this.modal='restart';this.invalidate();},{secondary:true,symbol:'restart',disabled:!expired&&!this.store.canRestart});
     this.status(y+189);
+  }
+  private openGuide(){
+    if(this.screen!=='game'||this.modal)return;
+    try{this.guide=new Walkthrough(this.store.level());}
+    catch{this.toast('本关攻略暂不可用');return;}
+    this.cancelTouch();this.cancelAnalysis();this.audio.stop();
+    this.screen='guide';this.toastUntil=0;this.effect=undefined;this.invalidate();
+  }
+  private stopGuideTimer(){
+    if(this.guideTimer!==undefined)clearTimeout(this.guideTimer);
+    this.guideTimer=undefined;
+  }
+  private closeGuide(){
+    this.stopGuideTimer();this.cancelTouch();this.guide=undefined;this.screen='game';
+    if(!this.dead)this.analyze();
+    this.invalidate();
+  }
+  private drawGuide(guide:Walkthrough){
+    this.stopGuideTimer();guide.tick();
+    const c=this.ctx,l=this.store.level(),b=this.boardRect,step=guide.current,total=guide.steps.length;
+    const title=this.store.activeDailyDate?'每日挑战':`第 ${String(l.id).padStart(2,'0')} 关`;
+    this.nav(title+' · 攻略',()=>this.closeGuide(),guide);
+    panel(c,32,this.top+51,326,50,'rgba(255,255,255,.94)',14);
+    text(c,`第 ${Math.min(guide.index+1,total)} / ${total} 步`,48,this.top+68,16,colors.ink,750,'left');
+    const state=!step?'演示完成':!guide.playing?'已暂停':l.optimalProven?'最优解演示':'通关演示';
+    text(c,state,342,this.top+68,13,'#12745e',650,'right');
+    const pitch=297/total;
+    for(let i=0;i<total;i++){
+      panel(c,48+i*pitch,this.top+84,pitch-3,6,i<guide.index?colors.green:i===guide.index?'#168468':'#dce6f2',3);
+    }
+    this.drawBoard(guide.position,guide);
+    const y=b.y+b.size,h=58;
+    text(c,step?.instruction??`${total} 步，全部归零！`,195,y+25,18,colors.ink,750);
+    text(c,step?.result??'演示已结束，回到棋局试一试吧',195,y+49,14,colors.muted,600);
+    this.button('guide-prev','上一步',32,y+70,90,h,()=>guide.seek(guide.index-1),{secondary:true,disabled:guide.index===0});
+    this.button('guide-toggle',!step?'重播':guide.playing?'暂停':'播放',132,y+70,126,h,()=>guide.toggle(),
+      {inlineIcon:!step?'restart':guide.playing?'pause':'play',fill:'#168468'});
+    this.button('guide-next','下一步',268,y+70,90,h,()=>guide.seek(guide.index+1),{secondary:true,disabled:!step});
+    this.button('guide-return',`返回棋局 · 已走 ${this.store.moves().length} 步`,32,y+136,326,h,()=>this.closeGuide(),{secondary:true});
+    if(guide.playing){
+      const delay=guide.nextFrameDelay(this.store.data.settings.motion);
+      if(delay)this.guideTimer=setTimeout(()=>this.invalidate(),delay);
+      else this.invalidate();
+    }
   }
   private drawOptimalWin(l:typeof levels[number],r:Score){
     const c=this.ctx,h=Math.max(46,44/this.scale),space=this.bottom-this.top,compact=space<650;

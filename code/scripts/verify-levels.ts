@@ -8,7 +8,7 @@ import {initialPosition,replayLevel,solveLevel,applyAction,validateLevel,legalAc
 import proof from '../config/campaign-100-proof.json';
 
 export function auditCampaign(){
- const source=readFileSync(new URL('../../output/hard-100-design-2026-12-05/design-data.json',import.meta.url),'utf8'),design=JSON.parse(source);
+ const source=readFileSync(new URL('../../level-design/hard-100-design-2026-12-05/design-data.json',import.meta.url),'utf8'),design=JSON.parse(source);
  assert.equal(createHash('sha256').update(source).digest('hex'),proof.designSha256,'设计来源校验');
  assert.equal(design.version,proof.designVersion);assert.equal(levels.length,100);
  let steps=0,stoneChecks=0,states=0;

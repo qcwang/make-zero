@@ -79,3 +79,50 @@ test('图鉴/撤销/重开同排触控，普通及死局入口均可无限重开
  g.commit(levels[2].solution![0]);g.store.data.runs[3].undosUsed=3;(g as any).applyAnalysis({status:'unsolvable',visited:1},false);painted.length=0;g.draw();assert(!g.buttons.find(b=>b.id==='confirm-secondary')!.disabled);assert(g.buttons.find(b=>b.id==='confirm-primary')!.disabled);click('confirm-secondary');assert.equal(g.store.moves().length,0);assert.equal(g.store.undosRemaining,3);
  assert(!painted.some(s=>/重开.*[012]\/2|重开次数已用完/.test(s)));
 }));
+
+test('攻略逐步演示完整解法，暂停、重播和返回不改变原棋局与成绩',()=>harness((g,{click,handlers,painted,setViewport})=>{
+ g.store.data.progress=Object.fromEntries(levels.slice(0,3).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));
+ g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned',bridge:'learned'};
+ g.start(4,true);const moves=levels[3].solution!;
+ g.commit(moves[0]);g.commit(moves[1]);g.undo();
+ const save=structuredClone(g.store.data),position=g.store.position();
+ for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
+  setViewport(w,h,t,b);g.draw();
+  const bar=g.buttons.filter(button=>['mechanic-help','guide','undo','restart'].includes(button.id));
+  assert.equal(bar.length,4);assert.equal(new Set(bar.map(button=>button.y)).size,1);
+  assert.equal(new Set(bar.map(button=>button.w)).size,1);
+  click('guide');assert.equal(g.screen,'guide');g.draw();
+  for(const group of [bar,g.buttons]){
+   for(const [i,button] of group.entries()){
+    assert(button.h*g.scale>=44&&button.w*g.scale>=44,button.id);
+    assert(button.y+button.h<=g.bottom+.01,button.id);
+    for(const a of group.slice(i+1))assert(a.x+a.w<=button.x||button.x+button.w<=a.x||a.y+a.h<=button.y||button.y+button.h<=a.y);
+   }
+  }
+  click('back');assert.equal(g.screen,'game');
+ }
+ click('guide');g.commit(moves[1]);click('guide-toggle');
+ const shows=(s:string)=>{painted.length=0;g.draw();assert(painted.includes(s),s);};
+ shows('已暂停');shows('把 4 向下移到冰晶 8');click('guide-next');shows('依次点击两个磁铁 6');
+ click('guide-prev');shows('第 1 / 14 步');click('guide-speed');shows('2×');click('guide-speed');shows('0.5×');
+ click('guide-toggle');shows('暂停');assert.deepEqual(g.store.data,save);
+ handlers.hide();handlers.show();shows('已暂停');
+ // Hiding the game triggers its normal save, which refreshes the timestamp.
+ save.updatedAt=g.store.data.updatedAt;
+ for(let i=0;i<moves.length;i++)click('guide-next');
+ shows('演示完成');shows('14 步，全部归零！');click('guide-toggle');shows('第 1 / 14 步');
+ click('guide-return');assert.equal(g.screen,'game');assert.deepEqual(g.store.position(),position);assert.deepEqual(g.store.data,save);
+ g.commit(moves[1]);assert.equal(g.store.moves().length,2);
+}));
+
+test('每日攻略保留开局日期、棋盘与独立进度，不标注最优解',()=>harness((g,{click,painted})=>{
+ let now=Date.parse('2026-12-06T04:00:00Z');(g.store as any).now=()=>now;
+ g.startDaily();while(g.modal==='mechanic')click('try-mechanic');
+ const l=g.store.level();g.commit(l.solution![0]);
+ const save=structuredClone(g.store.data);
+ click('guide');now+=86400000;painted.length=0;g.draw();
+ assert(painted.includes('通关演示'));assert(!painted.includes('最优解演示'));
+ for(const move of l.solution!)click('guide-next');
+ click('back');assert.equal(g.store.level(),l);assert.equal(g.store.activeDailyDate,'2026-12-06');
+ assert.deepEqual(g.store.data,save);
+}));

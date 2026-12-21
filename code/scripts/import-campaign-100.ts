@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {validateLevel,replayLevel,ADVENTURE_RULES} from '../packages/core/adventure';
 import {cleared,type Level} from '../packages/core/index';
-const source=new URL('../../output/hard-100-design-2026-12-05/design-data.json',import.meta.url);
+const source=new URL('../../level-design/hard-100-design-2026-12-05/design-data.json',import.meta.url);
 const text=readFileSync(source,'utf8'),design=JSON.parse(text);
 assert.equal(design.version,'hard-100-proposal-v5');assert.equal(design.levels.length,100);
 const keys=['board','rows','cols','stones','ice','magnets','portals','gates','arrows','bridges','solution'] as const;
