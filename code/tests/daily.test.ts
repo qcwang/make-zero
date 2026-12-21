@@ -19,7 +19,7 @@ test('首次每日挑战不显示解题箭头或磁铁配对标记，重开/撤�
   (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:storage.get,setStorageSync:storage.set,getWindowInfo:()=>({windowWidth:390,windowHeight:844,pixelRatio:1}),onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide(){},onShow(){}};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
   game=new ZeroGame();unlock(game.store);(game.store as any).now=()=>now;game.store.data.settings={sound:false,motion:false,vibration:false};
-  const dismiss=()=>{while(['mechanic','challenge'].includes(game!.modal)){game!.draw();game!.buttons.find(b=>b.id===(game!.modal==='challenge'?'begin-challenge':'try-mechanic'))!.fn();}};
+  const dismiss=()=>{while(game!.modal==='mechanic'){game!.draw();game!.buttons.find(b=>b.id==='try-mechanic')!.fn();}};
   const noGuidance=()=>{
    strokes.length=0;painted.length=0;game!.draw();
    assert(!strokes.some(s=>s==='#248c75'||s==='#ae7d9b'),'不能绘制下一步箭头或磁铁配对虚线');

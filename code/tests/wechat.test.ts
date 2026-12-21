@@ -59,7 +59,7 @@ test('微信构建包在无DOM运行环境启动，点击通关、取消触摸�
   click(195,552+28); // actual home start: bottom(790)-242 = 548
   // Use the painted button label position, avoiding assumptions about screen spacing.
   if(!calls.some(v=>v[0]==='第 01 关')){const label=calls.find(v=>v[0]==='开始归零')!;click(label[1] as number,label[2] as number);}
-  assert(calls.some(v=>v[0]==='第 01 关'));const goal=calls.find(v=>v[0]==='挑战 2 步')!;assert(goal);click(goal[1] as number,goal[2] as number);
+  assert(calls.some(v=>v[0]==='第 01 关'));assert(calls.some(v=>v[0]==='最优 2 步'));assert(!calls.some(v=>v[0]==='稍后挑战'));
   touch('TouchStart',118,292);touch('TouchMove',272,292);handlers.TouchCancel();flush();assert.equal((storage.get(SAVE_KEY) as any).progress['1'],undefined);
   click(118,292);click(272,292);await new Promise(r=>setTimeout(r,250));click(272,292);click(272,445);assert.equal((storage.get(SAVE_KEY) as any).progress['1'].stars,3);assert(calls.some(v=>v[0]==='最优解达成！'));
   const shareButton=calls.find(v=>v[0]==='分享最优战绩')!;click(shareButton[1] as number,shareButton[2] as number);

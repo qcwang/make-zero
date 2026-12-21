@@ -1,5 +1,7 @@
 # 最优挑战 · 金色勋章方案验收
 
+> 以下为当时的验收记录。当前版本已移除开局目标卡，参见[第 3 关开局预览](apps/wechat/preview/optimal-challenge/390-game.png)。
+
 日期：2026-12-05。范围：现有微信原生Canvas游戏，非新建网页。已选视觉为本轮展示的第一个方案。
 
 - 视觉源：`/Users/wangqingchen/.codex/generated_images/01a24470-dd4f-70d0-b19d-84d4d1e34a63/exec-2b463e17-2ae6-4988-878a-7938d28bdf25.png`，853×1844。

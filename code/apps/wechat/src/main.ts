@@ -14,7 +14,7 @@ import {colors,rounded,panel,text,tile,numberTile,terrain,mechanism,groundBadge,
 import {mechanicsFor,lessons,campaignGuide,isGuidedTutorial,experienced,type Mechanic} from './tutorials';
 
 type Screen='home'|'levels'|'game'|'guide'|'win'|'finish'|'daily';
-type Modal=''|'challenge'|'mechanic'|'settings'|'rules'|'restart'|'dead'|'storage'|'reset-all';
+type Modal=''|'mechanic'|'settings'|'rules'|'restart'|'dead'|'storage'|'reset-all';
 type Button={id:string;x:number;y:number;w:number;h:number;fn:()=>void;disabled?:boolean};
 type Point={x:number;y:number};
 export class ZeroGame {
@@ -26,7 +26,7 @@ export class ZeroGame {
   result:Score|undefined;newRecord=false;combo=0;effect:{index:number;time:number;zero:boolean}|undefined;lockUntil=0;
   private guide?:Walkthrough;
   private guideTimer?:ReturnType<typeof setTimeout>;
-  private celebrationStart=0;private celebrationDuration=1800;private goalFlashUntil=0;
+  private celebrationStart=0;private celebrationDuration=1800;
   private lessonKind:Mechanic='stone';private lessonQueue:Mechanic[]=[];private lessonReview=false;
   private background:any;private frame=0;private hidden=false;private analysisTimer:ReturnType<typeof setTimeout>|undefined;
   private homeArt:Record<string,any>={};
@@ -46,7 +46,7 @@ export class ZeroGame {
     wx.onTouchEnd((e:any)=>{const p=e.changedTouches.find((t:any)=>t.identifier===this.touch?.id);if(p)this.up(p.identifier,p.clientX,p.clientY);});
     wx.onTouchCancel(()=>this.cancelTouch());
     wx.onWindowResize?.(()=>{this.cancelTouch();this.resize();this.invalidate();});
-    wx.onHide(()=>{this.hidden=true;this.stopGuideTimer();if(this.guide)this.guide.playing=false;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.cancelDailyRefresh();this.audio.stop();this.celebrationStart=0;this.goalFlashUntil=0;this.store.persist();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
+    wx.onHide(()=>{this.hidden=true;this.stopGuideTimer();if(this.guide)this.guide.playing=false;this.cancelTouch();if(this.hintBusy)this.hintText='';this.cancelAnalysis();this.cancelDailyRefresh();this.audio.stop();this.celebrationStart=0;this.store.persist();if(this.frame)cancelAnimationFrame(this.frame);this.frame=0;});
     wx.onShow(()=>{
       const returning=this.hidden;this.hidden=false;
       this.resize();this.scheduleDailyRefresh();if(this.screen==='game'&&!this.store.locked)this.analyze();
@@ -117,11 +117,11 @@ export class ZeroGame {
     // Node preview/test processes should not stay alive until midnight.
     (this.dailyTimer as any).unref?.();
   }
-  private navigate(screen:Screen){this.stopGuideTimer();this.guide=undefined;this.celebrationStart=0;this.goalFlashUntil=0;this.audio.stop();this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;if(['home','levels','daily','finish'].includes(screen))this.store.leaveDaily();this.scheduleDailyRefresh();this.effect=undefined;this.lockUntil=0;this.invalidate();}
+  private navigate(screen:Screen){this.stopGuideTimer();this.guide=undefined;this.celebrationStart=0;this.audio.stop();this.cancelTouch();this.clearPosition();this.modal='';this.screen=screen;if(['home','levels','daily','finish'].includes(screen))this.store.leaveDaily();this.scheduleDailyRefresh();this.effect=undefined;this.lockUntil=0;this.invalidate();}
   openDaily(){this.navigate('daily');}
   startDaily(restart=false,date=this.store.today){
     if(this.store.locked){this.modal='storage';this.invalidate();return;}
-    try{this.store.startDaily(restart,date);this.navigate('game');this.combo=0;this.result=undefined;this.goalFlashUntil=Date.now()+900;this.openLessons();this.analyze();}catch(e){this.toast((e as Error).message);}
+    try{this.store.startDaily(restart,date);this.navigate('game');this.combo=0;this.result=undefined;this.openLessons();this.analyze();}catch(e){this.toast((e as Error).message);}
   }
   private restartGame(){
     if(!this.store.canRestart&&(!this.store.activeDailyDate||this.store.activeDailyDate===this.store.today))return;
@@ -133,12 +133,10 @@ export class ZeroGame {
   start(id:number,restart=false){
     if(this.store.locked){this.modal='storage';this.invalidate();return;}
     try{
-      const continuing=!!this.store.data.runs[id];this.store.start(id,restart);this.navigate('game');this.combo=0;this.result=undefined;
-      if(!restart&&!continuing)this.modal='challenge';
-      else{this.goalFlashUntil=restart?Date.now()+900:0;this.openLessons();this.analyze();}
+      this.store.start(id,restart);this.navigate('game');this.combo=0;this.result=undefined;
+      this.openLessons();this.analyze();
     }catch(e){this.toast((e as Error).message);}
   }
-  private beginChallenge(){this.modal='';this.goalFlashUntil=Date.now()+900;this.openLessons();this.analyze();this.invalidate();}
 
   commit(move:Move){
     if(this.store.locked||this.screen!=='game'||this.modal||Date.now()<this.lockUntil||this.dead)return;
@@ -334,7 +332,18 @@ export class ZeroGame {
     const c=this.ctx,l=this.store.level(),board=position.board,b=this.boardRect,date=this.store.activeDailyDate;
     const step=guide?.current,motion=this.store.data.settings.motion,travel=guide?.travel??0;
     const sliding=step&&step.move.kind!=='magnet'&&motion&&travel>0&&travel<1;
-    panel(c,b.x,b.y,b.size,b.size,'#f5f8fd',25,true);c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
+    // Keep the grid origin identical for rendering, touch input and walkthroughs.
+    const header=guide?0:34;
+    panel(c,b.x,b.y-header,b.size,b.size+header,'#f5f8fd',25,true);
+    if(!guide){
+      const y=b.y-header+24,count=this.store.moves().length;
+      const spark=this.homeArt['achievement-star'];
+      if(spark?.width)c.drawImage(spark,b.x+14,y-12,24,24);
+      else star(c,b.x+26,y,9,true);
+      text(c,`${l.optimalProven?'最优':'目标'} ${l.optimalSteps} 步`,b.x+43,y,15,'#486487',600,'left');
+      text(c,`已走 ${count} 步`,b.x+b.size-19,y,16,count>l.optimalSteps?'#ad5725':colors.ink,700,'right');
+    }
+    c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
     const {cols,cell,pitch}=this.grid();
     for(let i=0;i<board.length;i++){
       const x=14+i%cols*pitch,y=14+Math.floor(i/cols)*pitch;
@@ -364,13 +373,7 @@ export class ZeroGame {
   }
   private drawGame(){
     const c=this.ctx,l=this.store.level(),position=this.store.position(),board=position.board,b=this.boardRect,date=this.store.activeDailyDate;this.nav(date?'每日挑战':`第 ${String(l.id).padStart(2,'0')} 关`,()=>date?this.openDaily():this.navigate('home'));
-    const best=date?this.store.dailyEntry(date)?.best:this.store.data.progress[l.id],count=this.store.moves().length,over=count>l.optimalSteps;
-    panel(c,32,this.top+51,198,50,'#fff3cf',14);
-    text(c,`${targetLabel(l)} ${l.optimalSteps} 步`,131,this.top+70,20,'#825515',800);
-    text(c,`个人最佳 ${best?.steps??'—'} 步`,131,this.top+89,11,colors.muted);
-    panel(c,238,this.top+51,120,50,over?'#fff0e4':'rgba(255,255,255,.94)',14);
-    text(c,`已走 ${count} 步`,298,this.top+77,20,over?'#ad632b':colors.ink,800);
-    if(this.goalFlashUntil>Date.now()&&this.store.data.settings.motion){rounded(c,32,this.top+51,198,50,14);c.strokeStyle='#d5a337';c.lineWidth=2;c.stroke();this.invalidate();}
+    const count=this.store.moves().length,over=count>l.optimalSteps;
     const {cols,cell,pitch}=this.grid();
     this.drawBoard(position);
     c.save();c.translate(b.x,b.y);c.scale(b.size/326,b.size/326);
@@ -579,23 +582,12 @@ export class ZeroGame {
     else text(c,'下一步：在棋盘上亲手试一次',195,y+339,12,l.accent,600);
     this.button('try-mechanic',this.lessonReview?'回到棋盘':this.lessonQueue.length>1?'认识下一个机关':'去棋盘试试',50,y+374,290,46,()=>this.closeLesson(),{fill:l.accent});
   }
-  private drawChallenge(){
-    const c=this.ctx,l=this.store.level(),height=352,y=Math.max(this.top,(this.top+this.bottom-height)/2);
-    panel(c,25,y,340,height,'#fffdf7',28,true);
-    text(c,`第 ${String(l.id).padStart(2,'0')} 关`,195,y+37,17,colors.muted,650);
-    text(c,targetLabel(l),195,y+82,22,'#825515',750);
-    text(c,`${l.optimalSteps} 步`,195,y+141,62,colors.ink,800);
-    text(c,'你能一步不多地归零吗？',195,y+201,17,colors.ink,650);
-    this.button('begin-challenge',`挑战 ${l.optimalSteps} 步`,50,y+238,290,58,()=>this.beginChallenge(),{fontSize:20});
-    this.textButton('exit-challenge','稍后挑战',y+302,44,()=>this.navigate('home'),colors.muted);
-  }
   private drawModal(){
     const c=this.ctx;this.buttons=[];c.fillStyle='rgba(24,47,83,.36)';c.fillRect(0,0,390,this.H);
     if(this.modal==='mechanic'){this.drawLesson();return;}
-    if(this.modal==='challenge'){this.drawChallenge();return;}
     const tall=this.modal==='reset-all'?372:this.modal==='rules'?445:this.modal==='settings'?470:this.modal==='storage'?300:290;const y=Math.max(this.top,(this.H-tall)/2);
     panel(c,25,y,340,tall,'#f8fbff',26,true);
-    const titles:Record<Exclude<Modal,''>,string>={challenge:'本关目标',mechanic:'新机关',settings:'设置',rules:'怎样归零',restart:'重新开始本关？',dead:'这个局面无法归零',storage:'本机存档','reset-all':'重置全部进度？'};
+    const titles:Record<Exclude<Modal,''>,string>={mechanic:'新机关',settings:'设置',rules:'怎样归零',restart:'重新开始本关？',dead:'这个局面无法归零',storage:'本机存档','reset-all':'重置全部进度？'};
     text(c,titles[this.modal as Exclude<Modal,''>],195,y+38,21,colors.ink,750);
     icon(c,'close',337,y+35,colors.muted);this.buttons.push({id:'close-modal',x:308,y:y+6,w:58,h:58,fn:()=>{this.modal=this.modal==='reset-all'?'settings':'';this.invalidate();}});
     if(this.modal==='settings'){

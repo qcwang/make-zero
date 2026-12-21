@@ -16,7 +16,6 @@ for(const [width,height,safeTop,safeBottom] of [[390,844,47,810],[430,932,59,898
   const click=(i:number)=>{const p=point(i);game!.down(1,p.x,p.y);game!.up(1,p.x,p.y);};
   for(const level of levels){
    game.draw();assert.equal(game.store.level().id,level.id);
-   if(game.modal==='challenge'){const b=game.buttons.find(b=>b.id==='begin-challenge')!;const x=game.left+(b.x+b.w/2)*game.scale,y=(b.y+b.h/2)*game.scale;game.down(8,x,y);game.up(8,x,y);game.draw();}
    while(String(game.modal)==='mechanic'){assert.equal(game.modal,'mechanic');const first=level.solution![0];game.commit(first);assert.equal(game.store.moves().length,0,'介绍期间不能操作棋盘');game.buttons.find(b=>b.id==='try-mechanic')!.fn();game.draw();}
    assert.equal(game.modal,'');
    if(level.ice?.length){click(level.ice![0]);assert.equal(game.selected,-1);assert.equal(game.store.moves().length,0);}
@@ -45,7 +44,7 @@ test('小屏首次多机关逐个介绍；退出重启继续引导，图鉴可�
  try{
   (globalThis as any).wx={createCanvas:()=>({getContext:()=>ctx}),createImage:()=>({}),getStorageSync:(k:string)=>disk.get(k),setStorageSync:(k:string,v:unknown)=>disk.set(k,structuredClone(v)),getWindowInfo:()=>({windowWidth:320,windowHeight:568,pixelRatio:2,safeArea:{top:49,bottom:568}}),getMenuButtonBoundingClientRect:()=>({bottom:89}),onTouchStart(){},onTouchMove(){},onTouchEnd(){},onTouchCancel(){},onHide(){},onShow(){}};
   globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
-  const first=new ZeroGame();games.push(first);first.store.data.progress=Object.fromEntries(levels.slice(0,2).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3}]));first.start(3);first.draw();first.buttons.find(b=>b.id==='begin-challenge')!.fn();
+  const first=new ZeroGame();games.push(first);first.store.data.progress=Object.fromEntries(levels.slice(0,2).map(l=>[l.id,{steps:l.optimalSteps,revision:l.revision,stars:3}]));first.start(3);
   for(const kind of mechanicsFor(levels[2])){
    first.draw();assert.equal(first.modal,'mechanic');assert.equal((first as any).lessonKind,kind);
    for(const b of first.buttons){assert(b.y>=first.top);assert(b.y+b.h<=first.bottom);}

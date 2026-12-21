@@ -17,16 +17,33 @@ function harness(run:(g:ZeroGame,ui:{painted:string[];click:(id:string)=>void;ha
   run(game,{painted,click,handlers,setViewport:(w,h,t,b)=>{viewport={windowWidth:w,windowHeight:h,pixelRatio:1,safeArea:{top:t,bottom:b}};game!.resize();}});
  }finally{if(game){(game as any).cancelAnalysis();(game as any).cancelDailyRefresh();clearTimeout((game as any).toastTimer);}(globalThis as any).wx=saved.wx;globalThis.requestAnimationFrame=saved.raf;globalThis.cancelAnimationFrame=saved.caf;}
 }
-test('新开关卡目标卡阻止误操作；开始进入引导，续玩/重开不重复弹卡',()=>harness((g,{click,painted})=>{
- g.start(1);assert.equal(g.modal,'challenge');g.commit(levels[0].solution![0]);assert.equal(g.store.moves().length,0);
- g.draw();assert(painted.includes('本关最优'));assert(painted.includes('2 步'));click('begin-challenge');assert.equal(g.modal,'');
+test('开局、续玩、重开和下一关均可直接操作，最优步数常驻棋盘上方',()=>harness((g,{click,painted})=>{
+ click('continue');assert.equal(g.screen,'game');assert.equal(g.modal,'');
+ g.draw();assert(painted.includes('最优 2 步'));assert(painted.includes('已走 0 步'));
  g.commit(levels[0].solution![0]);g.start(1);assert.equal(g.modal,'');assert.equal(g.store.moves().length,1);
  g.start(1,true);assert.equal(g.modal,'');assert.equal(g.store.moves().length,0);
- for(const m of levels[0].solution!)g.commit(m);click('next');assert.equal(g.store.level().id,2);assert.equal(g.modal,'challenge');
- click('exit-challenge');assert.equal(g.screen,'home');assert.equal(g.store.moves(2).length,0);
+ for(const m of levels[0].solution!)g.commit(m);click('next');assert.equal(g.store.level().id,2);assert.equal(g.modal,'');
+ g.commit(levels[1].solution![0]);assert.equal(g.store.moves(2).length,1);
 }));
-test('撤销后达到最优仍获勋章；普通通关及旧每日目标不得冒充最优',()=>harness((g,{click,painted})=>{
- g.start(1);click('begin-challenge');g.commit({from:0,to:2});g.undo();assert.equal(g.store.undosRemaining,2);
+test('第4关棋盘只显示最优和已走步数，移动及撤销同步更新，保留个人纪录',()=>harness((g,{painted,setViewport})=>{
+ const level=levels[3],best=scoreFor(level,16);
+ g.store.data.progress=Object.fromEntries(levels.slice(0,3).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));
+ g.store.data.progress[4]=best;
+ g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned',bridge:'learned'};
+ g.start(4);
+ const check=(steps:number)=>{
+  painted.length=0;g.draw();
+  assert(painted.includes('最优 14 步'));assert(painted.includes(`已走 ${steps} 步`));
+  assert(!painted.some(s=>s.includes('个人最佳')||s.includes('本关最优')));
+ };
+ for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
+  setViewport(w,h,t,b);check(0);
+ }
+ g.commit(level.solution![0]);check(1);g.undo();check(0);
+ assert.deepEqual(g.store.data.progress[4],best);
+}));
+test('撤销后达到最优仍获勋章；普通通关及旧每日目标不得冒充最优',()=>harness((g,{painted})=>{
+ g.start(1);g.commit({from:0,to:2});g.undo();assert.equal(g.store.undosRemaining,2);
  for(const m of levels[0].solution!)g.commit(m);painted.length=0;g.draw();assert(painted.includes('最优解达成！'));assert(painted.includes('分享最优战绩'));assert.equal((g as any).celebrationStart,0,'关闭动画仍显示静态勋章');
  assert.equal((g as any).shareInfo().title,'归零第1关，2步达成最优！你也来挑战。');
  g.start(1,true);for(const m of [{from:0,to:2},{from:2,to:0},{from:0,to:2},{from:2,to:0}])g.commit(m);painted.length=0;g.draw();assert(painted.includes('已超最优 2 步，仍可继续通关'));
@@ -34,21 +51,23 @@ test('撤销后达到最优仍获勋章；普通通关及旧每日目标不得�
  const old=dailyLevel('2026-12-06');assert(!isOptimal(old,scoreFor(old,old.optimalSteps)));assert.equal(targetLabel(old),'挑战目标');assert(!isOptimal(levels[0],{steps:2,stars:3,revision:1}));assert(!isOptimal(levels[0],{steps:1,stars:3,revision:4}));
 }));
 test('庆祝首达1.8秒、重复精简、空白可跳过、切后台停止且按钮可立即操作',()=>harness((g,{click,handlers})=>{
- g.start(1);click('begin-challenge');g.commit(levels[0].solution![0]);g.store.data.settings.motion=true;g.commit(levels[0].solution![1]);
+ g.start(1);g.commit(levels[0].solution![0]);g.store.data.settings.motion=true;g.commit(levels[0].solution![1]);
  assert((g as any).celebrationStart>0);assert.equal((g as any).celebrationDuration,1800);g.draw();g.down(9,g.left+195*g.scale,(g.top+55)*g.scale);assert.equal((g as any).celebrationStart,0);
  click('replay');g.store.data.settings.motion=false;g.commit(levels[0].solution![0]);g.store.data.settings.motion=true;g.commit(levels[0].solution![1]);assert.equal((g as any).celebrationDuration,700);
  handlers.hide();assert.equal((g as any).celebrationStart,0);handlers.show();assert.equal((g as any).celebrationStart,0);
- click('next');assert.equal(g.modal,'challenge');assert.equal(g.store.data.current,2);
+ click('next');assert.equal(g.modal,'');assert.equal(g.store.data.current,2);
 }));
 test('新用户零主线进度可从首页进入并完成每日，重置后仍直接开放',()=>harness((g,{click,painted})=>{
  assert.equal(g.store.completed,0);click('daily');assert.equal(g.screen,'daily');assert(!painted.some(s=>s.includes('前 5 关')));click('daily-start');
- while(g.modal==='mechanic')click('try-mechanic');assert.equal(g.screen,'game');const l=g.store.level();for(const m of l.solution!)g.commit(m);
+ while(g.modal==='mechanic')click('try-mechanic');assert.equal(g.screen,'game');const l=g.store.level();
+ painted.length=0;g.draw();assert(painted.includes(`目标 ${l.optimalSteps} 步`));assert(!painted.some(s=>s.includes('最优')));
+ for(const m of l.solution!)g.commit(m);
  assert.equal(g.screen,'win');assert.equal(g.store.completed,0);assert.equal(g.store.totalStars,0);painted.length=0;g.draw();assert(!painted.includes('最优解达成！'));assert(painted.includes(`挑战目标 ${l.optimalSteps} 步 · 已达成`));
  g.store.reset();assert(g.store.dailyUnlocked);assert.doesNotThrow(()=>g.store.startDaily());
 }));
-test('各屏目标卡/最优结算的触区和保存重试可见且不重叠',()=>harness((g,{click,setViewport})=>{
+test('各屏最优结算的触区和保存重试可见且不重叠',()=>harness((g,{setViewport})=>{
  for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
-  setViewport(w,h,t,b);delete g.store.data.runs[1];g.start(1);g.draw();let primary=g.buttons.find(b=>b.id==='begin-challenge')!;assert(primary.h*g.scale>=44);click('begin-challenge');for(const m of levels[0].solution!)g.commit(m);
+  setViewport(w,h,t,b);delete g.store.data.runs[1];g.start(1);assert.equal(g.modal,'');for(const m of levels[0].solution!)g.commit(m);
   for(const failed of [false,true]){g.store.saveFailed=failed;g.draw();const controls=g.buttons.filter(b=>['next','share','replay','save-status'].includes(b.id));
    for(const c of controls){assert(c.y>=g.top);assert(c.y+c.h<=g.bottom,`${w} ${c.id}`);if(c.id!=='save-status')assert(c.h*g.scale>=44);}
    for(let i=0;i<controls.length;i++)for(let j=i+1;j<controls.length;j++){const a=controls[i],b=controls[j];assert(a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y,`${w} ${a.id}/${b.id} 不重叠`);}
@@ -63,7 +82,7 @@ test('最优音效和震动遵循各自设置，停止会结束音频',()=>{
 });
 
 test('图鉴/撤销/重开同排触控，普通及死局入口均可无限重开',()=>harness((g,{click,painted,setViewport})=>{
- g.store.data.progress=Object.fromEntries(levels.slice(0,2).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned'};g.start(3);click('begin-challenge');
+ g.store.data.progress=Object.fromEntries(levels.slice(0,2).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned'};g.start(3);assert.equal(g.modal,'');g.draw();assert(painted.includes('最优 15 步'));
  for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
   setViewport(w,h,t,b);g.draw();const buttons=['mechanic-help','undo','restart'].map(id=>g.buttons.find(b=>b.id===id)!);
   assert.equal(new Set(buttons.map(b=>b.y)).size,1);assert.equal(new Set(buttons.map(b=>b.w)).size,1);

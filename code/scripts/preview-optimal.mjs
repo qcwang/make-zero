@@ -1,5 +1,5 @@
 // Real Canvas rendering with isolated memory saves. No player storage is read.
-// CANVAS_PACKAGE_PATH=/path/to/@napi-rs/canvas PREVIEW_FONT=/path/to/font.ttc node --import tsx scripts/preview-adventure.mjs
+// CANVAS_PACKAGE_PATH=/path/to/@napi-rs/canvas PREVIEW_FONT=/path/to/font.ttc node --import tsx scripts/preview-optimal.mjs
 import {createRequire} from 'node:module';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -21,7 +21,8 @@ const capture=async name=>{game.cancelAnalysis();game.cancelDailyRefresh();clear
 for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
  viewport={windowWidth:w,windowHeight:h,pixelRatio:1,safeArea:{top:t,bottom:b}};game.resize();
  game.store.data.progress=Object.fromEntries(levels.map(l=>[l.id,scoreFor(l,l.optimalSteps)]));
- delete game.store.data.runs[3];game.start(3);await capture(`${w}-goal`);game.buttons.find(b=>b.id==='begin-challenge').fn();await capture(`${w}-game`);
+ game.start(4,true);await capture(`${w}-level-4`);
+ delete game.store.data.runs[3];game.start(3);await capture(`${w}-game`);
  game.commit(levels[2].solution[0]);game.start(3,true);game.commit(levels[2].solution[0]);game.start(3,true);game.commit(levels[2].solution[0]);await capture(`${w}-restarted`);game.undo();
  for(const m of levels[2].solution)game.commit(m);await capture(`${w}-optimal`);
  game.store.saveFailed=true;await capture(`${w}-optimal-save-failed`);game.store.saveFailed=false;
@@ -36,7 +37,7 @@ for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024
 const reference=await loadImage('/Users/wangqingchen/.codex/generated_images/01a24470-dd4f-70d0-b19d-84d4d1e34a63/exec-2b463e17-2ae6-4988-878a-7938d28bdf25.png');
 const compare=createCanvas(796,844),cx=compare.getContext('2d');cx.fillStyle='#e8eef4';cx.fillRect(0,0,796,844);cx.drawImage(reference,0,0,390,844);cx.drawImage(await loadImage(resolve(output,'390-optimal.png')),406,0);
 await writeFile(resolve(output,'reference-comparison.png'),compare.toBuffer('image/png'));
-const names=['390-goal','390-game','390-optimal','320-optimal','320-daily'];
+const names=['390-game','390-restarted','390-optimal','320-optimal','320-daily'];
 const sheet=createCanvas(390*3+320*2+16*4,844),c=sheet.getContext('2d');c.fillStyle='#edf3f7';c.fillRect(0,0,sheet.width,sheet.height);let x=0;
 for(const name of names){const img=await loadImage(resolve(output,name+'.png'));c.drawImage(img,x,0);x+=img.width+16;}
 await writeFile(resolve(output,'overview.png'),sheet.toBuffer('image/png'));console.log(output);
