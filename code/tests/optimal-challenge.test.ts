@@ -81,7 +81,7 @@ test('最优音效和震动遵循各自设置，停止会结束音频',()=>{
  }finally{(globalThis as any).wx=original;}
 });
 
-test('图鉴/撤销/重开同排触控，普通及死局入口均可无限重开',()=>harness((g,{click,painted,setViewport})=>{
+test('图鉴/撤销/重开同排触控，普通及死局入口共享2次，断网无广告可返回选关',()=>harness((g,{click,painted,setViewport})=>{
  g.store.data.progress=Object.fromEntries(levels.slice(0,2).map(l=>[l.id,scoreFor(l,l.optimalSteps)]));g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned'};g.start(3);assert.equal(g.modal,'');g.draw();assert(painted.includes('最优 15 步'));
  for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
   setViewport(w,h,t,b);g.draw();const buttons=['mechanic-help','undo','restart'].map(id=>g.buttons.find(b=>b.id===id)!);
@@ -91,12 +91,13 @@ test('图鉴/撤销/重开同排触控，普通及死局入口均可无限重开
  }
  g.commit(levels[2].solution![0]);click('restart');assert.equal(g.modal,'restart');click('confirm-secondary');assert(g.store.canRestart);assert.equal(g.store.moves().length,1);
  click('restart');click('confirm-primary');assert(g.store.canRestart);assert.equal(g.store.moves().length,0);
- g.commit(levels[2].solution![0]);(g as any).applyAnalysis({status:'unsolvable',visited:1},false);assert.equal(g.modal,'dead');click('confirm-secondary');assert(g.store.canRestart);
- for(let i=0;i<5;i++){
-  g.commit(levels[2].solution![0]);g.draw();assert(!g.buttons.find(b=>b.id==='restart')!.disabled);click('restart');click('confirm-primary');assert.equal(g.store.moves().length,0);
- }
- g.commit(levels[2].solution![0]);g.store.data.runs[3].undosUsed=3;(g as any).applyAnalysis({status:'unsolvable',visited:1},false);painted.length=0;g.draw();assert(!g.buttons.find(b=>b.id==='confirm-secondary')!.disabled);assert(g.buttons.find(b=>b.id==='confirm-primary')!.disabled);click('confirm-secondary');assert.equal(g.store.moves().length,0);assert.equal(g.store.undosRemaining,3);
- assert(!painted.some(s=>/重开.*[012]\/2|重开次数已用完/.test(s)));
+ g.commit(levels[2].solution![0]);(g as any).applyAnalysis({status:'unsolvable',visited:1},false);assert.equal(g.modal,'dead');click('confirm-secondary');assert(!g.store.canRestart);
+ g.commit(levels[2].solution![0]);g.draw();assert(g.buttons.find(b=>b.id==='restart')?.offersVideo);
+ click('restart');assert.equal(g.store.moves().length,1);assert.equal(g.modal,'');
+ g.store.data.runs[3].undosUsed=3;(g as any).applyAnalysis({status:'unsolvable',visited:1},false);
+ painted.length=0;g.draw();assert(g.buttons.find(b=>b.id==='confirm-primary')!.disabled);
+ assert(painted.includes('看视频补 1 次重开'));click('confirm-secondary');assert.equal(g.store.moves().length,1);
+ click('dead-exit');assert.equal(g.screen,'levels');click('level-3');assert.equal(g.store.credits.restart,0);
 }));
 
 test('攻略逐步演示完整解法，暂停、重播和返回不改变原棋局与成绩',()=>harness((g,{click,handlers,painted,setViewport})=>{
@@ -104,7 +105,7 @@ test('攻略逐步演示完整解法，暂停、重播和返回不改变原棋�
  g.store.data.tutorials={stone:'learned',ice:'learned',magnet:'learned',arrow:'learned',bridge:'learned'};
  g.start(4,true);const moves=levels[3].solution!;
  g.commit(moves[0]);g.commit(moves[1]);g.undo();
- const save=structuredClone(g.store.data),position=g.store.position();
+ const position=g.store.position();
  for(const [w,h,t,b] of [[320,568,49,568],[390,844,47,810],[430,932,59,898],[1024,1366,24,1346]]){
   setViewport(w,h,t,b);g.draw();
   const bar=g.buttons.filter(button=>['mechanic-help','guide','undo','restart'].includes(button.id));
@@ -118,9 +119,10 @@ test('攻略逐步演示完整解法，暂停、重播和返回不改变原棋�
     for(const a of group.slice(i+1))assert(a.x+a.w<=button.x||button.x+button.w<=a.x||a.y+a.h<=button.y||button.y+button.h<=a.y);
    }
   }
-  click('back');assert.equal(g.screen,'game');
+  click('back');assert.equal(g.screen,'game');assert.equal(g.store.credits.guide,0);
+  const path=g.store.moves();assert(g.store.grantCredit('guide',path,path.at(-1)));
  }
- click('guide');g.commit(moves[1]);click('guide-toggle');
+ click('guide');const save=structuredClone(g.store.data);g.commit(moves[1]);click('guide-toggle');
  const shows=(s:string)=>{painted.length=0;g.draw();assert(painted.includes(s),s);};
  shows('已暂停');shows('把 4 向下移到冰晶 8');click('guide-next');shows('依次点击两个磁铁 6');
  click('guide-prev');shows('第 1 / 14 步');click('guide-speed');shows('2×');click('guide-speed');shows('0.5×');
@@ -138,8 +140,7 @@ test('每日攻略保留开局日期、棋盘与独立进度，不标注最优�
  let now=Date.parse('2026-12-06T04:00:00Z');(g.store as any).now=()=>now;
  g.startDaily();while(g.modal==='mechanic')click('try-mechanic');
  const l=g.store.level();g.commit(l.solution![0]);
- const save=structuredClone(g.store.data);
- click('guide');now+=86400000;painted.length=0;g.draw();
+ click('guide');assert.equal(g.store.credits.guide,0);const save=structuredClone(g.store.data);now+=86400000;painted.length=0;g.draw();
  assert(painted.includes('通关演示'));assert(!painted.includes('最优解演示'));
  for(const move of l.solution!)click('guide-next');
  click('back');assert.equal(g.store.level(),l);assert.equal(g.store.activeDailyDate,'2026-12-06');

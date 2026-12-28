@@ -3,6 +3,7 @@ import {CAMPAIGN,LEGACY_CAMPAIGN,replayLevel,applyAction} from '../../../package
 import {mechanics,type Mechanic,type TutorialProgress} from './tutorials';
 import {levels,legacyLevels,levelRevision,legacyLevelRevision,CAMPAIGN_REVISION,scoreFor,betterScore,type Score} from '../../../packages/core/catalog';
 import {beijingDate,dailyLevel,decodeDaily,type DailyRecords} from '../../../packages/core/daily';
+import {FREE_CREDITS,afterRestart,validateCredits,validateUndoBalance,type Credit,type RunCredits} from '../../../packages/core/run-credits';
 
 export {levels};
 export type {Score};
@@ -21,7 +22,7 @@ export function sanitizeNicknames<T>(value:T):T{
   return value;
 }
 function validProfile(value:any):value is Profile{return !!value&&typeof value.nickname==='string'&&/^游客[1-9][0-9]{5}$/.test(value.nickname)&&Number.isSafeInteger(value.updatedAt)&&value.updatedAt>=0;}
-export type SavedRun = {levelId:number;revision:number;moves:Move[];undosUsed?:number};
+export type SavedRun = {levelId:number;revision:number;moves:Move[];undosUsed?:number;rewardedUndoAvailable?:boolean;credits?:RunCredits};
 export type Save = {version:2;campaign:string;current:number;progress:Record<string,Score>;runs:Record<string,SavedRun>;settings:{sound:boolean;vibration:boolean;motion:boolean};updatedAt:number;tutorials?:TutorialProgress;profile?:Profile;dailyAccess?:boolean;daily?:DailyRecords};
 export interface Storage {get(key:string):unknown;set(key:string,value:unknown):void;remove?(key:string):void;keys?():string[]}
 export const SAVE_KEY = 'zero-wechat-v1';
@@ -46,12 +47,19 @@ function decodeCampaign(raw:unknown,legacy=false):Save {
   for(const [id,run] of Object.entries(data.runs) as [string,SavedRun][]){
     const level=resolve(Number(id),run.revision);
     if(!level || !legacy&&level.revision!==CAMPAIGN_REVISION || String(level.id)!==id || run.levelId!==level.id || run.revision!==level.revision || level.id>unlocked || !Array.isArray(run.moves) || run.moves.length>10000)throw Error('对局记录无效');
-    if(run.undosUsed!==undefined&&(!Number.isInteger(run.undosUsed)||run.undosUsed<0||run.undosUsed>UNDO_LIMIT))throw Error('撤销次数无效');
+    validateUndoBalance(run);
+    validateCredits(run.credits);
+    if('rewardedUndoUsed' in run&&run.rewardedUndoUsed!==undefined&&typeof run.rewardedUndoUsed!=='boolean')throw Error('额外撤销记录无效');
     if(cleared(replayLevel(level,run.moves).board))throw Error('已完成对局不应留在进行中');
   }
   for(const key of ['sound','vibration','motion'])if(typeof data.settings[key]!=='boolean')throw Error('设置记录无效');
   // Lessons are local preferences: a malformed lesson flag must not discard valid progress.
-  const decoded=sanitizeNicknames(clone(data));for(const run of Object.values(decoded.runs) as any[])delete run.restartsUsed;if(!validProfile(decoded.profile))delete decoded.profile;
+  const decoded=sanitizeNicknames(clone(data));
+  for(const run of Object.values(decoded.runs) as any[]){
+    delete run.restartsUsed;
+    delete run.rewardedUndoUsed; // Older versions already applied this undo immediately.
+  }
+  if(!validProfile(decoded.profile))delete decoded.profile;
   return {version:2,campaign,current:decoded.current,progress:decoded.progress,runs:decoded.runs,settings:decoded.settings,updatedAt:Number.isFinite(decoded.updatedAt)?decoded.updatedAt:0,...(decoded.profile?{profile:decoded.profile}:{}),...(decoded.dailyAccess===true?{dailyAccess:true}:{}),...(decoded.daily!==undefined?{daily:decodeDaily(decoded.daily)}:{}),tutorials:Object.fromEntries(mechanics.filter(k=>['introduced','learned'].includes(data.tutorials?.[k])).map(k=>[k,data.tutorials[k]]))};
 }
 export const decodeSave=(raw:unknown):Save=>decodeCampaign(raw);
@@ -179,7 +187,8 @@ export class LocalStore {
     const level=dailyLevel(date);
     this.data.daily??={};
     const entry=this.data.daily[date]??(this.data.daily[date]={version:1,levelId:level.id,revision:level.revision});
-    if(restart||entry.run===undefined){entry.run=[];entry.undosUsed=0;}
+    if(restart&&entry.run)entry.credits=afterRestart(entry.credits);
+    if(restart||entry.run===undefined){entry.run=[];entry.undosUsed=0;delete entry.rewardedUndoAvailable;}
     this.activeDailyDate=date;this.persist();
   }
   level(id?:number){
@@ -191,9 +200,11 @@ export class LocalStore {
   board(){return this.position().board;}
   start(id:number,restart=false){
     this.writable();const level=restart?levels.find(l=>l.id===id):this.level(id);if(!level)throw Error('关卡不存在');if(id>this.unlocked)throw Error('请先完成前面的关卡');
+    const previous=this.data.runs[id];
+    const credits=restart&&previous?afterRestart(previous.credits):undefined;
     this.leaveDaily();
     this.data.current=id;
-    if(restart || !this.data.runs[id]){this.data.runs[id]={levelId:id,revision:level.revision,moves:[],undosUsed:0};}
+    if(restart || !previous){this.data.runs[id]={levelId:id,revision:level.revision,moves:[],undosUsed:0,...(credits?{credits}:{})};}
     this.persist();
   }
   move(move:Move):{zero:boolean;complete:boolean;score?:Score;record?:boolean}{
@@ -205,26 +216,56 @@ export class LocalStore {
     if(complete){
       const score=scoreFor(level,run.moves.length);
       const old=daily?daily.best:this.data.progress[level.id];const record=betterScore(level.id,score,old);
-      if(daily){if(record)daily.best=score;delete daily.run;delete daily.undosUsed;}
+      if(daily){if(record)daily.best=score;delete daily.run;delete daily.undosUsed;delete daily.rewardedUndoAvailable;delete daily.credits;}
       else{if(record)this.data.progress[level.id]=score;delete this.data.runs[level.id];}
       this.persist();return {zero,complete,score,record};
     }
     this.persist();return {zero,complete};
   }
-  get canRestart(){
+  private get activeRun(){
+    if(!this.activeDailyDate)return this.data.runs[this.data.current];
+    const entry=this.dailyEntry(this.activeDailyDate);
+    return entry?.run?entry:undefined;
+  }
+  get credits():Readonly<RunCredits>{return this.activeRun?.credits??FREE_CREDITS;}
+  useGuide(){
+    const run=this.activeRun;
+    if(this.locked||!run||!this.credits.guide)return false;
+    run.credits={...this.credits,guide:0};this.persist();return true;
+  }
+  grantCredit(kind:Credit,moves:Move[],last:Move|undefined){
+    const run=this.activeRun;
+    if(!run||this.locked||this.credits[kind]||this.moves()!==moves||moves[moves.length-1]!==last)return false;
+    if(kind==='restart'&&!this.restartAllowed)return false;
+    run.credits={...this.credits,[kind]:1};this.persist();return true;
+  }
+  get canRestart(){return this.restartAllowed&&this.credits.restart>0;}
+  get restartAllowed(){
     if(this.locked)return false;
     return this.activeDailyDate?this.activeDailyDate===this.today&&this.dailyEntry(this.activeDailyDate)?.run!==undefined:!!this.data.runs[this.data.current];
   }
   get undosRemaining(){
-    const run=this.activeDailyDate?this.dailyEntry(this.activeDailyDate):this.data.runs[this.data.current];
-    return UNDO_LIMIT-(run?.undosUsed??0);
+    const run=this.activeRun;
+    return run?.rewardedUndoAvailable?1:UNDO_LIMIT-(run?.undosUsed??0);
   }
   get canUndo(){return this.moves().length>0&&this.undosRemaining>0;}
+  // Daily records survive a restart, but their move arrays are always replaced.
+  get rewardedUndoRun():Move[]|undefined{
+    if(!this.locked&&this.activeRun&&this.undosRemaining===0)return this.moves();
+  }
+  grantRewardedUndo(moves:Move[],last:Move|undefined){
+    const run=this.activeRun;
+    if(!run||this.rewardedUndoRun!==moves||moves[moves.length-1]!==last)return false;
+    run.rewardedUndoAvailable=true;this.persist();return true;
+  }
   undo(){
     this.writable();if(!this.canUndo)return false;
-    const run=this.activeDailyDate?this.dailyEntry(this.activeDailyDate):this.data.runs[this.data.current];
+    const run=this.activeRun;
     if(!run)return false;
-    this.moves().pop();run.undosUsed=(run.undosUsed??0)+1;this.persist();return true;
+    this.moves().pop();
+    if(run.rewardedUndoAvailable)delete run.rewardedUndoAvailable;
+    else run.undosUsed=(run.undosUsed??0)+1;
+    this.persist();return true;
   }
   tutorial(kind:Mechanic,state:'introduced'|'learned'){this.writable();this.data.tutorials??={};if(this.data.tutorials[kind]==='learned')return;this.data.tutorials[kind]=state;this.persist();}
   setting(key:keyof Save['settings']){this.writable();this.data.settings[key]=!this.data.settings[key];this.persist();}

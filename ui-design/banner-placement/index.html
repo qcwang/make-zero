@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>数字归零挑战 · 底部横幅布局</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#183866;font:15px/1.6 system-ui,"PingFang SC",sans-serif}
+main{width:min(1040px,92%);margin:32px auto}header{display:flex;align-items:end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0 0 8px}p{margin:0;color:#526a8b;font-size:14px}
+nav{display:flex;gap:4px;padding:4px;background:#dfe9f4;border-radius:13px}
+button{border:0;background:transparent;font:600 14px system-ui;color:#355581;cursor:pointer;border-radius:10px;padding:9px 15px}
+button[aria-pressed=true]{background:white;color:#0c7561;box-shadow:0 2px 5px #47668220}
+section{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+figure{margin:0}img{width:100%;border-radius:22px;box-shadow:0 7px 22px #29446815;display:block;border:1px solid #d8e4ee}
+h2{font-size:18px;margin:0 0 9px;display:flex;align-items:center;justify-content:space-between}small{font-size:12px;font-weight:600;color:#12745e}figcaption{margin-top:12px}
+@media(max-width:740px){section{grid-template-columns:1fr}figure{width:min(100%,390px);margin:auto}main{margin-top:22px}nav{width:100%}button{flex:1}}
+</style>
+<main>
+<header><div><h1>数字归零挑战 · 底部横幅</h1><p>条纹区域是模拟横幅，正式素材和尺寸由微信提供。点图查看原尺寸。</p></div>
+<nav aria-label="查看样式"><button aria-pressed="true">展示位置</button><button aria-pressed="false">小屏与弹窗</button></nav></header>
+<section aria-live="polite"></section>
+</main>
+<script>
+const groups=[
+ [['levels','选择关卡','390 × 844','横幅在滑动提示下方固定，列表独立滚动。'],['main','普通通关','390 × 844','下一关、重玩和分享都在横幅上方。最优解庆祝页不展示。'],['daily','每日挑战结算','390 × 844','完成挑战后展示，返回挑战首页或再玩时移除。']],
+ [['levels-small','小屏选关','320 × 568','保留至少三排完整关卡，空间不足时不展示横幅。'],['main-small','小屏通关','320 × 568','优先保留成绩和操作按钮。此尺寸不展示横幅。'],['settings','设置弹窗','390 × 844','打开弹窗时移除横幅，避免微信原生组件遮挡游戏。']]
+];
+const buttons=[...document.querySelectorAll('button')];
+function render(i){
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ document.querySelector('section').innerHTML=groups[i].map(([file,title,size,desc])=>`<figure><h2>${title}<small>${size}</small></h2><a href="${file}.png"><img src="${file}.png" alt="${title}预览"></a><figcaption><p>${desc}</p></figcaption></figure>`).join('');
+}
+buttons.forEach((b,i)=>b.onclick=()=>render(i));render(0);
+</script>
+</html>

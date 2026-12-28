@@ -116,8 +116,8 @@ export function icon(c:Context,kind:string,x:number,y:number,color=colors.ink){
  else if(kind==='guide'){c.arc(0,0,10,0,Math.PI*2);c.stroke();shape(c,[[-2.8,-5],[5,0],[-2.8,5]],color);c.restore();return;}
  else if(kind==='play'){shape(c,[[-6,-9],[9,0],[-6,9]],color);c.restore();return;}
  else if(kind==='pause'){panel(c,-7,-9,5,18,color,2);panel(c,2,-9,5,18,color,2);c.restore();return;}
- else if(kind==='undo'){c.moveTo(-8,-5);c.lineTo(-8,2);c.lineTo(-1,2);c.moveTo(-8,2);c.bezierCurveTo(-1,-11,12,-5,8,5);c.quadraticCurveTo(5,11,-1,8);}
- else if(kind==='restart'){c.arc(0,0,8,-.7,Math.PI*1.65);c.moveTo(3,-10);c.lineTo(7,-7);c.lineTo(8,-12);}
+ else if(kind==='undo'){c.moveTo(-3,-10);c.lineTo(-10,-3);c.lineTo(-3,4);c.moveTo(-10,-3);c.lineTo(4,-3);c.bezierCurveTo(12,-3,12,9,4,9);c.lineTo(0,9);}
+ else if(kind==='restart'){c.arc(0,0,9,0.22,Math.PI*1.86);c.moveTo(8.3,-10.5);c.lineTo(8.3,-3.8);c.lineTo(1.6,-3.8);}
  // Lucide book-open silhouette in the existing native icon renderer.
  else if(kind==='book'){c.moveTo(0,-7);c.quadraticCurveTo(-5,-11,-11,-8);c.lineTo(-11,9);c.quadraticCurveTo(-5,6,0,10);c.quadraticCurveTo(5,6,11,9);c.lineTo(11,-8);c.quadraticCurveTo(5,-11,0,-7);c.lineTo(0,10);}
  else if(kind==='hint'){c.arc(0,-3,7,0,Math.PI*2);c.moveTo(-4,5);c.lineTo(-4,9);c.lineTo(4,9);c.lineTo(4,5);c.moveTo(-2,13);c.lineTo(2,13);}
