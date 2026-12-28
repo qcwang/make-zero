@@ -1,6 +1,7 @@
 import {levelRevision,type Score} from './catalog';
-import {UNDO_LIMIT,cleared,stars,type Move} from './index';
+import {cleared,stars,type Move} from './index';
 import {replayLevel} from './adventure';
+import {validateCredits,validateUndoBalance,type RunCredits} from './run-credits';
 
 const DAY=86_400_000,BEIJING=8*3_600_000;
 // Published schedules are immutable. Keep this version when adding a future pool.
@@ -11,7 +12,7 @@ export const DAILY_LEVEL_IDS=Object.freeze([
   186,191,178,180,166,192,185,198,181,170,
   197,182,196,184,187,189,193,195,199,200,
 ]);
-export type DailyEntry={version:1;levelId:number;revision:number;run?:Move[];undosUsed?:number;best?:Score};
+export type DailyEntry={version:1;levelId:number;revision:number;run?:Move[];undosUsed?:number;rewardedUndoAvailable?:boolean;credits?:RunCredits;best?:Score};
 export type DailyRecords=Record<string,DailyEntry>;
 export function beijingDate(now=Date.now()):string{return new Date(now+BEIJING).toISOString().slice(0,10);}
 export function dateNumber(date:string):number{
@@ -38,7 +39,8 @@ export function decodeDaily(value:unknown):DailyRecords{
   for(const [date,raw] of Object.entries(value)){
     const entry=raw as DailyEntry,level=dailyLevel(date);
     if(!entry||entry.version!==DAILY_VERSION||entry.levelId!==level.id||entry.revision!==level.revision)throw Error('挑战版本无效');
-    if(entry.undosUsed!==undefined&&(!Number.isInteger(entry.undosUsed)||entry.undosUsed<0||entry.undosUsed>UNDO_LIMIT))throw Error('撤销次数无效');
+    validateUndoBalance(entry);
+    if(entry.rewardedUndoAvailable&&!entry.run)throw Error('额外撤销余额无效');
     if(entry.run!==undefined){
       if(!Array.isArray(entry.run)||entry.run.length>10000||cleared(replayLevel(level,entry.run).board))throw Error('挑战棋局无效');
     }
@@ -47,7 +49,10 @@ export function decodeDaily(value:unknown):DailyRecords{
       if(!best||!Number.isInteger(best.steps)||best.steps<Math.ceil(level.board.filter(Boolean).length/2)||best.steps>10000||best.stars!==stars(best.steps,level.optimalSteps,level.twoStarMax)||levelRevision(level.id,best.revision)?.revision!==level.revision)throw Error('挑战成绩无效');
     }
     if(entry.run===undefined&&!entry.best)throw Error('挑战记录为空');
+    validateCredits(entry.credits);
     records[date]={version:1,levelId:level.id,revision:level.revision,...(entry.run!==undefined?{run:entry.run.map(m=>({...m})),undosUsed:entry.undosUsed??0}:{}),...(entry.best?{best:{...entry.best}}:{})};
+    if(entry.rewardedUndoAvailable)records[date].rewardedUndoAvailable=true;
+    if(entry.run&&entry.credits)records[date].credits={...entry.credits};
   }
   return records;
 }
